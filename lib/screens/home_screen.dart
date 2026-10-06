@@ -70,6 +70,11 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ),
+          IconButton(
+            tooltip: 'Fai un checkup adesso',
+            icon: const Icon(Icons.fact_check_outlined),
+            onPressed: () => _startCheckup(context, showEmptyMessage: true),
+          ),
         ],
       ),
       body: ListenableBuilder(
@@ -109,6 +114,56 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  /// Avvia un checkup di maturazione (docs/ARCHITETTURA.md sezioni 18 e
+  /// 20): da [_startSession] quando è dovuto automaticamente (ogni
+  /// [ProgressController.checkupIntervalSessions] sessioni), oppure a
+  /// piacere in qualsiasi momento tramite l'icona dedicata nell'AppBar
+  /// -- Pietro ha chiesto esplicitamente di poterlo fare quando vuole,
+  /// non solo quando l'app lo impone. Ritorna `true` se ha davvero
+  /// aperto una sessione di checkup (il chiamante non deve fare altro),
+  /// `false` se non c'era nulla da ricontrollare.
+  ///
+  /// [showEmptyMessage] controlla se avvisare esplicitamente quando non
+  /// c'è nulla da ricontrollare: utile per l'avvio manuale (altrimenti
+  /// toccare l'icona non darebbe alcun riscontro), superfluo per il
+  /// trigger automatico (dove "non c'è nulla" è un esito normale e
+  /// silenzioso, non un'azione dell'utente da confermare).
+  Future<bool> _startCheckup(
+    BuildContext context, {
+    required bool showEmptyMessage,
+  }) async {
+    final checkupExercises = progress.exercisesForCheckup(seedExercises);
+    if (checkupExercises.isEmpty) {
+      // Nulla ancora acquisito da ricontrollare: nessun checkup ha
+      // senso, non blocchiamo chi sta ancora ai primi passi.
+      progress.completeCheckup();
+      if (showEmptyMessage && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Nessun esercizio acquisito da ricontrollare ancora'),
+          ),
+        );
+      }
+      return false;
+    }
+
+    final checkupSession = generateCheckupSession(
+      progress: progress,
+      allExercises: seedExercises,
+    );
+    if (!context.mounted) return false;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => SessionScreen(
+          session: checkupSession,
+          progress: progress,
+          isCheckup: true,
+        ),
+      ),
+    );
+    return true;
+  }
+
   /// Genera la sessione, ma prima chiede all'utente cosa fare di ogni
   /// esercizio a maturazione completa in sospeso (vedi
   /// [ProgressController.hasPendingUpgrade], docs/ARCHITETTURA.md
@@ -123,28 +178,8 @@ class HomeScreen extends StatelessWidget {
     // promemoria ignorabile. Occorre toccare di nuovo "Inizia sessione"
     // per ottenere davvero la sessione normale, una volta risolto.
     if (progress.isCheckupDue) {
-      final checkupExercises = progress.exercisesForCheckup(seedExercises);
-      if (checkupExercises.isEmpty) {
-        // Nulla ancora acquisito da ricontrollare: nessun checkup ha
-        // senso, non blocchiamo chi sta ancora ai primi passi.
-        progress.completeCheckup();
-      } else {
-        final checkupSession = generateCheckupSession(
-          progress: progress,
-          allExercises: seedExercises,
-        );
-        if (!context.mounted) return;
-        await Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => SessionScreen(
-              session: checkupSession,
-              progress: progress,
-              isCheckup: true,
-            ),
-          ),
-        );
-        return;
-      }
+      final started = await _startCheckup(context, showEmptyMessage: false);
+      if (started) return;
     }
 
     var session = generateSession(

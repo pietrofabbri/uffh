@@ -20,6 +20,12 @@ dependencies:
   # Riproduzione dei due toni di sincronizzazione respiro
   # (assets/audio/inspiro.wav, espiro.wav).
   audioplayers: ^6.0.0
+  # Persistenza locale di ProgressController/GoalsController (docs/
+  # ROADMAP.md punto 2, docs/ARCHITETTURA.md sezione 22): storage
+  # chiave/valore, sufficiente per le poche strutture dati modeste che
+  # vanno salvate -- niente bisogno delle query relazionali di
+  # sqflite/drift.
+  shared_preferences: ^2.3.0
 
 dev_dependencies:
   flutter_test:

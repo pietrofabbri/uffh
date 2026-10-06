@@ -63,12 +63,13 @@ enum ExerciseStatus {
 /// fatto su un muscolo dagli `Exercise.scores` degli esercizi acquisiti —
 /// un'altra vista sugli stessi dati, non un secondo stato da mantenere.
 ///
-/// Persistenza non ancora implementata (vedi docs/ROADMAP.md, punto
-/// "Persistenza locale"): [ProgressController] vive solo in memoria e si
-/// azzera a ogni riavvio dell'app. Va ricreato/collegato a uno storage
-/// locale (sqflite/drift) quando quel punto della roadmap verrà
-/// affrontato — l'interfaccia pubblica di questa classe non dovrebbe
-/// dover cambiare, solo da dove viene inizializzato [masteredExerciseIds].
+/// Persistenza locale (docs/ARCHITETTURA.md sezione 22): questa classe
+/// resta pura e non sa nulla di `shared_preferences` -- [toJson]/
+/// [ProgressController.fromJson] sono la sola interfaccia verso
+/// [LocalStore] (lib/services/local_store.dart), che in `main.dart`
+/// ricostruisce il controller all'avvio e salva lo stato a ogni
+/// [notifyListeners] (tramite [addListener], non da dentro questa
+/// classe).
 class ProgressController extends ChangeNotifier {
   final Set<String> _masteredExerciseIds;
 
@@ -104,6 +105,41 @@ class ProgressController extends ChangeNotifier {
         _maturity = {...?maturity},
         _challengeLevel = {...?challengeLevel},
         _sessionsSinceCheckup = sessionsSinceCheckup;
+
+  /// Ricostruisce lo stato da [LocalStore] (lib/services/local_store.dart,
+  /// docs/ARCHITETTURA.md sezione 22). Tollerante verso un [json] vuoto
+  /// (primo avvio, niente ancora salvato) o incompleto/da una versione
+  /// precedente del modello dati: ogni campo mancante o del tipo
+  /// sbagliato torna al suo default invece di far fallire l'avvio
+  /// dell'app -- la persistenza non deve mai essere un modo di rompere
+  /// l'app con un vecchio salvataggio.
+  factory ProgressController.fromJson(Map<String, dynamic> json) {
+    return ProgressController(
+      masteredExerciseIds: (json['masteredExerciseIds'] as List?)
+          ?.map((e) => e.toString())
+          .toSet(),
+      maturity: (json['maturity'] as Map?)?.map(
+        (key, value) => MapEntry(key.toString(), (value as num).toDouble()),
+      ),
+      challengeLevel: (json['challengeLevel'] as Map?)?.map(
+        (key, value) => MapEntry(key.toString(), (value as num).toInt()),
+      ),
+      sessionsSinceCheckup: (json['sessionsSinceCheckup'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  /// Lo stato da salvare via [LocalStore] -- controparte di
+  /// [ProgressController.fromJson]. Solo tipi codificabili direttamente
+  /// in JSON (`jsonEncode` di dart:convert), nessuna dipendenza da
+  /// `shared_preferences` in questo file.
+  Map<String, dynamic> toJson() {
+    return {
+      'masteredExerciseIds': _masteredExerciseIds.toList(),
+      'maturity': _maturity,
+      'challengeLevel': _challengeLevel,
+      'sessionsSinceCheckup': _sessionsSinceCheckup,
+    };
+  }
 
   /// Copia difensiva e non modificabile: per cambiare lo stato usare
   /// [markMastered]/[markNotMastered]/[toggleMastered].

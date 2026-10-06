@@ -5,6 +5,19 @@ import 'exercise.dart';
 import 'muscle.dart';
 import 'progress.dart';
 
+/// `null` invece di lanciare un'eccezione quando [name] non corrisponde
+/// a nessun valore di [values] -- usato da [GoalsController.fromJson]
+/// per ignorare chiavi enum non più valide in un salvataggio di una
+/// versione precedente del modello dati, invece di far fallire l'avvio
+/// dell'app (docs/ARCHITETTURA.md sezione 22). Dart non offre un
+/// `byNameOrNull` come controparte di `Enum.values.byName`.
+T? _enumByName<T extends Enum>(List<T> values, String name) {
+  for (final value in values) {
+    if (value.name == name) return value;
+  }
+  return null;
+}
+
 /// Il peso che l'utente assegna a una coppia muscolo×abilità nei propri
 /// obiettivi di allenamento (docs/ARCHITETTURA.md sezione 19). Non usa
 /// direttamente la scala 0-3 di `Exercise.scores` (exercise.dart) per
@@ -68,9 +81,11 @@ class NamedGoal {
 ///    puntuali senza un corrispettivo diretto in una singola coppia
 ///    muscolo/abilità.
 ///
-/// Stato solo in memoria, come [ProgressController]: non sopravvive
-/// alla chiusura dell'app finché non arriva la persistenza locale
-/// prevista in docs/ROADMAP.md.
+/// Persistenza locale (docs/ARCHITETTURA.md sezione 22), stesso schema
+/// di [ProgressController]: questa classe resta pura, [toJson]/
+/// [GoalsController.fromJson] sono la sola interfaccia verso
+/// [LocalStore] (lib/services/local_store.dart), collegata da
+/// `main.dart`.
 class GoalsController extends ChangeNotifier {
   final Map<Muscle, Map<Ability, GoalWeight>> _weights;
   final List<NamedGoal> _namedGoals;
@@ -83,6 +98,61 @@ class GoalsController extends ChangeNotifier {
             entry.key: {...entry.value},
         },
         _namedGoals = [...?namedGoals];
+
+  /// Ricostruisce lo stato da [LocalStore]. Tollerante verso [json]
+  /// vuoto o parzialmente incompatibile (stesso motivo di
+  /// [ProgressController.fromJson]): una chiave `Muscle`/`Ability` non
+  /// più esistente in una versione futura del modello viene scartata
+  /// silenziosamente invece di far fallire l'avvio.
+  factory GoalsController.fromJson(Map<String, dynamic> json) {
+    final weights = <Muscle, Map<Ability, GoalWeight>>{};
+    final rawWeights = json['weights'] as Map?;
+    if (rawWeights != null) {
+      for (final muscleEntry in rawWeights.entries) {
+        final muscle = _enumByName(Muscle.values, muscleEntry.key.toString());
+        final rawAbilities = muscleEntry.value as Map?;
+        if (muscle == null || rawAbilities == null) continue;
+        for (final abilityEntry in rawAbilities.entries) {
+          final ability =
+              _enumByName(Ability.values, abilityEntry.key.toString());
+          final weight = _enumByName(
+              GoalWeight.values, abilityEntry.value.toString());
+          if (ability == null || weight == null) continue;
+          weights.putIfAbsent(muscle, () => {})[ability] = weight;
+        }
+      }
+    }
+    final namedGoals = (json['namedGoals'] as List?)
+            ?.whereType<Map>()
+            .map((g) => NamedGoal(
+                  name: g['name'].toString(),
+                  priority: (g['priority'] as num?)?.toInt() ?? 1,
+                ))
+            .toList() ??
+        [];
+    return GoalsController(weights: weights, namedGoals: namedGoals);
+  }
+
+  /// Lo stato da salvare via [LocalStore] -- controparte di
+  /// [GoalsController.fromJson]. Gli enum (`Muscle`, `Ability`,
+  /// `GoalWeight`) sono serializzati per nome (`.name`), mai per indice:
+  /// un indice si rompe silenziosamente se l'ordine degli enum cambia in
+  /// una versione futura, il nome no.
+  Map<String, dynamic> toJson() {
+    return {
+      'weights': {
+        for (final entry in _weights.entries)
+          entry.key.name: {
+            for (final abilityEntry in entry.value.entries)
+              abilityEntry.key.name: abilityEntry.value.name,
+          },
+      },
+      'namedGoals': [
+        for (final goal in _namedGoals)
+          {'name': goal.name, 'priority': goal.priority},
+      ],
+    };
+  }
 
   GoalWeight weightOf(Muscle muscle, Ability ability) =>
       _weights[muscle]?[ability] ?? GoalWeight.nessuna;

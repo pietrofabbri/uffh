@@ -50,6 +50,14 @@ class CategoryScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               if (exercise.cue.isNotEmpty) Text(exercise.cue),
+                              if (exercise.target.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Text(
+                                    'Obiettivo: ${exercise.target}',
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                ),
                               const SizedBox(height: 8),
                               for (final tip in exercise.tips)
                                 Padding(

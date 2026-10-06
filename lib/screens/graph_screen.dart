@@ -389,6 +389,13 @@ class _ExerciseNode extends StatelessWidget {
               const SizedBox(height: 12),
               Text(exercise.cue),
             ],
+            if (exercise.target.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Obiettivo: ${exercise.target}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
             for (final tip in exercise.tips)
               Padding(
                 padding: const EdgeInsets.only(top: 4),

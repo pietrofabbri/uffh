@@ -52,6 +52,22 @@ class Exercise {
   /// nuova attrezzatura).
   final List<String> tips;
 
+  /// Obiettivo indicativo di ripetizioni/tenuta per questo esercizio
+  /// (es. "3 serie da 10-12 ripetizioni", "45 secondi di tenuta"),
+  /// mostrato nell'interfaccia come riferimento — NON un criterio che
+  /// blocca automaticamente l'avanzamento (quello resta il giudizio
+  /// soggettivo andata bene/cosi' cosi'/non ancora di
+  /// `ProgressController.recordOutcome`, vedi docs/ARCHITETTURA.md
+  /// sezione 16). Stringa vuota se non impostato. IMPORTANTE per la
+  /// qualita' del dato: non tutti i valori qui hanno lo stesso grado di
+  /// affidabilita' — alcuni vengono da una fonte con numeri specifici
+  /// (es. NIFS per i piani bodyline/core laterale), altri sono una stima
+  /// di buon senso non legata a una citazione precisa (es. la catena
+  /// trazione). Il dettaglio di quale e' quale e' in
+  /// docs/ARCHITETTURA.md sezione 20 — non fidarsi del solo valore qui
+  /// per sapere quanto e' "vero".
+  final String target;
+
   const Exercise({
     required this.id,
     required this.name,
@@ -62,6 +78,7 @@ class Exercise {
     this.scores = const {},
     this.cue = '',
     this.tips = const [],
+    this.target = '',
   });
 }
 
@@ -76,10 +93,13 @@ class Exercise {
 /// step intermedi il 2026-09-23 su richiesta esplicita di Pietro, vedi
 /// docs/ARCHITETTURA.md sezione 17 -- fonti in
 /// `ricerca-fondamenta-redesign.md` del progetto Claude, sezioni 3-4 e
-/// 8a). Trazione, core laterale e bodyline restano ridotte/vuote: quel
-/// volume e' il lavoro del "catalogo" importato meccanicamente
-/// (`tool/import_free_exercise_db.dart`,
-/// `lib/data/catalog_exercises.dart`), non di questa lista curata a mano.
+/// 8a). Trazione, core laterale e bodyline sono state completate il
+/// 2026-09-24 (docs/ARCHITETTURA.md sezione 20), su richiesta esplicita
+/// di Pietro dopo aver notato lo squilibrio: trazione aveva un solo
+/// esercizio orfano, core laterale e bodyline erano completamente
+/// vuote. L'import "catalogo" (`tool/import_free_exercise_db.dart`,
+/// `lib/data/catalog_exercises.dart`) resta comunque il lavoro futuro
+/// per il volume generico, non sostituito da queste catene curate.
 const List<Exercise> seedExercises = [
   Exercise(
     id: 'pushup-ginocchia',
@@ -117,11 +137,54 @@ const List<Exercise> seedExercises = [
     ],
   ),
   Exercise(
+    id: 'superman-wty',
+    name: 'Superman W-T-Y',
+    category: FitnessCategory.trazione,
+    equipment: {},
+    level: 0,
+    scores: {
+      Muscle.dorsaliMedi: {Ability.forza: 2},
+      Muscle.trapezi: {Ability.forza: 1},
+      Muscle.lombari: {Ability.forza: 1},
+    },
+    cue: 'Proni a terra, solleva braccia e busto disegnando le lettere '
+        'W, poi T, poi Y con le braccia.',
+    tips: [
+      'Movimento piccolo e controllato: non serve sollevarsi in alto, '
+          'conta la contrazione delle scapole',
+    ],
+    target: '3 serie da 10-12 ripetizioni (progressione generica, non '
+        'da una fonte specifica -- vedi docs/ARCHITETTURA.md sezione 20)',
+  ),
+  Exercise(
+    id: 'band-pull-apart',
+    name: 'Band pull-apart',
+    category: FitnessCategory.trazione,
+    equipment: {Equipment.fasciaElastica},
+    level: 1,
+    prerequisiteIds: {'superman-wty'},
+    scores: {
+      Muscle.dorsaliMedi: {Ability.forza: 2},
+      Muscle.trapezi: {Ability.forza: 1},
+      Muscle.spalle: {Ability.forza: 1},
+    },
+    cue: 'Fascia tesa davanti al petto, braccia dritte: allontana le mani '
+        'aprendo le braccia fino a toccare quasi la schiena con la fascia.',
+    tips: [
+      'Gomiti sempre leggermente piegati, non bloccati',
+      'Se la fascia è troppo tesa a braccia dritte, parti con i gomiti '
+          'più piegati',
+    ],
+    target: '3 serie da 12-15 ripetizioni (progressione generica, non '
+        'da una fonte specifica -- vedi docs/ARCHITETTURA.md sezione 20)',
+  ),
+  Exercise(
     id: 'rematore-fascia',
     name: 'Rematore con fascia elastica',
     category: FitnessCategory.trazione,
     equipment: {Equipment.fasciaElastica},
-    level: 0,
+    level: 2,
+    prerequisiteIds: {'band-pull-apart'},
     scores: {
       Muscle.dorsali: {Ability.forza: 2},
       Muscle.bicipiti: {Ability.forza: 1},
@@ -132,6 +195,75 @@ const List<Exercise> seedExercises = [
       'Sostituisce il vecchio "rematore con taniche": stessa forma, '
           'resistenza dalla fascia invece che dal peso',
     ],
+    target: '3 serie da 10-12 ripetizioni (progressione generica, non '
+        'da una fonte specifica -- vedi docs/ARCHITETTURA.md sezione 20)',
+  ),
+  Exercise(
+    id: 'rematore-un-braccio-fascia',
+    name: 'Rematore a un braccio con fascia',
+    category: FitnessCategory.trazione,
+    equipment: {Equipment.fasciaElastica},
+    level: 3,
+    prerequisiteIds: {'rematore-fascia'},
+    scores: {
+      Muscle.dorsali: {Ability.forza: 3},
+      Muscle.bicipiti: {Ability.forza: 2},
+      Muscle.addominali: {Ability.forza: 1, Ability.coordinazione: 1},
+    },
+    cue: 'Un braccio solo tira la fascia: il busto resta fermo, non '
+        'ruotare per aiutarti.',
+    tips: [
+      'Se il busto ruota, è un segnale di anti-rotazione core ancora '
+          'debole: riduci la tensione della fascia',
+    ],
+    target: '3 serie da 8-10 ripetizioni per lato (progressione generica, '
+        'non da una fonte specifica -- vedi docs/ARCHITETTURA.md sezione 20)',
+  ),
+  Exercise(
+    id: 'lat-pulldown-fascia',
+    name: 'Lat pulldown con fascia',
+    category: FitnessCategory.trazione,
+    equipment: {Equipment.fasciaElastica},
+    level: 4,
+    prerequisiteIds: {'rematore-un-braccio-fascia'},
+    scores: {
+      Muscle.dorsali: {Ability.forza: 3},
+      Muscle.bicipiti: {Ability.forza: 1},
+      Muscle.trapezi: {Ability.forza: 1},
+    },
+    cue: 'Fascia ancorata in alto (sopra una porta o un punto fisso '
+        'rialzato), in ginocchio o seduto: tira verso il petto imitando '
+        'il movimento della lat machine.',
+    tips: [
+      'Richiede un punto di ancoraggio alto: senza, resta al passo '
+          'precedente della catena',
+    ],
+    target: '3 serie da 8-10 ripetizioni (progressione generica, non '
+        'da una fonte specifica -- vedi docs/ARCHITETTURA.md sezione 20)',
+  ),
+  Exercise(
+    id: 'trazione-assistita-fascia',
+    name: 'Trazione assistita con fascia',
+    category: FitnessCategory.trazione,
+    equipment: {Equipment.fasciaElastica},
+    level: 5,
+    prerequisiteIds: {'lat-pulldown-fascia'},
+    scores: {
+      Muscle.dorsali: {Ability.forza: 3},
+      Muscle.bicipiti: {Ability.forza: 2},
+      Muscle.avambracci: {Ability.forza: 1},
+    },
+    cue: 'Fascia ancorata a un appiglio sopra la testa, un ginocchio o '
+        'un piede infilato nella fascia per farsi assistere nella '
+        'risalita.',
+    tips: [
+      'Richiede un vero appiglio per sospendersi (sbarra, trave, ramo): '
+          'senza, questo passo non è eseguibile -- resta al lat pulldown',
+      'Riduci l\'assistenza (fascia più leggera) man mano che diventa '
+          'facile',
+    ],
+    target: '3-5 ripetizioni assistite (progressione generica, non da '
+        'una fonte specifica -- vedi docs/ARCHITETTURA.md sezione 20)',
   ),
   Exercise(
     id: 'verticale-al-muro',
@@ -147,6 +279,8 @@ const List<Exercise> seedExercises = [
     },
     cue: 'Pancia rivolta al muro, spalle spinte in alto, impilati sopra le mani.',
     tips: ['Cadi verso il muro? Sei partito troppo lontano dal muro'],
+    target: 'Tenuta fino a 2 minuti (fonte: "Wall Handstands", passo 3 della '
+        'serie Handstand Push-up, Convict Conditioning di Paul Wade, p. 234-235)',
   ),
   // Dimostra un obiettivo composto (docs/ARCHITETTURA.md, sezione 10):
   // richiede ENTRAMBI i prerequisiti, uno di equilibrio (verticale al
@@ -590,6 +724,9 @@ const List<Exercise> seedExercises = [
     tips: [
       'La parte finale della risalita, vicino alla verticale, è la più semplice: costruisci da lì verso il basso',
     ],
+    target: '2 serie da 20 ripetizioni (fonte: "Half Handstand Push-ups", '
+        'passo 4 della serie Handstand Push-up, Convict Conditioning di '
+        'Paul Wade, p. 236-237)',
   ),
 
   Exercise(
@@ -609,6 +746,9 @@ const List<Exercise> seedExercises = [
     tips: [
       'Se non risali dal fondo, lavora ancora sulle negative e su qualche ripetizione parziale',
     ],
+    target: '2 serie da 15 ripetizioni (fonte: "Handstand Push-ups", passo '
+        '5 della serie Handstand Push-up, Convict Conditioning di Paul '
+        'Wade, p. 238-239)',
   ),
   Exercise(
     id: 'planche-tuck-avanzata',
@@ -751,6 +891,9 @@ const List<Exercise> seedExercises = [
     cue: 'Una gamba distesa davanti, scendi tenendoti con le mani a un '
         'supporto fino in fondo.',
     tips: ['Il tallone della gamba di appoggio resta a terra per tutta la discesa'],
+    target: '2 serie da 20 ripetizioni per gamba (fonte: "Assisted One-Leg '
+        'Squats", passo 9 della serie Squat, Convict Conditioning di Paul '
+        'Wade, p. 100-101)',
   ),
   Exercise(
     id: 'pistol-squat-parziale',
@@ -767,6 +910,9 @@ const List<Exercise> seedExercises = [
     cue: 'Senza supporto, scendi solo fino a metà percorso e risali, '
         'senza toccare terra con i glutei.',
     tips: ['Il range aumenta con la pratica: non forzare la profondità'],
+    target: '2 serie da 20 ripetizioni per gamba (fonte: "1/2 One-Leg '
+        'Squats", passo 8 della serie Squat, Convict Conditioning di Paul '
+        'Wade, p. 98-99)',
   ),
 
   Exercise(
@@ -803,6 +949,10 @@ const List<Exercise> seedExercises = [
     cue: 'Una gamba distesa davanti, scendi e risali in equilibrio, senza '
         'toccare terra con l\'altra gamba né usare le mani.',
     tips: ['Allena entrambe le gambe separatamente: il lato debole va sempre indietro'],
+    target: 'Obiettivo standard: 2 serie da 20 ripetizioni per gamba; '
+        'livello di eccellenza ("ultimate"): 2 serie da 50 (fonte: '
+        '"One-Leg Squats", passo Master 10 della serie Squat, Convict '
+        'Conditioning di Paul Wade, p. 102-103)',
   ),
 
   // --- Catena L-sit / V-sit / dragon flag (core frontale), aggiunta
@@ -1021,6 +1171,9 @@ const List<Exercise> seedExercises = [
     cue: 'Stessa posizione, ma solleva completamente i piedi e tieni la '
         'posizione qualche secondo.',
     tips: ['Le ginocchia restano agganciate ai tricipiti per tutta la tenuta'],
+    target: 'Tenuta fino a 1 minuto (fonte: "Crow Stands", passo 2 della '
+        'serie Handstand Push-up, Convict Conditioning di Paul Wade, p. '
+        '232-233)',
   ),
   Exercise(
     id: 'crane-pose',
@@ -1126,6 +1279,8 @@ const List<Exercise> seedExercises = [
     cue: 'Disteso sulla schiena, piedi vicini ai glutei, solleva il '
         'bacino spingendo sui talloni.',
     tips: ['Stringi i glutei in alto invece di inarcare solo la parte bassa della schiena'],
+    target: '3 serie da 50 ripetizioni (fonte: "Short Bridges", passo 1 '
+        'della serie Bridge, Convict Conditioning di Paul Wade, p. 194-195)',
   ),
   Exercise(
     id: 'ponte-testa',
@@ -1143,6 +1298,8 @@ const List<Exercise> seedExercises = [
         'terra e solleva leggermente il bacino aiutandoti con le mani '
         'vicino alle orecchie.',
     tips: ['Poco peso sulla testa: le braccia fanno la maggior parte del lavoro'],
+    target: '2 serie da 25 ripetizioni (fonte: "Head Bridges", passo 4 '
+        'della serie Bridge, Convict Conditioning di Paul Wade, p. 200-201)',
   ),
   Exercise(
     id: 'ponte-testa-mani-vicine',
@@ -1159,6 +1316,8 @@ const List<Exercise> seedExercises = [
     cue: 'Come il ponte da testa, ma cammina con le mani un po\' più '
         'vicine ai piedi, alleggerendo il peso sulla testa.',
     tips: ['Ogni sessione prova ad avvicinare le mani di un centimetro, non di più'],
+    target: '2 serie da 20 ripetizioni (fonte: "Half Bridges", passo 5 '
+        'della serie Bridge, Convict Conditioning di Paul Wade, p. 202-203)',
   ),
 
   Exercise(
@@ -1177,6 +1336,8 @@ const List<Exercise> seedExercises = [
     cue: 'Spingi con mani e piedi fino a staccare la testa da terra, '
         'braccia e gambe distese, schiena arcuata.',
     tips: ['Se le spalle sono rigide, scalda con qualche estensione a muro prima di provare'],
+    target: '2 serie da 15 ripetizioni (fonte: "Full Bridges", passo 6 '
+        'della serie Bridge, Convict Conditioning di Paul Wade, p. 204-205)',
   ),
   Exercise(
     id: 'ponte-a-muro',
@@ -1193,6 +1354,10 @@ const List<Exercise> seedExercises = [
     cue: 'In piedi con la schiena al muro, cammina con le mani lungo la '
         'parete scendendo in ponte, poi risali allo stesso modo.',
     tips: ['Il muro riduce il range richiesto rispetto al ponte da terra: usalo per costruire fiducia nel movimento'],
+    target: '2 serie da 10 ripetizioni in discesa, poi 2 serie da 8 in '
+        'risalita (fonte: "Wall Walking Bridges" discesa/risalita, passi '
+        '7-8 della serie Bridge, Convict Conditioning di Paul Wade, p. '
+        '206-209)',
   ),
   Exercise(
     id: 'ponte-avanzato',
@@ -1210,5 +1375,222 @@ const List<Exercise> seedExercises = [
     cue: 'Nel ponte completo, cammina con le mani (o i piedi) più '
         'vicino possibile, avvicinando il petto alle gambe.',
     tips: ['Il progresso qui si misura in centimetri, non in sedute: ci vuole tempo'],
+    target: '2 serie da 6 ripetizioni (fonte: "Closing Bridges", passo 9 '
+        'della serie Bridge, Convict Conditioning di Paul Wade, p. '
+        '210-211); il libro indica come traguardo di eccellenza ("ultimate '
+        'ability") lo "Stand-to-Stand Bridge" (passo Master 10, p. '
+        '212-213), 2 serie da 10-30 ripetizioni',
+  ),
+  // Catena bodyline (2026-09-24, docs/ARCHITETTURA.md sezione 20):
+  // tenute di plank frontale, con tempi di tenuta reali dalla serie
+  // NIFS -- Plank Progression Series (fonte in
+  // ricerca-fondamenta-redesign.md del progetto Claude, sezione 3).
+  Exercise(
+    id: 'plank-ginocchia-avambracci',
+    name: 'Plank sulle ginocchia (avambracci)',
+    category: FitnessCategory.bodyline,
+    equipment: {},
+    level: 0,
+    scores: {
+      Muscle.addominali: {Ability.forza: 1},
+      Muscle.lombari: {Ability.forza: 1},
+    },
+    cue: 'Ginocchia e avambracci a terra, corpo allineato dalle '
+        'ginocchia alla testa, bacino né alto né basso.',
+    tips: ['Punto di partenza se il plank tradizionale è ancora troppo'],
+    target: '2 tenute da 1 minuto (fonte: NIFS -- Plank Progression '
+        'Series)',
+  ),
+  Exercise(
+    id: 'plank-avambracci',
+    name: 'Plank sugli avambracci',
+    category: FitnessCategory.bodyline,
+    equipment: {},
+    level: 1,
+    prerequisiteIds: {'plank-ginocchia-avambracci'},
+    scores: {
+      Muscle.addominali: {Ability.forza: 2},
+      Muscle.lombari: {Ability.forza: 1},
+      Muscle.glutei: {Ability.forza: 1},
+    },
+    cue: 'Avambracci e punte dei piedi a terra, corpo rigido dalla '
+        'testa ai talloni.',
+    tips: ['Se il bacino cede verso il basso, accorcia la tenuta'],
+    target: '45 secondi di tenuta (fonte: NIFS -- Plank Progression '
+        'Series)',
+  ),
+  Exercise(
+    id: 'plank-mani',
+    name: 'Plank sulle mani',
+    category: FitnessCategory.bodyline,
+    equipment: {},
+    level: 2,
+    prerequisiteIds: {'plank-avambracci'},
+    scores: {
+      Muscle.addominali: {Ability.forza: 2},
+      Muscle.spalle: {Ability.forza: 1},
+      Muscle.lombari: {Ability.forza: 1},
+    },
+    cue: 'Stessa forma del plank sugli avambracci, ma in posizione di '
+        'piegamento con le braccia tese.',
+    tips: ['Più stabile sulle mani per alcuni, più difficile per altri: normale'],
+    target: '45 secondi di tenuta (fonte: NIFS -- Plank Progression '
+        'Series)',
+  ),
+  Exercise(
+    id: 'plank-sollevamento-gamba',
+    name: 'Plank con sollevamento gamba',
+    category: FitnessCategory.bodyline,
+    equipment: {},
+    level: 3,
+    prerequisiteIds: {'plank-mani'},
+    scores: {
+      Muscle.addominali: {Ability.forza: 2, Ability.equilibrio: 1},
+      Muscle.glutei: {Ability.forza: 1},
+    },
+    cue: 'In posizione di plank sulle mani, solleva una gamba tesa di '
+        'pochi centimetri, alternando.',
+    tips: ['Il bacino non deve ruotare quando sollevi la gamba'],
+    target: '20 secondi di tenuta per lato (fonte: NIFS -- Plank '
+        'Progression Series)',
+  ),
+  Exercise(
+    id: 'plank-sollevamento-braccio',
+    name: 'Plank con sollevamento braccio',
+    category: FitnessCategory.bodyline,
+    equipment: {},
+    level: 4,
+    prerequisiteIds: {'plank-sollevamento-gamba'},
+    scores: {
+      Muscle.addominali: {Ability.forza: 2, Ability.equilibrio: 2},
+      Muscle.spalle: {Ability.forza: 1},
+    },
+    cue: 'In posizione di plank sulle mani, solleva un braccio teso in '
+        'avanti, alternando.',
+    tips: ['Più instabile del sollevamento gamba: aspettati oscillazioni del bacino'],
+    target: '20 secondi di tenuta per lato (fonte: NIFS -- Plank '
+        'Progression Series)',
+  ),
+  Exercise(
+    id: 'plank-updown',
+    name: 'Plank up/down',
+    category: FitnessCategory.bodyline,
+    equipment: {},
+    level: 5,
+    prerequisiteIds: {'plank-sollevamento-braccio'},
+    scores: {
+      Muscle.addominali: {Ability.forza: 2},
+      Muscle.spalle: {Ability.forza: 2},
+      Muscle.tricipiti: {Ability.forza: 1},
+    },
+    cue: 'Transizioni continue tra plank sugli avambracci e plank '
+        'sulle mani, un braccio alla volta, senza far oscillare il bacino.',
+    tips: ['Alterna il braccio che parte per il cambio ad ogni transizione'],
+    target: '30 secondi di transizioni continue (fonte: NIFS -- Plank '
+        'Progression Series)',
+  ),
+  Exercise(
+    id: 'plank-declinato',
+    name: 'Plank declinato',
+    category: FitnessCategory.bodyline,
+    equipment: {},
+    level: 6,
+    prerequisiteIds: {'plank-updown'},
+    scores: {
+      Muscle.addominali: {Ability.forza: 3},
+      Muscle.spalle: {Ability.forza: 2},
+    },
+    cue: 'Plank sugli avambracci con i piedi rialzati su un gradino o '
+        'una sedia bassa.',
+    tips: ['Più i piedi sono in alto, più il carico si sposta sulle spalle'],
+    target: '45 secondi di tenuta, piedi rialzati (fonte: NIFS -- Plank '
+        'Progression Series)',
+  ),
+  Exercise(
+    id: 'plank-ginocchio-al-petto',
+    name: 'Plank con ginocchio al petto',
+    category: FitnessCategory.bodyline,
+    equipment: {},
+    level: 7,
+    prerequisiteIds: {'plank-declinato'},
+    scores: {
+      Muscle.addominali: {Ability.forza: 3, Ability.coordinazione: 1},
+      Muscle.glutei: {Ability.forza: 1},
+    },
+    cue: 'In plank sulle mani, porta un ginocchio verso il petto e '
+        'torna, alternando con ritmo controllato.',
+    tips: ['È dinamico, non una tenuta ferma: la tensione va mantenuta comunque'],
+    target: '1 minuto totale, alternando le ginocchia (fonte: NIFS -- '
+        'Plank Progression Series)',
+  ),
+  // Catena core laterale (2026-09-24, docs/ARCHITETTURA.md sezione 20):
+  // stessa fonte NIFS della catena bodyline sopra, che include anche
+  // una sotto-serie di plank laterali con tempi di tenuta reali.
+  Exercise(
+    id: 'plank-laterale-ginocchio-avambraccio',
+    name: 'Plank laterale sul ginocchio (avambraccio)',
+    category: FitnessCategory.coreLaterale,
+    equipment: {},
+    level: 0,
+    scores: {
+      Muscle.addominali: {Ability.forza: 1},
+      Muscle.abduttori: {Ability.forza: 1},
+    },
+    cue: 'Su un fianco, ginocchio e avambraccio a terra, fianchi '
+        'sollevati in linea con il busto.',
+    tips: ['Punto di partenza se il plank laterale sui piedi è ancora troppo'],
+    target: '2 tenute da 1 minuto per lato (fonte: NIFS -- Plank '
+        'Progression Series)',
+  ),
+  Exercise(
+    id: 'plank-laterale-avambraccio',
+    name: 'Plank laterale sull\'avambraccio',
+    category: FitnessCategory.coreLaterale,
+    equipment: {},
+    level: 1,
+    prerequisiteIds: {'plank-laterale-ginocchio-avambraccio'},
+    scores: {
+      Muscle.addominali: {Ability.forza: 2},
+      Muscle.abduttori: {Ability.forza: 1},
+    },
+    cue: 'Su un fianco, avambraccio a terra, gambe distese impilate, '
+        'corpo rigido dalla testa ai piedi.',
+    tips: ['Se il bacino cede verso il basso, torna al passo precedente'],
+    target: '45 secondi di tenuta per lato (fonte: NIFS -- Plank '
+        'Progression Series)',
+  ),
+  Exercise(
+    id: 'plank-laterale-ginocchio-al-petto',
+    name: 'Plank laterale con ginocchio al petto',
+    category: FitnessCategory.coreLaterale,
+    equipment: {},
+    level: 2,
+    prerequisiteIds: {'plank-laterale-avambraccio'},
+    scores: {
+      Muscle.addominali: {Ability.forza: 2, Ability.coordinazione: 1},
+      Muscle.abduttori: {Ability.forza: 1},
+    },
+    cue: 'In plank laterale, porta il ginocchio della gamba superiore '
+        'verso il petto e torna, con ritmo controllato.',
+    tips: ['È dinamico: la tenuta laterale va mantenuta comunque tra un movimento e l\'altro'],
+    target: '1 minuto totale per lato (fonte: NIFS -- Plank Progression '
+        'Series)',
+  ),
+  Exercise(
+    id: 'plank-laterale-abduzione-gamba',
+    name: 'Plank laterale con abduzione gamba',
+    category: FitnessCategory.coreLaterale,
+    equipment: {},
+    level: 3,
+    prerequisiteIds: {'plank-laterale-ginocchio-al-petto'},
+    scores: {
+      Muscle.addominali: {Ability.forza: 2, Ability.equilibrio: 1},
+      Muscle.abduttori: {Ability.forza: 2},
+    },
+    cue: 'In plank laterale, solleva ed abbassa la gamba superiore '
+        'tesa, senza far ruotare i fianchi in avanti.',
+    tips: ['Il movimento più avanzato della catena: se i fianchi ruotano, rallenta'],
+    target: '1 minuto totale per lato (fonte: NIFS -- Plank Progression '
+        'Series)',
   ),
 ];

@@ -80,9 +80,23 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
    respiro. Resta aperto: uno scheduling settimanale vero (quante sedute
    a settimana, giorni di riposo) — oggi si rigenera una sessione a ogni
    tocco, non un calendario.
-3. **Persistenza locale**: scegliere e integrare uno storage locale
-   (`sqflite` o `drift`) per salvare progressi (`ProgressController`),
-   sedute di allenamento completate, note.
+3. **[x] Persistenza locale.** Fatto il 2026-10-06 (`docs/ARCHITETTURA.md`
+   sezione 22): `shared_preferences` (storage chiave/valore, non
+   `sqflite`/`drift` — non servivano query relazionali), nuova classe
+   `LocalStore` (`lib/services/local_store.dart`) come unico punto che
+   conosce `shared_preferences`, collegata solo da `main.dart`.
+   `ProgressController`/`GoalsController` restano puri: sanno solo fare
+   `toJson()`/`fromJson()`, senza dipendere dalla persistenza.
+   `main.dart` carica lo stato all'avvio e salva ad ogni
+   `notifyListeners()` tramite `addListener`. Chiavi versionate
+   (`progress_v1`, `goals_v1`) per migrazioni future; `fromJson`
+   tollerante di dati mancanti/corrotti/da versioni incompatibili (non fa
+   mai crashare l'app). Coperto da `test/persistence_test.dart`.
+   **Non verificato con un compilatore/test runner reale in questa
+   sessione** (l'ambiente cloud di Claude non ha un toolchain Dart/Flutter
+   vero): verificare tu con `flutter pub get && flutter test` prima di
+   fidarti, soprattutto perché `shared_preferences` è una dipendenza mai
+   scaricata finora in questo progetto.
 4. **Valutazione iniziale del livello per categoria**: un questionario o
    pochi test guidati (ispirato al modello a 9 categorie citato in
    `docs/ARCHITETTURA.md`), per posizionare l'utente su ciascuna categoria
@@ -180,8 +194,46 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     check iniziale dello stato attuale (3 check per tipo di allenamento
     la prima volta) e check occasionali successivi per ciascuna delle 3
     sessioni — distinti dal checkup di maturazione globale del punto 14.
-    Deliberatamente NON iniziato: l'utente ha chiesto di costruire prima
-    solo gli obiettivi generali (punto 15).
+    Deliberatamente NON iniziato: l'utente ha chiesto di completare
+    prima il database esercizi (punto 17) e chiarire il criterio di
+    avanzamento (punto 18) prima di partire con questo.
+
+17. **[x] Trazione, core laterale, bodyline: completate.** Fatto il
+    2026-09-24 (`docs/ARCHITETTURA.md` sezione 20): trazione aveva un
+    solo esercizio orfano, core laterale e bodyline erano vuote —
+    completate con 6 + 4 + 8 esercizi curati a mano. Core laterale e
+    bodyline sourced con numeri reali (NIFS — Plank Progression
+    Series); trazione con una stima generica dichiarata come tale (nessuna
+    fonte autorevole con numeri specifici trovata per rematori/pulldown
+    con fascia elastica).
+
+18. **[x] Campo `Exercise.target` (obiettivo di ripetizioni/tenuta) e
+    checkup avviabile a piacere.** Fatto il 2026-09-24
+    (`docs/ARCHITETTURA.md` sezione 20 per il campo `target`, sezione 18
+    per il checkup): nuovo campo informativo `target` su `Exercise`,
+    mostrato nell'interfaccia ma che NON sostituisce il giudizio
+    soggettivo di avanzamento (resta andata bene/così così/non ancora).
+    Aggiunta anche un'icona "Fai un checkup adesso" nella home, per
+    avviare un checkup in qualsiasi momento oltre al trigger automatico
+    ogni N sessioni. Deliberatamente NON aggiunto uno storico persistente
+    di "obiettivi raggiunti nel tempo": senza persistenza locale (punto 2)
+    non avrebbe senso, si azzererebbe ad ogni riavvio.
+
+19. **[x] Numeri sourced per 13 esercizi esistenti, da Convict
+    Conditioning.** Fatto il 2026-09-26 (`docs/ARCHITETTURA.md` sezione
+    21): dopo il tentativo fallito del 2026-09-24 (blocco di rete/PDF
+    senza testo), Pietro ha allegato in chat sia `OG2ChartsPrint.pdf`
+    che l'epub di *Convict Conditioning* — un file allegato bypassa
+    entrambi i blocchi. Da Convict Conditioning: 13 nuovi `target`
+    sourced (pistol squat ×3, HSPU ×2, verticale ×1, crow pose ×1,
+    ponte ×6), solo dove il movimento corrisponde abbastanza da vicino
+    all'esercizio del catalogo. Da OG2: confermato solo l'ordine già
+    noto delle catene — le tabelle lette non contengono numeri di
+    tenuta/ripetizioni, solo nomi e pagine del libro. Deliberatamente
+    NON forzati: trazione (fascia elastica vs. sbarra di CC, resistenza
+    troppo diversa), L-sit/dragon flag (tenute isometriche vs.
+    ripetizioni dinamiche di CC), planche ed elbow lever (nessun numero
+    nelle tabelle OG2 lette).
 
 ## Note per chi riprende questo lavoro
 

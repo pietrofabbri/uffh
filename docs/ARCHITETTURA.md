@@ -888,3 +888,97 @@ come parametro esplicito (stesso schema di `ProgressController`, nessun
 sopravvive alla chiusura dell'app, stesso caveat già presente per
 `ProgressController.sessionsSinceCheckup` — da rivedere quando arriverà
 la persistenza locale (`docs/ROADMAP.md`).
+
+## 20. Trazione, core laterale, bodyline: completamento e obiettivi sourced (2026-09-24)
+
+Pietro ha notato — controllando il database esercizi (`lib/models/exercise.dart`) — che tre delle dieci `FitnessCategory` erano di fatto scoperte: **trazione** aveva un solo esercizio orfano (`rematore-fascia`, senza catena), **coreLaterale** e **bodyline** erano completamente vuote, nonostante fossero già definite nel modello. Ha anche chiesto se il criterio di avanzamento tra un esercizio e il successivo fosse basato su una fonte reale o arbitrario, e ha chiesto di renderlo sourced dove possibile.
+
+### Perché queste tre categorie erano scoperte
+
+Non era un imprevisto: il commento sopra `seedExercises` diceva esplicitamente che trazione/coreLaterale/bodyline erano lasciate al futuro import "catalogo" (`tool/import_free_exercise_db.dart`), non alle catene curate a mano. Il vecchio piano scritto a mano avvertiva però proprio di questo rischio — squilibrio spinta/trazione se non si tengono al passo dorsali/bicipiti — quindi Pietro ha chiesto di completarle a mano ORA, prima di passare alle sessioni A/B/C.
+
+### Trazione: catena completa con la fascia elastica (nessun ausilio per sospendersi richiesto fino all'ultimo passo)
+
+Sei esercizi (`superman-wty` → `band-pull-apart` → `rematore-fascia` → `rematore-un-braccio-fascia` → `lat-pulldown-fascia` → `trazione-assistita-fascia`), pensati per essere eseguibili con pavimento + fascia elastica, senza bisogno di una sbarra fino all'ultimissimo passo (che richiede esplicitamente un appiglio per sospendersi, e lo dichiara nei propri `tips` — se non c'è, ci si ferma al passo precedente).
+
+### Core laterale e bodyline: sourced da NIFS — Plank Progression Series
+
+A differenza della catena trazione, per queste due categorie è stata trovata una fonte con **numeri specifici e verificabili**: la [Plank Progression Series del National Institute for Fitness and Sport (NIFS)](https://www.nifs.org/blog/plank-progression-series), un istituto di fitness/ricerca, non un blog SEO generico. Otto esercizi per `bodyline` (plank frontale: ginocchia/avambracci → avambracci → mani → sollevamento gamba → sollevamento braccio → up/down → declinato → ginocchio al petto) e quattro per `coreLaterale` (plank laterale: ginocchio/avambraccio → avambraccio → ginocchio al petto → abduzione gamba), con i tempi di tenuta esatti riportati dalla fonte nel nuovo campo `Exercise.target` di ciascun esercizio.
+
+### Il nuovo campo `Exercise.target`, e un avvertimento onesto sulla qualità dei dati
+
+Aggiunto `final String target` a `Exercise` (`lib/models/exercise.dart`): un obiettivo indicativo di ripetizioni/tenuta, mostrato nell'interfaccia (`CategoryScreen`, `GraphScreen`) come riferimento — **non** un criterio che blocca automaticamente l'avanzamento, che resta il giudizio soggettivo andata bene/così così/non ancora già esistente (sezione 16). Non tutti i valori di `target` hanno la stessa qualità:
+
+- **Sourced con numeri verificabili**: le catene bodyline e core laterale (fonte NIFS, sopra) e la sotto-serie di plank laterali con tempi reali.
+- **Stima generica, non da una fonte specifica**: l'intera catena trazione. Motivo: non esiste una fonte autorevole singola con numeri specifici per rematori/pulldown con fascia elastica (il web è dominato da contenuti SEO senza standard riconosciuti) — piuttosto che inventare una precisione che non c'è, il `target` di questi esercizi dice esplicitamente "progressione generica, non da una fonte specifica".
+
+### Il criterio di avanzamento oggi: non basato su ripetizioni, non sourced
+
+Risposta diretta alla domanda di Pietro: **il passaggio da un esercizio al successivo della catena non è mai stato basato su un conteggio di ripetizioni sourced da nessuna fonte**. Il modello non ha mai avuto un concetto di ripetizioni (le sessioni sono a tempo, non a ripetizioni — scelta esplicita, sezione 16); l'avanzamento è sempre stato il giudizio soggettivo andata bene/così così/non ancora, raccolto nel recap di fine sessione. Quello che invece è sempre stato sourced (e resta tale) è **l'ordine** delle catene curate a mano — quale esercizio viene prima di quale — dalle fonti già citate in `ricerca-fondamenta-redesign.md` del progetto Claude (Steven Low — Overcoming Gravity, Bodyweight Training Arena, Titans Grip). Il nuovo campo `target` aggiunge un riferimento numerico ACCANTO a quel giudizio soggettivo (utile per sapere cosa provare a fare durante l'esercizio), non lo sostituisce.
+
+**Tentativo fatto e fallito** (2026-09-24): si è provato a recuperare i numeri esatti delle tabelle OG2 di Steven Low (già citate per l'ordine delle catene verticale/planche/HSPU) per dare anche a QUELLE catene un `target` sourced con la stessa fonte. Non riuscito da questo ambiente: il PDF (`OG2ChartsPrint.pdf`) non ha testo estraibile (è basato su immagini) e il download diretto è bloccato dal proxy di rete dell'ambiente cloud — stesso tipo di limite di rete già incontrato per l'import di free-exercise-db (sezione 3 di `ricerca-fondamenta-redesign.md`). Le 64 catene esistenti (verticale, planche, HSPU, pistol squat, L-sit/dragon flag, crow/elbow lever, ponte, loto/spaccate, acrobazie) restano quindi **senza** `target` per ora: aggiungerlo richiederebbe che Pietro stesso consulti la tabella (ha già il PDF/libro) e detti i numeri, oppure un ambiente con accesso di rete meno ristretto.
+
+### Test
+
+`test/exercise_data_test.dart` (nuovo): valida strutturalmente `seedExercises` (nessun id duplicato, ogni prerequisito punta a un esercizio esistente, nessun esercizio prerequisito di sé stesso, ogni `FitnessCategory` ha almeno un esercizio) — prima questi controlli venivano fatti a mano con uno script Python ad ogni modifica del database; ora sono una verifica permanente via `flutter test`, coerente con la richiesta di documentazione/verifiche rigorose e portabili.
+
+## 21. Numeri sourced da Convict Conditioning e OG2 per 13 esercizi esistenti (2026-09-26)
+
+Pietro ha procurato lui stesso i due materiali richiesti alla fine della sezione 20 — *Convict Conditioning* (Paul Wade) in epub e `OG2ChartsPrint.pdf` (Steven Low) — allegandoli in chat. Un file allegato dall'utente bypassa sia il blocco di rete sul dominio sia il problema del PDF senza testo estraibile che avevano fermato il tentativo precedente: le pagine sono immagini leggibili direttamente (visione), non testo da estrarre.
+
+### Cosa è stato effettivamente letto
+
+Da *Convict Conditioning* sono state lette le sei "Progression Standards Chart" dei Big Six (una tabella riassuntiva a fine di ciascuna delle sei serie, con pagine del libro e la ripetizione/tenuta "work up to" per passare al passo successivo): Pushup Series (p. 66-67), Squat Series (p. 104-105), Pullup Series (p. 142-143), Leg Raise Series (p. 176-177), Bridge Series (p. 214-215), Handstand Pushup Series (p. 250-251). Da `OG2ChartsPrint.pdf` sono state riviste le tabelle di Handstand/HSPU (p. 30), Pulling/Pushing chart con planche e dip (p. 31-32) e la Miscellaneous chart con pistol squat ed elbow lever (p. 33): queste ultime riportano nomi ed ordine dei passi con riferimenti di pagina del libro, ma **non tempi/ripetizioni numerici diretti** nella tabella stessa (quei numeri sono nel testo delle singole pagine, non riprodotto nel PDF delle sole tabelle) — quindi da OG2 non è stato possibile estrarre nessun nuovo `target` numerico, solo confermare l'ordine già usato.
+
+### Dove i movimenti coincidono abbastanza da poter citare un numero
+
+Le tabelle di Convict Conditioning descrivono progressioni pensate per essere eseguite a corpo libero puro (spesso con una sbarra, per i pull-up). Il campo `target` è stato aggiornato **solo** dove il movimento della tabella corrisponde abbastanza da vicino a un esercizio già presente nel nostro catalogo, evitando di forzare un numero su un movimento troppo diverso (lo stesso principio di onestà della sezione 20):
+
+- **Pistol squat (gambe)**: `pistol-squat-assistito` ← "Assisted One-Leg Squats" (passo 9, 2×20 per gamba); `pistol-squat-parziale` ← "1/2 One-Leg Squats" (passo 8, 2×20); `pistol-squat-completo` ← "One-Leg Squats" (Master, passo 10: standard 2×20, eccellenza "ultimate" 2×50). `squat-bulgaro`, `pistol-squat-su-rialzo` e `pistol-squat-negativo` **non** hanno un corrispettivo diretto nella tabella CC (che non usa un rialzo né isola le negative) — restano senza `target`.
+- **Handstand push-up (spinta)**: `hspu-parziale` ← "Half Handstand Push-ups" (passo 4, 2×20); `hspu-completa` ← "Handstand Push-ups" (passo 5, 2×15). `hspu-negativa` non ha un passo CC dedicato — resta senza `target`.
+- **Verticale (equilibrio)**: `verticale-al-muro` ← "Wall Handstands" (passo 3 della serie Handstand Push-up, tenuta fino a 2 minuti). `verticale-wall-walk`, `verticale-shoulder-taps`, `verticale-kick-up-al-muro` e `verticale-libera` non hanno un passo CC corrispondente (wall walk/shoulder taps non esistono in CC; per la verticale libera non è stata trovata nessuna fonte con un tempo di tenuta specifico) — restano senza `target`.
+- **Crow pose (equilibrio)**: `crow-pose-completo` ← "Crow Stands" (passo 2 della serie Handstand Push-up, tenuta fino a 1 minuto) — corrispondenza diretta, stesso nome ed stessa posizione.
+- **Ponte (core posteriore)**: la serie Bridge di CC corrisponde molto da vicino alla nostra catena, passo per passo: `ponte-spalle` ← "Short Bridges" (passo 1, 3×50); `ponte-testa` ← "Head Bridges" (passo 4, 2×25); `ponte-testa-mani-vicine` ← "Half Bridges" (passo 5, 2×20); `ponte-completo` ← "Full Bridges" (passo 6, 2×15); `ponte-a-muro` ← "Wall Walking Bridges" discesa/risalita (passi 7-8, 2×10 / 2×8); `ponte-avanzato` ← "Closing Bridges" (passo 9, 2×6), con l'eccellenza "Stand-to-Stand Bridge" (Master, passo 10, 2×10-30) citata come riferimento ulteriore. `estensione-spalle-a-muro` è mobilità preparatoria, non presente in CC — resta senza `target`.
+
+### Cosa è stato deliberatamente NON forzato
+
+- **Trazione**: la serie Pullup di CC (Vertical Pulls → ... → One-Arm Pull-ups) presuppone una sbarra per tutta la progressione, mentre la nostra catena usa la fascia elastica proprio per non richiederne una fino all'ultimo passo. I movimenti e il tipo di resistenza sono troppo diversi (banda elastica variabile vs. corpo libero puro) per citare onestamente i numeri CC come target dei nostri esercizi — resta la stima generica della sezione 20, non aggiornata.
+- **L-sit / dragon flag (core frontale)**: la serie Leg Raise di CC è interamente dinamica (ripetizioni di sollevamento gambe, da terra o appesi), mentre L-sit/dragon flag nel nostro catalogo sono tenute isometriche: modalità di sforzo troppo diversa (ripetizioni contro tenuta) per applicare gli stessi numeri — restano senza `target`.
+- **Planche ed elbow lever**: le tabelle OG2 lette (p. 31-33) riportano solo nomi e pagine del libro per queste catene, senza numeri di tenuta nella tabella stessa — nessun dato numerico disponibile da quanto letto finora.
+
+### Bilancio
+
+13 esercizi su 81 hanno ora un `target` sourced da Convict Conditioning (in aggiunta ai 12 già sourced da NIFS nella sezione 20): pistol squat (3), HSPU (2), verticale (1), crow pose (1), ponte (6). Gli altri restano o senza `target`, o con la stima generica dichiarata come tale — mai un numero presentato come sourced quando non lo è.
+
+## 22. Persistenza locale di progressi e obiettivi (2026-10-06)
+
+Primo dei due blocchi che la sezione 8g (`claude/ricerca-fondamenta-redesign.md` del progetto Claude) aveva identificato come prerequisito per le sessioni A/B/C: fino ad ora `ProgressController` e `GoalsController` vivevano solo in memoria e si azzeravano a ogni riavvio dell'app — ogni esercizio acquisito, ogni grado di maturazione, ogni obiettivo impostato, perso alla chiusura. Pietro aveva confermato di voler iniziare da qui tra i due prerequisiti rimasti (persistenza e algoritmo di selezione pesata).
+
+### Scelta: `shared_preferences`, non sqflite/drift
+
+Considerato e scartato un database relazionale vero (sqflite/drift, menzionati nelle note sparse per questo punto della roadmap): lo stato da salvare è modesto e senza relazioni da interrogare — un insieme di id acquisiti, due mappe id→numero (maturazione, livello di sfida), un contatore, una manciata di pesi muscolo×abilità e una lista di obiettivi con nome. `shared_preferences` (storage nativo chiave/valore della piattaforma) copre questo caso senza lo schema/le migrazioni che un database relazionale richiederebbe per così poco, restando comunque un pacchetto Flutter standard e ben supportato, non una scorciatoia fragile.
+
+### Design: i controller restano puri, la persistenza entra solo da `main.dart`
+
+Coerente con il pattern già in uso in tutto il progetto (controller come pure function of input, nessun `Provider`/`InheritedWidget`, vedi introduzione del file): né `ProgressController` né `GoalsController` sanno nulla di `shared_preferences`. Ciascuno espone solo:
+
+- `toJson()`: lo stato corrente come `Map<String, dynamic>` codificabile direttamente con `jsonEncode`.
+- un factory `fromJson(Map<String, dynamic> json)`: ricostruisce il controller da quella stessa forma — tollerante verso una `Map` vuota (primo avvio) o parzialmente incompatibile (chiavi mancanti, enum non più esistenti in una versione futura del modello): ogni campo non riconosciuto torna al proprio default invece di far fallire l'avvio dell'app. Per `GoalsController` questo significa anche ignorare silenziosamente una chiave `Muscle`/`Ability`/`GoalWeight` salvata che non corrisponde più a nessun valore dell'enum (helper `_enumByName`, visto che Dart non offre un `Enum.values.byNameOrNull`).
+
+La nuova classe `LocalStore` (`lib/services/local_store.dart`) è l'unico punto che importa `shared_preferences`: prende/restituisce `Map<String, dynamic>` già pronte, senza sapere nulla della forma interna di `Exercise`/`Ability`/`Muscle` — tiene `lib/models/` libero da dipendenze di persistenza. Stessa tolleranza all'errore sul lato lettura: un valore salvato corrotto o illeggibile (`FormatException`, o non un oggetto JSON) torna una `Map` vuota invece di far crashare l'app all'avvio.
+
+`main.dart` è il solo punto di collegamento: diventato `Future<void> main() async`, chiama `LocalStore.open()`, ricostruisce i due controller da quanto salvato, poi registra un listener su ciascuno (`controller.addListener(...)`) che scrive subito lo stato aggiornato a ogni `notifyListeners()` — persistenza "a ogni cambiamento", non su un timer o alla chiusura dell'app (più semplice, e una scrittura di una stringa JSON modesta ha un costo trascurabile anche a ogni interazione).
+
+### Cosa NON è ancora incluso
+
+- **Nessuna versione/migrazione dello schema JSON**: le chiavi (`progress_v1`, `goals_v1`) hanno già un suffisso di versione per permetterne una in futuro, ma oggi un cambiamento incompatibile del formato significherebbe semplicemente perdere i dati vecchi (tornano ai default) — accettabile per un'app ancora in sviluppo privato, da rivedere prima di un eventuale rilascio pubblico (sezione 3/`ricerca-fondamenta-redesign.md`).
+- **Nessuno storico "obiettivi raggiunti nel tempo"**: era stato esplicitamente rimandato nella sezione 20 proprio perché la persistenza non esisteva ancora. Resta rimandato: questa sezione aggiunge solo la persistenza dello stato ATTUALE (chi è acquisito, i pesi correnti), non un log di eventi passati — una funzionalità diversa, da valutare a parte ora che la base per farla esiste.
+- **Sincronizzazione Google Drive/Sheets** (punto 4 della sezione 5 di `ricerca-fondamenta-redesign.md`): resta un ponte separato e ancora da fare, la persistenza locale di questa sezione è solo sul dispositivo.
+
+### Test
+
+`test/persistence_test.dart` (nuovo): verifica `toJson`/`fromJson` di entrambi i controller come trasformazioni dati pure (nessuna dipendenza da `shared_preferences`, che userebbe plugin nativi non disponibili in `flutter test` senza un mock) — round-trip con stato vuoto, round-trip con stato popolato, e tolleranza a JSON incompleto/con chiavi enum non riconosciute.
+
+### Non verificato in questa sessione
+
+Come per le modifiche precedenti fatte da qui: l'ambiente cloud di Claude non ha un Flutter/Dart reale a disposizione (stessa limitazione già documentata), quindi questa modifica è stata verificata solo staticamente (bilanciamento di parentesi/graffe, coerenza dei tipi a lettura) e non con un `flutter pub get && flutter test` reale. Pietro dovrebbe lanciarlo lui stesso prima di affidarsi a questa persistenza — in particolare per `shared_preferences`, nuova dipendenza mai scaricata prima in questo progetto.
