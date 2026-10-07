@@ -180,6 +180,12 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     bene" conferma. Persistenza del contatore ancora da fare (punto 3
     sopra): oggi si azzera a ogni riavvio dell'app come il resto di
     `ProgressController`.
+    **Aggiornamento 2026-10-07** (`docs/ARCHITETTURA.md` sezione 23): il
+    contatore ora persiste (punto 3 sopra, fatto); il checkup stesso è
+    ora misurato in respiri invece che in secondi scritti a mano, con un
+    tetto massimo di 15 minuti — se gli esercizi acquisiti non
+    rientrano tutti, il checkup successivo riprende da dove si era
+    fermato quello precedente, invece di ripartire sempre dall'inizio.
 
 15. **[x] Schermata "Obiettivi" per i traguardi generali di
     allenamento.** Fatto il 2026-09-23 (`docs/ARCHITETTURA.md` sezione

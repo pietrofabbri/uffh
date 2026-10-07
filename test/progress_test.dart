@@ -373,5 +373,51 @@ void main() {
       // bloccato finché base non viene riacquisito.
       expect(progress.statusOf(advanced), ExerciseStatus.locked);
     });
+
+    test('exercisesForCheckupRotated e\' identico a exercisesForCheckup senza un giro precedente interrotto', () {
+      final progress = ProgressController();
+      progress.markMastered('base');
+      progress.markMastered('advanced');
+      expect(
+        progress.exercisesForCheckupRotated(allExercises).map((e) => e.id),
+        progress.exercisesForCheckup(allExercises).map((e) => e.id),
+      );
+    });
+
+    test('recordCheckupRoundCovered con tutti gli esercizi ricontrollati non sposta il punto di ripartenza', () {
+      final progress = ProgressController();
+      progress.markMastered('base');
+      progress.markMastered('advanced');
+      final covered = progress.exercisesForCheckup(allExercises);
+
+      progress.recordCheckupRoundCovered(covered, allExercises);
+
+      expect(
+        progress.exercisesForCheckupRotated(allExercises).map((e) => e.id).toList(),
+        covered.map((e) => e.id).toList(),
+      );
+    });
+
+    test('recordCheckupRoundCovered con un giro parziale fa ripartire il prossimo checkup da dove si era fermato', () {
+      final progress = ProgressController();
+      progress.markMastered('base');
+      progress.markMastered('advanced');
+      final ordered = progress.exercisesForCheckup(allExercises); // [base, advanced]
+
+      // Solo il primo e' stato ricontrollato in questo giro (es. il
+      // tetto massimo di durata non bastava per tutti).
+      progress.recordCheckupRoundCovered([ordered.first], allExercises);
+
+      expect(
+        progress.exercisesForCheckupRotated(allExercises).map((e) => e.id).toList(),
+        ['advanced', 'base'],
+      );
+    });
+
+    test('recordCheckupRoundCovered non fa nulla se non c\'era nulla da ricontrollare', () {
+      final progress = ProgressController();
+      progress.recordCheckupRoundCovered(const [], allExercises);
+      expect(progress.exercisesForCheckupRotated(allExercises), isEmpty);
+    });
   });
 }

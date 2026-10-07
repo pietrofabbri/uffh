@@ -247,5 +247,62 @@ void main() {
       );
       expect(checkup.steps, isEmpty);
     });
+
+    test('rispetta il tetto massimo di durata: si ferma prima di sforarlo', () {
+      const legEasy = Exercise(
+        id: 'gambe-facile',
+        name: 'Gambe facile',
+        category: FitnessCategory.gambe,
+        equipment: {},
+        level: 0,
+      );
+      final progress = ProgressController();
+      progress.markMastered('spinta-a'); // hard, 40s
+      progress.markMastered('flex-a'); // soft, 60s
+      progress.markMastered('gambe-facile'); // hard, 40s
+
+      // Ordine canonico (categoria poi livello): spinta-a, gambe-facile,
+      // flex-a. Tetto che basta per i primi due (40s + recupero 45s +
+      // 40s = 125s) ma non per il terzo (altri 45s + 60s sforerebbero).
+      final checkup = generateCheckupSession(
+        progress: progress,
+        allExercises: [withExercise, flexExercise, legEasy],
+        maxDuration: const Duration(seconds: 150),
+      );
+
+      final ids = checkup.steps.whereType<ExerciseStep>().map((s) => s.exercise.id).toList();
+      expect(ids, ['spinta-a', 'gambe-facile']);
+    });
+
+    test('include sempre almeno il primo esercizio, anche se da solo supera il tetto massimo', () {
+      final progress = ProgressController();
+      progress.markMastered('flex-a'); // 60s di base
+
+      final checkup = generateCheckupSession(
+        progress: progress,
+        allExercises: allExercises,
+        maxDuration: const Duration(seconds: 10),
+      );
+
+      final ids = checkup.steps.whereType<ExerciseStep>().map((s) => s.exercise.id).toList();
+      expect(ids, ['flex-a']);
+    });
+
+    test('usa l\'ordine ruotato da ProgressController.exercisesForCheckupRotated, non sempre quello canonico', () {
+      final progress = ProgressController();
+      progress.markMastered('spinta-a');
+      progress.markMastered('flex-a');
+      // Simula un giro precedente che aveva ricontrollato solo spinta-a:
+      // il prossimo checkup deve ripartire da flex-a.
+      progress.recordCheckupRoundCovered([withExercise], allExercises);
+
+      final checkup = generateCheckupSession(
+        progress: progress,
+        allExercises: allExercises,
+      );
+
+      final ids = checkup.steps.whereType<ExerciseStep>().map((s) => s.exercise.id).toList();
+      expect(ids, ['flex-a', 'spinta-a']);
+    });
   });
 }

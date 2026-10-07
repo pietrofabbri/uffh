@@ -35,6 +35,33 @@ const _durationForPacing = {
   BreathPacing.soft: Duration(seconds: 60),
 };
 
+/// Durata di un passo di CHECKUP per [BreathPacing], espressa in numero
+/// di atti respiratori invece che in secondi (richiesta di Pietro,
+/// 2026-10-07, docs/ARCHITETTURA.md sezione 23): "misurare il checkup in
+/// respiri" si traduce in questa mappa, cosi' la durata di ogni
+/// esercizio resta legata al pacing del respiro (vedi
+/// [BreathPacingTiming.breathPhaseDuration] in breathing.dart) invece che
+/// a un numero di secondi arbitrario. Stessi numeri di
+/// [_durationForPacing] (20 atti hard x 2s/atto = 40s, 15 atti soft x
+/// 4s/atto = 60s): non cambia quanto dura un esercizio nel checkup,
+/// cambia solo l'unita' in cui quella durata e' espressa e calcolata.
+const _checkupBreathCount = {
+  BreathPacing.hard: 20,
+  BreathPacing.soft: 15,
+};
+
+Duration _checkupDurationFor(BreathPacing pacing) =>
+    pacing.breathPhaseDuration! * _checkupBreathCount[pacing]!;
+
+/// Tetto massimo di durata di un checkup di maturazione (richiesta di
+/// Pietro, 2026-10-07, docs/ARCHITETTURA.md sezione 23): se gli esercizi
+/// gia' acquisiti non rientrano tutti entro questo tempo,
+/// [generateCheckupSession] si ferma qui, e il resto viene ricontrollato
+/// al checkup successivo invece che in un unico checkup molto lungo --
+/// vedi [ProgressController.exercisesForCheckupRotated] e
+/// [ProgressController.recordCheckupRoundCovered].
+const checkupMaxDuration = Duration(minutes: 15);
+
 /// Genera una [TrainingSession] vera dal database di esercizi e dai
 /// progressi correnti, al posto di una sequenza fissa come
 /// [demoFlowSession] (docs/ROADMAP.md, punto 2).
@@ -80,29 +107,49 @@ const _durationForPacing = {
 ///   checkupIntervalSessions] sessioni (richiesta esplicita di
 ///   Pietro: "nella forma minima, sennò ci si stanca");
 /// - MAI mescola l'ordine: usa esattamente l'ordine restituito da
-///   [ProgressController.exercisesForCheckup] (categoria poi livello),
-///   per non far saltare chi lo esegue da una catena all'altra a caso
-///   (altra richiesta esplicita di Pietro, "non possono essere fatti
-///   in ordine casuale per non disperdere energie").
+///   [ProgressController.exercisesForCheckupRotated] (categoria poi
+///   livello, a partire dal punto in cui il checkup precedente si era
+///   fermato), per non far saltare chi lo esegue da una catena
+///   all'altra a caso (altra richiesta esplicita di Pietro, "non
+///   possono essere fatti in ordine casuale per non disperdere
+///   energie");
+/// - **non supera [maxDuration]** (default [checkupMaxDuration], 15
+///   minuti -- richiesta di Pietro, 2026-10-07, docs/ARCHITETTURA.md
+///   sezione 23): se gli esercizi acquisiti non rientrano tutti, si
+///   ferma appena il prossimo esercizio farebbe sforare il tetto (il
+///   primo esercizio e' sempre incluso, anche da solo supererebbe
+///   [maxDuration], per non restituire mai un checkup vuoto quando c'e'
+///   qualcosa da ricontrollare). Il resto va ricontrollato al checkup
+///   successivo: il chiamante deve avvisare
+///   [ProgressController.recordCheckupRoundCovered] con gli esercizi
+///   davvero mostrati (cioe' gli `ExerciseStep` della sessione
+///   restituita), non con [ProgressController.exercisesForCheckup] per
+///   intero.
 TrainingSession generateCheckupSession({
   required ProgressController progress,
   required List<Exercise> allExercises,
+  Duration maxDuration = checkupMaxDuration,
   String name = 'Checkup di maturazione',
 }) {
-  final exercises = progress.exercisesForCheckup(allExercises);
+  final ordered = progress.exercisesForCheckupRotated(allExercises);
   final steps = <SessionStep>[];
+  var total = Duration.zero;
 
-  for (final exercise in exercises) {
+  for (final exercise in ordered) {
     final pacing = exercise.category == FitnessCategory.flessibilita
         ? BreathPacing.soft
         : BreathPacing.hard;
-    final duration = _durationForPacing[pacing]!;
+    final duration = _checkupDurationFor(pacing);
+    final recoveryDuration =
+        steps.isEmpty ? Duration.zero : const RecoveryStep().duration;
 
-    if (steps.isNotEmpty) {
-      const recovery = RecoveryStep();
-      steps.add(recovery);
+    if (steps.isNotEmpty && total + recoveryDuration + duration > maxDuration) {
+      break;
     }
+
+    if (steps.isNotEmpty) steps.add(const RecoveryStep());
     steps.add(ExerciseStep(exercise: exercise, pacing: pacing, duration: duration));
+    total += recoveryDuration + duration;
   }
 
   return TrainingSession(name: name, steps: steps);

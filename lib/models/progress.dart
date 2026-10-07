@@ -96,15 +96,26 @@ class ProgressController extends ChangeNotifier {
   /// costanti numeriche di questo file, docs/ARCHITETTURA.md sezione 18.
   static const int checkupIntervalSessions = 6;
 
+  /// Id dell'esercizio da cui ripartire al prossimo checkup di
+  /// maturazione (docs/ARCHITETTURA.md sezione 23), quando il checkup
+  /// precedente non ha fatto in tempo a ricontrollarli tutti entro il
+  /// tetto massimo di durata -- vedi [exercisesForCheckupRotated],
+  /// [recordCheckupRoundCovered]. `null` quando si riparte sempre
+  /// dall'inizio dell'ordine canonico (caso normale: tutto il checkup
+  /// rientra nel tetto massimo in un colpo).
+  String? _checkupResumeFromId;
+
   ProgressController({
     Set<String>? masteredExerciseIds,
     Map<String, double>? maturity,
     Map<String, int>? challengeLevel,
     int sessionsSinceCheckup = 0,
+    String? checkupResumeFromId,
   })  : _masteredExerciseIds = {...?masteredExerciseIds},
         _maturity = {...?maturity},
         _challengeLevel = {...?challengeLevel},
-        _sessionsSinceCheckup = sessionsSinceCheckup;
+        _sessionsSinceCheckup = sessionsSinceCheckup,
+        _checkupResumeFromId = checkupResumeFromId;
 
   /// Ricostruisce lo stato da [LocalStore] (lib/services/local_store.dart,
   /// docs/ARCHITETTURA.md sezione 22). Tollerante verso un [json] vuoto
@@ -125,6 +136,7 @@ class ProgressController extends ChangeNotifier {
         (key, value) => MapEntry(key.toString(), (value as num).toInt()),
       ),
       sessionsSinceCheckup: (json['sessionsSinceCheckup'] as num?)?.toInt() ?? 0,
+      checkupResumeFromId: json['checkupResumeFromId'] as String?,
     );
   }
 
@@ -138,6 +150,7 @@ class ProgressController extends ChangeNotifier {
       'maturity': _maturity,
       'challengeLevel': _challengeLevel,
       'sessionsSinceCheckup': _sessionsSinceCheckup,
+      'checkupResumeFromId': _checkupResumeFromId,
     };
   }
 
@@ -335,6 +348,51 @@ class ProgressController extends ChangeNotifier {
         return a.level.compareTo(b.level);
       });
     return exercises;
+  }
+
+  /// Come [exercisesForCheckup], ma a partire dal punto in cui si era
+  /// interrotto il checkup precedente invece che sempre dall'inizio
+  /// (docs/ARCHITETTURA.md sezione 23): se il tetto massimo di durata di
+  /// un checkup non basta a ricontrollare tutto in un colpo
+  /// ([generateCheckupSession] in lib/models/session_generator.dart lo
+  /// applica), nei checkup successivi si continua da dove ci si era
+  /// fermati -- cosi' nel tempo ogni esercizio acquisito viene comunque
+  /// ricontrollato, invece che restare sempre fermo ai primi della
+  /// lista. Si "gira" solo il punto di partenza: l'ordine relativo
+  /// (categoria poi livello) resta esattamente quello di
+  /// [exercisesForCheckup], non viene mai mescolato (stessa richiesta di
+  /// Pietro di sezione 18).
+  List<Exercise> exercisesForCheckupRotated(List<Exercise> allExercises) {
+    final ordered = exercisesForCheckup(allExercises);
+    if (_checkupResumeFromId == null) return ordered;
+    final startIndex =
+        ordered.indexWhere((e) => e.id == _checkupResumeFromId);
+    if (startIndex <= 0) return ordered;
+    return [...ordered.sublist(startIndex), ...ordered.sublist(0, startIndex)];
+  }
+
+  /// Da chiamare a fine di un checkup, insieme a [completeCheckup], con
+  /// gli esercizi effettivamente ricontrollati in questo giro (docs/
+  /// ARCHITETTURA.md sezione 23) -- cioe' quelli davvero mostrati da
+  /// [generateCheckupSession], non necessariamente tutti quelli
+  /// acquisiti. Se ne restano fuori alcuni (il tetto massimo di durata
+  /// non bastava), memorizza da dove ripartire al prossimo checkup
+  /// ([exercisesForCheckupRotated]); se invece questo giro li ha
+  /// ricontrollati tutti, azzera il punto di ripartenza tornando
+  /// all'ordine canonico dall'inizio. Non fa nulla se [covered] e' vuoto
+  /// (nessun esercizio acquisito ancora, vedi il caso gestito in
+  /// [SessionScreen]).
+  void recordCheckupRoundCovered(
+    List<Exercise> covered,
+    List<Exercise> allExercises,
+  ) {
+    if (covered.isEmpty) return;
+    final rotated = exercisesForCheckupRotated(allExercises);
+    final nextResumeId =
+        covered.length >= rotated.length ? null : rotated[covered.length].id;
+    if (nextResumeId == _checkupResumeFromId) return;
+    _checkupResumeFromId = nextResumeId;
+    notifyListeners();
   }
 
   /// Registra l'esito di un esercizio durante un checkup di

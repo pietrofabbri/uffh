@@ -982,3 +982,40 @@ La nuova classe `LocalStore` (`lib/services/local_store.dart`) è l'unico punto 
 ### Non verificato in questa sessione
 
 Come per le modifiche precedenti fatte da qui: l'ambiente cloud di Claude non ha un Flutter/Dart reale a disposizione (stessa limitazione già documentata), quindi questa modifica è stata verificata solo staticamente (bilanciamento di parentesi/graffe, coerenza dei tipi a lettura) e non con un `flutter pub get && flutter test` reale. Pietro dovrebbe lanciarlo lui stesso prima di affidarsi a questa persistenza — in particolare per `shared_preferences`, nuova dipendenza mai scaricata prima in questo progetto.
+
+## 23. Checkup misurato in respiri, con tetto massimo e rotazione (2026-10-07)
+
+Pietro ha chiesto che anche il checkup di maturazione (sezione 18) sia "un workout misurato in respiri, che sta max in 15 minuti e che si aggiorna" — a differenza della logica di innesco/valutazione del checkup (ogni `checkupIntervalSessions` sessioni, esito a tre vie andata bene/così così/non ancora), che resta esattamente com'era e non è stata toccata qui.
+
+### Cosa c'era già, e cosa mancava
+
+Il checkup usava già il motore di sessione guidata a respiro sincronizzato (sezione 9) — non è una lista/checklist separata, è una `TrainingSession` come quella normale, con gli stessi toni/voce/conteggio. Quello che mancava era un **tetto alla sua durata**: `generateCheckupSession` includeva TUTTI gli esercizi acquisiti senza limite, quindi un checkup sarebbe cresciuto senza controllo man mano che Pietro acquisisce più esercizi nel tempo — l'opposto di "sta max in 15 minuti".
+
+### Misurato in respiri
+
+La durata di ogni esercizio nel checkup (`_checkupDurationFor` in `lib/models/session_generator.dart`) è ora espressa come un numero di atti respiratori (20 "hard"/2s, 15 "soft"/4s) moltiplicato per la durata di un atto respiratorio di quel `BreathPacing` (`breathing.dart`), non come un numero di secondi scritto a mano. Risultato numerico identico a prima (40s/60s): non cambia quanto dura un esercizio, cambia l'unità in cui è definito — se in futuro si cambiasse il pacing del respiro (come già successo una volta, sezione 9.1, 5s→4s), la durata del checkup lo seguirebbe automaticamente invece di restare scollegata.
+
+### Tetto massimo di 15 minuti, e cosa succede quando non basta
+
+`generateCheckupSession` accetta ora un parametro `maxDuration` (default `checkupMaxDuration` = 15 minuti): scorre gli esercizi acquisiti nell'ordine fisso di sempre (categoria poi livello, MAI mescolato — stessa richiesta di Pietro della sezione 18) e si ferma appena il prossimo esercizio (più il recupero che lo precede) farebbe superare il tetto. Il primo esercizio è sempre incluso comunque, anche se da solo supererebbe il tetto — altrimenti un singolo esercizio molto più lungo del tetto produrrebbe un checkup vuoto, peggio che superare il limite di poco.
+
+### "Si aggiorna": rotazione tra un checkup e il successivo
+
+Quando il tetto massimo lascia fuori alcuni esercizi, non sono persi: il checkup SUCCESSIVO riparte esattamente da dove si era fermato quello precedente, invece di ripartire sempre dall'inizio (che lascerebbe per sempre fuori rotazione gli esercizi più avanti nell'ordine, se il numero di esercizi acquisiti continua a crescere). Implementato in `ProgressController`:
+
+- `exercisesForCheckupRotated(allExercises)`: stessa lista ordinata di `exercisesForCheckup`, ma "girata" a partire da un id memorizzato (`_checkupResumeFromId`, persistito come le altre chiavi di sezione 22) invece che sempre dall'inizio. L'ordine RELATIVO non cambia mai — si gira solo il punto di partenza, mai un vero mescolamento.
+- `recordCheckupRoundCovered(covered, allExercises)`: da chiamare a fine checkup (in `SessionScreen`, insieme a `completeCheckup()`) con gli esercizi davvero mostrati in quel giro. Se ne sono rimasti fuori, memorizza da dove ripartire; se il giro li ha ricontrollati tutti, azzera il punto di ripartenza (torna all'ordine canonico dall'inizio, caso normale quando il checkup è abbastanza piccolo da entrare sempre nel tetto).
+
+Caso comune (poche decine di esercizi acquisiti, come oggi): il checkup intero entra comodamente in 15 minuti, quindi questa rotazione non si attiva mai — il comportamento visibile a Pietro oggi non cambia. Il meccanismo serve per quando il catalogo acquisito crescerà abbastanza da non entrarci più in un colpo.
+
+### Cosa NON è cambiato
+
+Innesco del checkup (`isCheckupDue`, ogni `checkupIntervalSessions` sessioni normali), valutazione a tre vie (`recordCheckupOutcome`), ordine canonico (`exercisesForCheckup`, categoria poi livello) e il fatto che il checkup usi sempre la durata di BASE (mai il bonus di `challengeLevelOf`, sezione 16) restano esattamente come la sezione 18 li descrive.
+
+### Test
+
+`test/progress_test.dart`: rotazione senza giro precedente (identica a `exercisesForCheckup`), rotazione dopo un giro parziale, nessun effetto con `covered` vuoto. `test/session_generator_test.dart`: rispetto del tetto massimo, inclusione garantita di almeno il primo esercizio anche se da solo lo supera, uso dell'ordine ruotato invece di quello sempre canonico.
+
+### Non verificato in questa sessione
+
+Stessa limitazione delle sezioni precedenti: nessun Flutter/Dart reale nell'ambiente cloud di Claude, solo verifica statica. Pietro dovrebbe lanciare `flutter test` prima di affidarsi a questa modifica, in particolare per la nuova chiave persistita `checkupResumeFromId` (compatibile con i salvataggi esistenti: un `fromJson` senza questa chiave la tratta come assente, cioè "nessuna rotazione in corso").

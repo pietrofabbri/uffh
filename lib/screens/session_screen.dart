@@ -229,6 +229,12 @@ class _SessionRecapState extends State<_SessionRecap> {
     setState(() => _rated.add(exerciseId));
     if (widget.isCheckup && _allRated) {
       widget.progress.completeCheckup();
+      // Registra quali esercizi sono stati davvero ricontrollati in
+      // questo giro (docs/ARCHITETTURA.md sezione 23): se il tetto
+      // massimo di durata del checkup ne ha lasciati fuori alcuni, il
+      // prossimo checkup riparte da li' invece che sempre dall'inizio
+      // -- vedi ProgressController.recordCheckupRoundCovered.
+      widget.progress.recordCheckupRoundCovered(_exercises, seedExercises);
     }
   }
 
