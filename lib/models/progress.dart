@@ -34,6 +34,50 @@ extension ExerciseOutcomeDelta on ExerciseOutcome {
   }
 }
 
+/// Una sessione completata (normale o di checkup), registrata nello
+/// storico di [ProgressController] per alimentare [currentStreakDays] e
+/// [sessionsInLastDays] (docs/ARCHITETTURA.md sezione 24). Volutamente
+/// minima -- niente elenco esercizi qui: lo storico serve per
+/// motivazione/aderenza ("l'ho fatto o no, quanto ci ho messo"), non è un
+/// registro da analizzare esercizio per esercizio (quello resta in
+/// [ProgressController.maturityOf]/[ProgressController.masteredExerciseIds]).
+class SessionHistoryEntry {
+  final DateTime completedAt;
+  final Duration duration;
+  final bool isCheckup;
+
+  const SessionHistoryEntry({
+    required this.completedAt,
+    required this.duration,
+    required this.isCheckup,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'completedAt': completedAt.toIso8601String(),
+        'durationSeconds': duration.inSeconds,
+        'isCheckup': isCheckup,
+      };
+
+  /// `null` se [json] non è un record di storico valido (voce corrotta o
+  /// da un formato futuro incompatibile): [ProgressController.fromJson]
+  /// scarta silenziosamente queste voci invece di far fallire l'avvio,
+  /// stesso principio di tolleranza del resto della persistenza (docs/
+  /// ARCHITETTURA.md sezione 22).
+  static SessionHistoryEntry? fromJson(dynamic json) {
+    if (json is! Map) return null;
+    final rawDate = json['completedAt'];
+    if (rawDate is! String) return null;
+    final completedAt = DateTime.tryParse(rawDate);
+    if (completedAt == null) return null;
+    final seconds = (json['durationSeconds'] as num?)?.toInt() ?? 0;
+    return SessionHistoryEntry(
+      completedAt: completedAt,
+      duration: Duration(seconds: seconds),
+      isCheckup: json['isCheckup'] == true,
+    );
+  }
+}
+
 /// Stato di un esercizio rispetto ai progressi dell'utente.
 enum ExerciseStatus {
   /// Il prerequisito non è ancora stato acquisito: esercizio non ancora
@@ -105,17 +149,30 @@ class ProgressController extends ChangeNotifier {
   /// rientra nel tetto massimo in un colpo).
   String? _checkupResumeFromId;
 
+  /// Storico delle sessioni completate (docs/ARCHITETTURA.md sezione 24),
+  /// più vecchie per prime. Alimenta [currentStreakDays] e
+  /// [sessionsInLastDays] -- vedi [recordSessionInHistory].
+  final List<SessionHistoryEntry> _history;
+
+  /// Quante voci di [_history] tenere al massimo: oltre un anno di
+  /// allenamento quotidiano non aggiunge nulla a streak/riepilogo
+  /// settimanale, ma farebbe crescere senza limite la stringa JSON
+  /// salvata da [LocalStore] -- vedi [recordSessionInHistory].
+  static const int _maxHistoryEntries = 365;
+
   ProgressController({
     Set<String>? masteredExerciseIds,
     Map<String, double>? maturity,
     Map<String, int>? challengeLevel,
     int sessionsSinceCheckup = 0,
     String? checkupResumeFromId,
+    List<SessionHistoryEntry>? history,
   })  : _masteredExerciseIds = {...?masteredExerciseIds},
         _maturity = {...?maturity},
         _challengeLevel = {...?challengeLevel},
         _sessionsSinceCheckup = sessionsSinceCheckup,
-        _checkupResumeFromId = checkupResumeFromId;
+        _checkupResumeFromId = checkupResumeFromId,
+        _history = [...?history];
 
   /// Ricostruisce lo stato da [LocalStore] (lib/services/local_store.dart,
   /// docs/ARCHITETTURA.md sezione 22). Tollerante verso un [json] vuoto
@@ -137,6 +194,10 @@ class ProgressController extends ChangeNotifier {
       ),
       sessionsSinceCheckup: (json['sessionsSinceCheckup'] as num?)?.toInt() ?? 0,
       checkupResumeFromId: json['checkupResumeFromId'] as String?,
+      history: (json['history'] as List?)
+          ?.map(SessionHistoryEntry.fromJson)
+          .whereType<SessionHistoryEntry>()
+          .toList(),
     );
   }
 
@@ -151,6 +212,7 @@ class ProgressController extends ChangeNotifier {
       'challengeLevel': _challengeLevel,
       'sessionsSinceCheckup': _sessionsSinceCheckup,
       'checkupResumeFromId': _checkupResumeFromId,
+      'history': _history.map((e) => e.toJson()).toList(),
     };
   }
 
@@ -429,4 +491,74 @@ class ProgressController extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  /// Copia difensiva e non modificabile dello storico, più vecchie per
+  /// prime (docs/ARCHITETTURA.md sezione 24). Per aggiungere una voce
+  /// usare [recordSessionInHistory], mai modificare questa lista a mano.
+  List<SessionHistoryEntry> get history => List.unmodifiable(_history);
+
+  /// Da chiamare una sola volta a sessione VERAMENTE conclusa (normale o
+  /// di checkup -- vedi [SessionScreen]), per alimentare
+  /// [currentStreakDays]/[sessionsInLastDays]/[totalSessionsCompleted]
+  /// (docs/ARCHITETTURA.md sezione 24). [now] è iniettabile per i test,
+  /// di default l'istante corrente. Tiene al massimo
+  /// [_maxHistoryEntries] voci, scartando le più vecchie.
+  void recordSessionInHistory({
+    required Duration duration,
+    required bool isCheckup,
+    DateTime? now,
+  }) {
+    _history.add(SessionHistoryEntry(
+      completedAt: now ?? DateTime.now(),
+      duration: duration,
+      isCheckup: isCheckup,
+    ));
+    if (_history.length > _maxHistoryEntries) {
+      _history.removeRange(0, _history.length - _maxHistoryEntries);
+    }
+    notifyListeners();
+  }
+
+  /// Quante sessioni in tutto (normali + checkup) risultano nello
+  /// storico -- vedi [history].
+  int get totalSessionsCompleted => _history.length;
+
+  /// Quante sessioni (normali o di checkup) sono state completate negli
+  /// ultimi [days] giorni, oggi incluso -- usato per un riepilogo tipo
+  /// "N sessioni questa settimana" (docs/ARCHITETTURA.md sezione 24).
+  /// [now] è iniettabile per i test.
+  int sessionsInLastDays(int days, {DateTime? now}) {
+    final reference = _dateOnly(now ?? DateTime.now());
+    final cutoff = reference.subtract(Duration(days: days - 1));
+    return _history
+        .where((e) => !_dateOnly(e.completedAt).isBefore(cutoff))
+        .length;
+  }
+
+  /// Giorni di fila, fino a oggi incluso, in cui è stata completata
+  /// almeno una sessione (normale o di checkup) -- "non rompere la
+  /// catena", docs/ARCHITETTURA.md sezione 24. Generoso di proposito: se
+  /// oggi non si è ancora fatto nulla ma ieri sì, la catena non si rompe
+  /// finché non passa anche oggi senza sessioni -- altrimenti aprire
+  /// l'app la mattina prima di allenarsi mostrerebbe uno streak già
+  /// azzerato. Si azzera solo quando manca più di un giorno dall'ultima
+  /// sessione registrata. [today] è iniettabile per i test.
+  int currentStreakDays({DateTime? today}) {
+    if (_history.isEmpty) return 0;
+    final reference = _dateOnly(today ?? DateTime.now());
+    final practicedDays =
+        _history.map((e) => _dateOnly(e.completedAt)).toSet();
+    final mostRecent = practicedDays.reduce((a, b) => a.isAfter(b) ? a : b);
+    if (reference.difference(mostRecent).inDays > 1) return 0;
+
+    var streak = 0;
+    var cursor = mostRecent;
+    while (practicedDays.contains(cursor)) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
+
+  static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 }

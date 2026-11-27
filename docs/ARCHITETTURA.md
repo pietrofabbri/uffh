@@ -1019,3 +1019,38 @@ Innesco del checkup (`isCheckupDue`, ogni `checkupIntervalSessions` sessioni nor
 ### Non verificato in questa sessione
 
 Stessa limitazione delle sezioni precedenti: nessun Flutter/Dart reale nell'ambiente cloud di Claude, solo verifica statica. Pietro dovrebbe lanciare `flutter test` prima di affidarsi a questa modifica, in particolare per la nuova chiave persistita `checkupResumeFromId` (compatibile con i salvataggi esistenti: un `fromJson` senza questa chiave la tratta come assente, cioè "nessuna rotazione in corso").
+
+## 24. Storico sessioni e streak di aderenza (2026-11-27)
+
+Pietro ha chiesto cosa suggerire per rendere l'app più usabile "volentieri, facilmente e frequentemente" (non un ticket su un singolo meccanismo come le sezioni precedenti). Prima di proporre nuove feature, un fatto emerso controllando lo stato del repo: i commit della sezione 22/23 (persistenza, checkup a respiro) non erano ancora stati pushati da Pietro a GitHub a quasi due mesi di distanza — quindi probabilmente mai arrivati su un build installabile sul telefono. Osservazione: senza la persistenza della sezione 22 davvero in mano, ogni riapertura dell'app dimenticherebbe i progressi, il che da solo basta a spiegare poca voglia di riaprirla spesso — nessuna feature di "engagement" aggiunta sopra una base che dimentica tutto avrebbe aiutato. Primo suggerimento dato a Pietro, non implementabile da qui (serve il suo terminale/Codespace): pushare quei due commit e arrivare a un APK installato davvero sul telefono prima di valutare il resto.
+
+Tra le altre leve proposte (ridurre l'attrito per iniziare una sessione, sessioni più corte per i giorni pieni, il flow estetico già esplorato in sezione precedente ma non ancora validato da Pietro), questa sezione implementa quella con il rapporto sforzo/beneficio migliore e nessuna dipendenza da altre decisioni ancora aperte: **rendere visibile l'aderenza nel tempo**, dato che oggi `ProgressController` tiene lo stato ATTUALE (chi è acquisito, maturazione) ma nessuno storico di QUANDO ci si è allenati — esattamente il buco lasciato esplicitamente aperto dalla sezione 22 ("Nessuno storico 'obiettivi raggiunti nel tempo'").
+
+### Cosa è stato aggiunto
+
+`SessionHistoryEntry` (`lib/models/progress.dart`): una voce minima per sessione completata — `completedAt`, `duration`, `isCheckup`. Deliberatamente senza elenco esercizi: questo storico serve per motivazione/aderenza ("l'ho fatto o no, quanto ci ho messo"), non è un registro da analizzare esercizio per esercizio (quello resta in `maturityOf`/`masteredExerciseIds`, un dato diverso con uno scopo diverso).
+
+`ProgressController` guadagna:
+
+- `recordSessionInHistory({duration, isCheckup, now})`: da chiamare una sola volta a sessione VERAMENTE conclusa. `now` iniettabile per i test, default l'istante corrente. Lo storico è cappato a 365 voci (`_maxHistoryEntries`), scartando le più vecchie — oltre un anno di dati quotidiani non aggiunge nulla a streak/riepilogo settimanale ma farebbe crescere senza limite la stringa JSON salvata da `LocalStore` (sezione 22).
+- `currentStreakDays({today})`: giorni di fila, fino a oggi incluso, con almeno una sessione (normale o checkup). Deliberatamente generoso ("non rompere la catena" in stile Duolingo): se oggi non si è ancora fatto nulla ma ieri sì, lo streak NON si azzera finché non passa anche oggi senza sessioni — altrimenti aprire l'app la mattina prima di allenarsi mostrerebbe uno streak già a zero, scoraggiante e ingiusto visto che la giornata non è ancora finita. Si azzera solo quando manca più di un giorno dall'ultima sessione registrata.
+- `sessionsInLastDays(days, {now})` e `totalSessionsCompleted`: conteggi semplici per un riepilogo tipo "N sessioni questa settimana".
+
+`SessionScreen` chiama `recordSessionInHistory` in due punti, speculari a dove già si registrava il completamento (sezione 18/23): per una sessione normale, in `_SessionRecapState.initState` insieme a `recordSessionCompleted()`; per un checkup, in `_rate` quando `_allRated` diventa vero, insieme a `completeCheckup()`/`recordCheckupRoundCovered()`. Un checkup vuoto (nessun esercizio ancora acquisito da ricontrollare) non registra nulla nello storico: non è stata fatta nessuna sessione vera.
+
+`HomeScreen` mostra un piccolo riepilogo (`_AdherenceSummary`) in cima alla lista categorie: 🔥 "N giorni di fila" (solo se > 0) e "N sessioni questa settimana". Nascosto del tutto al primo avvio (nessuna sessione ancora fatta) — uno streak a zero non motiva nessuno, è solo rumore. Volutamente minimale, coerente con lo stile essenziale del resto dell'app (nessun badge/confetti/notifica push in questa sezione).
+
+### Cosa NON è incluso
+
+- **Nessuna notifica/promemoria**: proposto a Pietro come leva separata, non ancora implementato né richiesto esplicitamente.
+- **Nessuna sessione "breve" per i giorni pieni**: la sessione normale resta quella di sempre (sezione 9/13); un'eventuale variante più corta resta un'idea separata da sezione 23 (lì applicata solo al checkup).
+- **Nessuna vista calendario/storico dettagliato**: solo i due numeri aggregati in home. Un'eventuale schermata "storico sessioni" più ricca (lista/calendario) resta un passo successivo possibile, ora che il dato esiste (`ProgressController.history`).
+- **Il flow estetico esplorato in `claude/flow-classi-equivalenza-esercizi.md`** resta non integrato: Pietro ha chiesto esplicitamente di validarlo prima (vedi messaggio relativo).
+
+### Test
+
+`test/progress_test.dart` (nuovo gruppo "storico sessioni e streak"): stato vuoto a zero, `recordSessionInHistory` aggiunge una voce e notifica, streak su giorni consecutivi, streak che resta vivo se manca solo oggi, streak che si azzera con un buco di più di un giorno, più sessioni nello stesso giorno contano come un solo giorno di streak, `sessionsInLastDays` rispetta la finestra richiesta, cap a 365 voci con scarto delle più vecchie. `test/persistence_test.dart`: round-trip con storico popolato, tolleranza a voci di storico corrotte/malformate (data non valida, non una mappa, `null`) che vengono scartate silenziosamente invece di far fallire la ricostruzione.
+
+### Non verificato in questa sessione
+
+Stessa limitazione delle sezioni precedenti: nessun Flutter/Dart reale nell'ambiente cloud di Claude, solo verifica statica. La nuova chiave persistita `history` è compatibile con i salvataggi esistenti (un `fromJson` senza questa chiave la tratta come lista vuota). Vale più che mai per questa sessione la raccomandazione di sezione 22/23: pushare e lanciare `flutter test` per davvero prima di affidarsi a questa modifica — è anche il prerequisito pratico perché questa stessa feature (vedere lo streak crescere) possa fare la differenza che dovrebbe fare.

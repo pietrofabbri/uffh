@@ -82,6 +82,7 @@ class HomeScreen extends StatelessWidget {
         builder: (context, _) {
           return ListView(
             children: [
+              _AdherenceSummary(progress: progress),
               for (final entry in byCategory.entries)
                 _CategoryTile(
                   category: entry.key,
@@ -239,6 +240,47 @@ class HomeScreen extends StatelessWidget {
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Passa al successivo'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Riepilogo "giorni di fila"/"sessioni questa settimana" in cima alla
+/// home (docs/ARCHITETTURA.md sezione 24): rende visibile l'aderenza
+/// nel tempo, invece di mostrare solo cosa fare oggi. Niente da mostrare
+/// finché non c'è ancora stata una sola sessione -- uno streak a zero
+/// non motiva nessuno, è solo rumore al primo avvio.
+class _AdherenceSummary extends StatelessWidget {
+  final ProgressController progress;
+
+  const _AdherenceSummary({required this.progress});
+
+  @override
+  Widget build(BuildContext context) {
+    final streak = progress.currentStreakDays();
+    final weekCount = progress.sessionsInLastDays(7);
+    if (streak == 0 && weekCount == 0) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Row(
+        children: [
+          if (streak > 0) ...[
+            const Icon(Icons.local_fire_department, size: 20),
+            const SizedBox(width: 4),
+            Text(
+              streak == 1 ? '1 giorno di fila' : '$streak giorni di fila',
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+            const SizedBox(width: 16),
+          ],
+          Text(
+            weekCount == 1
+                ? '1 sessione questa settimana'
+                : '$weekCount sessioni questa settimana',
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],
       ),

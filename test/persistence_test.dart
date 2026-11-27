@@ -26,16 +26,31 @@ void main() {
         maturity: {'pushup-standard': 75.0, 'ponte-spalle': 40.0},
         challengeLevel: {'pushup-standard': 2},
         sessionsSinceCheckup: 3,
+        history: [
+          SessionHistoryEntry(
+            completedAt: DateTime(2026, 11, 18, 7, 30),
+            duration: const Duration(minutes: 18),
+            isCheckup: false,
+          ),
+          SessionHistoryEntry(
+            completedAt: DateTime(2026, 11, 19, 7, 30),
+            duration: const Duration(minutes: 12),
+            isCheckup: true,
+          ),
+        ],
       );
 
       final restored = ProgressController.fromJson(original.toJson());
 
       expect(restored.masteredExerciseIds, original.masteredExerciseIds);
       expect(restored.sessionsSinceCheckup, 3);
+      expect(restored.totalSessionsCompleted, 2);
+      expect(restored.history.last.isCheckup, isTrue);
+      expect(restored.history.last.duration, const Duration(minutes: 12));
       // toJson() e' la stessa interfaccia usata da LocalStore per
       // salvare: un giro completo deve ridare esattamente la stessa Map,
-      // inclusi i campi (maturity, challengeLevel) non esposti da nessun
-      // altro getter pubblico su un id grezzo.
+      // inclusi i campi (maturity, challengeLevel, history) non esposti
+      // da nessun altro getter pubblico su un id grezzo.
       expect(restored.toJson(), original.toJson());
     });
 
@@ -43,9 +58,16 @@ void main() {
       final restored = ProgressController.fromJson({
         'masteredExerciseIds': null,
         'sessionsSinceCheckup': 'non-un-numero',
+        'history': [
+          {'completedAt': 'non-una-data'},
+          {'completedAt': 42},
+          'non-una-mappa',
+          null,
+        ],
       });
       expect(restored.masteredExerciseIds, isEmpty);
       expect(restored.sessionsSinceCheckup, 0);
+      expect(restored.history, isEmpty);
     });
   });
 

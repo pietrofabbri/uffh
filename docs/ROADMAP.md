@@ -241,6 +241,24 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     ripetizioni dinamiche di CC), planche ed elbow lever (nessun numero
     nelle tabelle OG2 lette).
 
+20. **[x] Storico sessioni e streak di aderenza.** Fatto il 2026-11-27
+    (`docs/ARCHITETTURA.md` sezione 24): `ProgressController` tiene ora
+    uno storico minimo (data, durata, se checkup) di ogni sessione
+    completata — il buco lasciato esplicitamente aperto dal punto 18
+    sopra. Da questo derivano `currentStreakDays` ("giorni di fila",
+    generoso: non si azzera finché non passa un giorno intero senza
+    sessioni) e `sessionsInLastDays` ("N sessioni questa settimana"),
+    mostrati in un piccolo riepilogo in cima alla home — nascosto finché
+    non c'è ancora stata una sola sessione. Nato da una domanda aperta di
+    Pietro ("cosa suggerisci per rendere tutto più usabile volentieri e
+    frequentemente?"): emerso nello stesso momento che i commit dei punti
+    3/14 (persistenza/checkup) non erano ancora stati pushati da Pietro a
+    quasi due mesi di distanza — senza quella persistenza davvero in
+    mano sul telefono, nessuna feature di aderenza avrebbe comunque
+    aiutato. Restano proposte ma non implementate: notifiche/promemoria,
+    una variante di sessione più breve per i giorni pieni, una vista
+    storico più ricca di due numeri aggregati.
+
 ## Note per chi riprende questo lavoro
 
 - Le decisioni architetturali (Flutter, GitHub Actions per la build,

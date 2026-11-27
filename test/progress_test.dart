@@ -420,4 +420,114 @@ void main() {
       expect(progress.exercisesForCheckupRotated(allExercises), isEmpty);
     });
   });
+
+  group('storico sessioni e streak (docs/ARCHITETTURA.md sezione 24)', () {
+    test('senza storico, streak e conteggio settimanale sono zero', () {
+      final progress = ProgressController();
+      expect(progress.currentStreakDays(), 0);
+      expect(progress.sessionsInLastDays(7), 0);
+      expect(progress.totalSessionsCompleted, 0);
+    });
+
+    test('recordSessionInHistory aggiunge una voce e notifica', () {
+      final progress = ProgressController();
+      var notified = false;
+      progress.addListener(() => notified = true);
+
+      progress.recordSessionInHistory(
+        duration: const Duration(minutes: 12),
+        isCheckup: false,
+        now: DateTime(2026, 11, 20),
+      );
+
+      expect(notified, isTrue);
+      expect(progress.totalSessionsCompleted, 1);
+      expect(progress.history.single.isCheckup, isFalse);
+      expect(progress.history.single.duration, const Duration(minutes: 12));
+    });
+
+    test('currentStreakDays conta i giorni consecutivi fino a oggi', () {
+      final progress = ProgressController();
+      final today = DateTime(2026, 11, 20);
+      for (final offset in [2, 1, 0]) {
+        progress.recordSessionInHistory(
+          duration: const Duration(minutes: 10),
+          isCheckup: false,
+          now: today.subtract(Duration(days: offset)),
+        );
+      }
+      expect(progress.currentStreakDays(today: today), 3);
+    });
+
+    test('currentStreakDays resta vivo se oggi non si e\' ancora fatto nulla ma ieri si\'', () {
+      final progress = ProgressController();
+      final today = DateTime(2026, 11, 20);
+      progress.recordSessionInHistory(
+        duration: const Duration(minutes: 10),
+        isCheckup: false,
+        now: today.subtract(const Duration(days: 1)),
+      );
+      expect(progress.currentStreakDays(today: today), 1);
+    });
+
+    test('currentStreakDays si azzera se manca piu\' di un giorno', () {
+      final progress = ProgressController();
+      final today = DateTime(2026, 11, 20);
+      progress.recordSessionInHistory(
+        duration: const Duration(minutes: 10),
+        isCheckup: false,
+        now: today.subtract(const Duration(days: 3)),
+      );
+      expect(progress.currentStreakDays(today: today), 0);
+    });
+
+    test('più sessioni nello stesso giorno contano come un solo giorno di streak', () {
+      final progress = ProgressController();
+      final today = DateTime(2026, 11, 20);
+      progress.recordSessionInHistory(
+        duration: const Duration(minutes: 10),
+        isCheckup: false,
+        now: today,
+      );
+      progress.recordSessionInHistory(
+        duration: const Duration(minutes: 5),
+        isCheckup: true,
+        now: today.add(const Duration(hours: 3)),
+      );
+      expect(progress.currentStreakDays(today: today), 1);
+      expect(progress.totalSessionsCompleted, 2);
+    });
+
+    test('sessionsInLastDays conta solo le sessioni nella finestra richiesta', () {
+      final progress = ProgressController();
+      final today = DateTime(2026, 11, 20);
+      progress.recordSessionInHistory(
+        duration: const Duration(minutes: 10),
+        isCheckup: false,
+        now: today.subtract(const Duration(days: 10)),
+      );
+      progress.recordSessionInHistory(
+        duration: const Duration(minutes: 10),
+        isCheckup: false,
+        now: today.subtract(const Duration(days: 2)),
+      );
+      expect(progress.sessionsInLastDays(7, now: today), 1);
+      expect(progress.sessionsInLastDays(14, now: today), 2);
+    });
+
+    test('lo storico resta cappato a 365 voci, scartando le più vecchie', () {
+      final progress = ProgressController();
+      final start = DateTime(2020, 1, 1);
+      for (var i = 0; i < 370; i++) {
+        progress.recordSessionInHistory(
+          duration: const Duration(minutes: 1),
+          isCheckup: false,
+          now: start.add(Duration(days: i)),
+        );
+      }
+      expect(progress.totalSessionsCompleted, 365);
+      // Le prime 5 voci (i piu' vecchie) devono essere state scartate.
+      expect(progress.history.first.completedAt, start.add(const Duration(days: 5)));
+    });
+  });
 }

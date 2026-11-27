@@ -217,6 +217,13 @@ class _SessionRecapState extends State<_SessionRecap> {
       // (docs/ARCHITETTURA.md sezione 18) -- una volta sola, quando la
       // sessione normale arriva davvero in fondo.
       widget.progress.recordSessionCompleted();
+      // Storico/streak (docs/ARCHITETTURA.md sezione 24): la sessione
+      // normale e' gia' arrivata in fondo a questo punto (il recap si
+      // mostra solo a `state.isFinished`), quindi conta per intero.
+      widget.progress.recordSessionInHistory(
+        duration: widget.session.totalDuration,
+        isCheckup: false,
+      );
     }
   }
 
@@ -235,6 +242,13 @@ class _SessionRecapState extends State<_SessionRecap> {
       // prossimo checkup riparte da li' invece che sempre dall'inizio
       // -- vedi ProgressController.recordCheckupRoundCovered.
       widget.progress.recordCheckupRoundCovered(_exercises, seedExercises);
+      // Storico/streak (docs/ARCHITETTURA.md sezione 24): un checkup
+      // conta come sessione fatta tanto quanto una normale -- e' comunque
+      // tempo passato ad allenarsi, non va perso ai fini dello streak.
+      widget.progress.recordSessionInHistory(
+        duration: widget.session.totalDuration,
+        isCheckup: true,
+      );
     }
   }
 
