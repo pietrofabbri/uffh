@@ -168,6 +168,43 @@ void main() {
     expect(spintaStep.duration, const Duration(seconds: 55));
   });
 
+  group('sessione breve (quickSessionTargetDuration, docs/ARCHITETTURA.md sezione 25)', () {
+    test('con maxRounds: 1, si ferma dopo un solo giro anche se resta tempo', () {
+      final progress = ProgressController();
+      final session = generateSession(
+        progress: progress,
+        allExercises: allExercises,
+        targetDuration: quickSessionTargetDuration,
+        maxRounds: 1,
+        name: 'Sessione breve',
+      );
+
+      final exerciseIds =
+          session.steps.whereType<ExerciseStep>().map((s) => s.exercise.id).toList();
+      // Un solo giro: un esercizio per categoria disponibile, mai ripetuto,
+      // anche se targetDuration (8 minuti) lascerebbe spazio per un secondo
+      // set come farebbe generateSession con maxRounds di default.
+      expect(exerciseIds, ['spinta-a', 'flex-a']);
+      expect(session.name, 'Sessione breve');
+    });
+
+    test('resta comunque più corta della sessione normale di default', () {
+      final progress = ProgressController();
+      final quick = generateSession(
+        progress: progress,
+        allExercises: allExercises,
+        targetDuration: quickSessionTargetDuration,
+        maxRounds: 1,
+      );
+      final normal = generateSession(progress: progress, allExercises: allExercises);
+
+      expect(
+        quick.totalDuration.inSeconds,
+        lessThan(normal.totalDuration.inSeconds),
+      );
+    });
+  });
+
   group('generateCheckupSession (docs/ARCHITETTURA.md sezione 18)', () {
     test('include solo gli esercizi già acquisiti, una volta ciascuno', () {
       final progress = ProgressController();

@@ -83,6 +83,9 @@ class HomeScreen extends StatelessWidget {
           return ListView(
             children: [
               _AdherenceSummary(progress: progress),
+              _QuickSessionButton(
+                onPressed: () => _startSession(context, quick: true),
+              ),
               for (final entry in byCategory.entries)
                 _CategoryTile(
                   category: entry.key,
@@ -172,7 +175,15 @@ class HomeScreen extends StatelessWidget {
   /// lungo) o passare al prossimo esercizio della catena (lo sostituisce
   /// da qui in poi). Solo se qualcosa è cambiato rigenera la sessione,
   /// così le scelte fatte si riflettono davvero in cosa viene proposto.
-  Future<void> _startSession(BuildContext context) async {
+  ///
+  /// [quick] (docs/ARCHITETTURA.md sezione 25) chiede la variante
+  /// "Sessione breve" per i giorni pieni al posto di quella normale da
+  /// 20 minuti: stesso algoritmo di [generateSession], solo
+  /// [quickSessionTargetDuration] e un solo giro delle categorie. Il
+  /// checkup di maturazione, quando dovuto, ha comunque la precedenza
+  /// anche qui -- e' gia' di per se' capato a 15 minuti (sezione 23),
+  /// non ha senso un terzo livello di "breve del breve".
+  Future<void> _startSession(BuildContext context, {bool quick = false}) async {
     // Checkup di maturazione obbligatorio (docs/ARCHITETTURA.md sezione
     // 18): se e' dovuto, lo si avvia AL POSTO della sessione normale
     // richiesta -- e' cosi' che diventa un vincolo reale e non un
@@ -183,10 +194,17 @@ class HomeScreen extends StatelessWidget {
       if (started) return;
     }
 
+    final targetDuration =
+        quick ? quickSessionTargetDuration : const Duration(minutes: 20);
+    final maxRounds = quick ? 1 : 4;
+    final sessionName = quick ? 'Sessione breve' : 'Sessione';
+
     var session = generateSession(
       progress: progress,
       allExercises: seedExercises,
-      name: 'Sessione',
+      targetDuration: targetDuration,
+      maxRounds: maxRounds,
+      name: sessionName,
     );
 
     final exercisesInSession = <String, Exercise>{
@@ -207,7 +225,9 @@ class HomeScreen extends StatelessWidget {
       session = generateSession(
         progress: progress,
         allExercises: seedExercises,
-        name: 'Sessione',
+        targetDuration: targetDuration,
+        maxRounds: maxRounds,
+        name: sessionName,
       );
     }
 
@@ -283,6 +303,35 @@ class _AdherenceSummary extends StatelessWidget {
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Scorciatoia per una sessione più corta nei giorni pieni (docs/
+/// ARCHITETTURA.md sezione 25): seconda leva di aderenza insieme allo
+/// storico/streak di [_AdherenceSummary] (sezione 24). Chiama
+/// `_startSession(context, quick: true)` -- stesso [generateSession]
+/// della sessione normale, solo [quickSessionTargetDuration] e un solo
+/// giro delle categorie, non un algoritmo diverso. Sempre visibile
+/// (anche al primo avvio): a differenza dello streak, non ha bisogno di
+/// storico per avere senso.
+class _QuickSessionButton extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const _QuickSessionButton({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          onPressed: onPressed,
+          icon: const Icon(Icons.bolt_outlined, size: 18),
+          label: const Text('Sessione breve (8 min) per i giorni pieni'),
+        ),
       ),
     );
   }

@@ -62,6 +62,17 @@ Duration _checkupDurationFor(BreathPacing pacing) =>
 /// [ProgressController.recordCheckupRoundCovered].
 const checkupMaxDuration = Duration(minutes: 15);
 
+/// Durata-obiettivo di una sessione "breve" per i giorni pieni (docs/
+/// ARCHITETTURA.md sezione 25): [HomeScreen] la passa a [generateSession]
+/// insieme a `maxRounds: 1` quando l'utente sceglie la scorciatoia
+/// "Sessione breve" invece della sessione normale da 20 minuti. Non è un
+/// algoritmo diverso -- stessa logica di sblocco/scorrimento categorie di
+/// [generateSession], solo un obiettivo di tempo più basso e un solo
+/// giro (niente "secondo set" degli stessi esercizi). Numero di partenza,
+/// non ancora tarato su una prova pratica, stesso spirito delle altre
+/// costanti di questo file.
+const quickSessionTargetDuration = Duration(minutes: 8);
+
 /// Genera una [TrainingSession] vera dal database di esercizi e dai
 /// progressi correnti, al posto di una sequenza fissa come
 /// [demoFlowSession] (docs/ROADMAP.md, punto 2).

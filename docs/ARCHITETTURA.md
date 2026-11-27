@@ -1054,3 +1054,28 @@ Tra le altre leve proposte (ridurre l'attrito per iniziare una sessione, session
 ### Non verificato in questa sessione
 
 Stessa limitazione delle sezioni precedenti: nessun Flutter/Dart reale nell'ambiente cloud di Claude, solo verifica statica. La nuova chiave persistita `history` è compatibile con i salvataggi esistenti (un `fromJson` senza questa chiave la tratta come lista vuota). Vale più che mai per questa sessione la raccomandazione di sezione 22/23: pushare e lanciare `flutter test` per davvero prima di affidarsi a questa modifica — è anche il prerequisito pratico perché questa stessa feature (vedere lo streak crescere) possa fare la differenza che dovrebbe fare.
+
+## 25. Sessione breve per i giorni pieni (2026-11-27)
+
+Seconda leva di aderenza tra quelle proposte a Pietro insieme a quella di sezione 24 (storico/streak), lasciata esplicitamente fuori da quella sezione ("Nessuna sessione 'breve' per i giorni pieni"). Idea semplice: meglio una sessione corta fatta che una da 20 minuti saltata — stessa logica già applicata al checkup in sezione 23, qui estesa alla sessione normale.
+
+### Cosa è stato aggiunto
+
+`quickSessionTargetDuration` (`lib/models/session_generator.dart`, 8 minuti): non un algoritmo diverso da `generateSession` — stesso scorrimento di categorie, stessa logica di sblocco (`ProgressController.nextStepFor`), solo un `targetDuration` più basso passato insieme a `maxRounds: 1` (un solo giro, niente "secondo set" degli stessi esercizi come farebbe la sessione normale se il tempo lo permettesse).
+
+`HomeScreen._startSession` guadagna un parametro `quick` (default `false`): quando vero, usa `quickSessionTargetDuration`/`maxRounds: 1`/nome "Sessione breve" al posto dei valori di default. Il checkup di maturazione, quando dovuto, ha comunque la precedenza anche per la scorciatoia breve — è già di per sé capato a 15 minuti (sezione 23), non ha senso un terzo livello di "breve del breve".
+
+In home, un nuovo pulsante (`_QuickSessionButton`, un `OutlinedButton` sotto il riepilogo di sezione 24) — "Sessione breve (8 min) per i giorni pieni" — chiama `_startSession(context, quick: true)`. Sempre visibile, anche al primo avvio (a differenza dello streak non ha bisogno di storico per avere senso): il pulsante grande "Inizia sessione" resta l'azione principale, questo è un'alternativa a bassa pressione per chi oggi ha poco tempo, non un secondo invito concorrente.
+
+### Cosa NON è incluso
+
+- **Nessun hard cap di durata**: a differenza di `generateCheckupSession` (sezione 23), `generateSession` non si ferma *dentro* un giro se l'aggiunta di un esercizio sforerebbe il target — si ferma solo tra un giro e l'altro. Con `maxRounds: 1` questo significa che una sessione breve può superare leggermente gli 8 minuti se ci sono molte categorie sbloccate; non è stato ritenuto un problema (la variabilità è piccola, un paio di esercizi al massimo), ma è una differenza voluta da sezione 23 da tenere a mente se in futuro servisse un tetto rigido anche qui.
+- **Nessuna scelta esplicita di durata** (slider, preset multipli): solo "normale" o "breve", per non aggiungere una decisione in più proprio nel momento in cui l'obiettivo è ridurre l'attrito.
+
+### Test
+
+`test/session_generator_test.dart` (nuovo gruppo "sessione breve"): con `maxRounds: 1` si ferma dopo un solo giro anche se resterebbe tempo nel target; la sessione breve risulta sempre più corta di una sessione normale generata dagli stessi dati.
+
+### Non verificato in questa sessione
+
+Stessa limitazione delle sezioni precedenti: nessun Flutter/Dart reale nell'ambiente cloud di Claude, solo verifica statica. Nessuna persistenza coinvolta (nessuna nuova chiave salvata): questa modifica tocca solo generazione della sessione e UI, non `ProgressController.toJson`/`fromJson`.

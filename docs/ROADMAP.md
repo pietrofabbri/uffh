@@ -259,6 +259,16 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     una variante di sessione più breve per i giorni pieni, una vista
     storico più ricca di due numeri aggregati.
 
+21. **[x] Sessione breve per i giorni pieni.** Fatto il 2026-11-27
+    (`docs/ARCHITETTURA.md` sezione 25): seconda leva di aderenza, lasciata
+    fuori esplicitamente dal punto 20 sopra. `generateSession` guadagna
+    `quickSessionTargetDuration` (8 minuti) — stesso algoritmo, non uno
+    nuovo, solo target più basso e `maxRounds: 1`. In home un pulsante
+    "Sessione breve (8 min) per i giorni pieni" avvia questa variante
+    senza intaccare il pulsante principale "Inizia sessione". Resta
+    proposto ma non implementato: notifiche/promemoria, vista
+    storico/calendario più ricca.
+
 ## Note per chi riprende questo lavoro
 
 - Le decisioni architetturali (Flutter, GitHub Actions per la build,
