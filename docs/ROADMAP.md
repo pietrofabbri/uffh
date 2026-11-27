@@ -269,6 +269,15 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     proposto ma non implementato: notifiche/promemoria, vista
     storico/calendario più ricca.
 
+22. **[x] Storico sessioni, vista dettagliata.** Fatto il 2026-11-27
+    (`docs/ARCHITETTURA.md` sezione 26): la vista lasciata aperta dal
+    punto 20 sopra. Nuova `HistoryScreen` (griglia "stile contributi"
+    sulle ultime 5 settimane + elenco sessioni recenti), raggiungibile
+    da un'icona in AppBar e toccando il riepilogo streak in home.
+    Nessuna persistenza nuova: legge solo `ProgressController.history`
+    già esistente. Resta proposto ma non implementato:
+    notifiche/promemoria.
+
 ## Note per chi riprende questo lavoro
 
 - Le decisioni architetturali (Flutter, GitHub Actions per la build,

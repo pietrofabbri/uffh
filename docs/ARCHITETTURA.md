@@ -1079,3 +1079,26 @@ In home, un nuovo pulsante (`_QuickSessionButton`, un `OutlinedButton` sotto il 
 ### Non verificato in questa sessione
 
 Stessa limitazione delle sezioni precedenti: nessun Flutter/Dart reale nell'ambiente cloud di Claude, solo verifica statica. Nessuna persistenza coinvolta (nessuna nuova chiave salvata): questa modifica tocca solo generazione della sessione e UI, non `ProgressController.toJson`/`fromJson`.
+
+## 26. Storico sessioni, vista dettagliata (2026-11-27)
+
+Terzo passo della stessa conversazione di sezioni 24/25 ("cosa rende tutto più usabile volentieri/facilmente/frequentemente"): sezione 24 aveva lasciato esplicitamente aperta "nessuna vista calendario/storico dettagliato", limitandosi in home a due numeri aggregati. Questa sezione aggiunge quella vista, ora che Pietro ha confermato di aver pushato e di avere i commit precedenti su GitHub.
+
+### Cosa è stato aggiunto
+
+`HistoryScreen` (`lib/screens/history_screen.dart`), raggiungibile da una nuova icona "Storico sessioni" nell'AppBar della home e toccando `_AdherenceSummary` stesso (il riepilogo giorni-di-fila/sessioni-settimana diventa un pulsante verso questa schermata, con una piccola freccia `>` a indicarlo). Nessuno stato nuovo: legge solo `ProgressController.history`, già persistito da sezione 22/24 -- nessuna chiave nuova da salvare.
+
+Due parti:
+
+- **Griglia "stile contributi"** (`_ActivityGrid`): un quadratino per ciascuno degli ultimi 35 giorni (5 righe x 7 colonne), colorato se quel giorno ha almeno una sessione (normale o checkup) in `history`, spento altrimenti. Stesso concetto di "giorno praticato" di `currentStreakDays`, solo esteso su più giorni invece che ridotto a un unico numero: rende visibile *dove* sono i buchi, non solo *quanti* giorni di fila ci sono adesso.
+- **Elenco sessioni** (`_HistoryRow`): ogni voce di `history`, più recenti per prime, con data, tipo (sessione/checkup) e durata in minuti.
+
+### Cosa NON è incluso
+
+- **Nessuna interazione sulla griglia** (tap su un giorno per vedere il dettaglio, filtri per periodo): solo visualizzazione passiva.
+- **Nessun confronto settimana-su-settimana o grafico di tendenza**: resta una vista descrittiva di "cosa è successo", non un'analisi.
+- **Nessun test dedicato**: `HistoryScreen` è uno StatelessWidget puro di presentazione (nessuna logica propria oltre a leggere `ProgressController.history` e colorare celle), stesso principio per cui `MaturityScreen`/`GoalsScreen`/`GraphScreen` non hanno test widget dedicati in questo progetto -- la logica testata è quella di `ProgressController` (sezione 24), non la sua resa a schermo.
+
+### Non verificato in questa sessione
+
+Stessa limitazione delle sezioni precedenti: nessun Flutter/Dart reale nell'ambiente cloud di Claude, solo verifica statica. `lib/main.dart` ha `useMaterial3: true`, quindi `colorScheme.surfaceContainerHighest` (usato per le celle vuote della griglia) dovrebbe risolversi correttamente -- comunque da controllare a vista una volta lanciata l'app.

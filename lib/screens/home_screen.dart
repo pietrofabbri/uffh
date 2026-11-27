@@ -9,6 +9,7 @@ import '../models/session_generator.dart';
 import 'category_screen.dart';
 import 'goals_screen.dart';
 import 'graph_screen.dart';
+import 'history_screen.dart';
 import 'maturity_screen.dart';
 import 'session_screen.dart';
 
@@ -67,6 +68,15 @@ class HomeScreen extends StatelessWidget {
                   progress: progress,
                   exercises: seedExercises,
                 ),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Storico sessioni',
+            icon: const Icon(Icons.calendar_month_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => HistoryScreen(progress: progress),
               ),
             ),
           ),
@@ -271,7 +281,9 @@ class HomeScreen extends StatelessWidget {
 /// home (docs/ARCHITETTURA.md sezione 24): rende visibile l'aderenza
 /// nel tempo, invece di mostrare solo cosa fare oggi. Niente da mostrare
 /// finché non c'è ancora stata una sola sessione -- uno streak a zero
-/// non motiva nessuno, è solo rumore al primo avvio.
+/// non motiva nessuno, è solo rumore al primo avvio. Tocco -> apre
+/// [HistoryScreen] (docs/ARCHITETTURA.md sezione 26), per chi vuole
+/// vedere più dei due numeri aggregati mostrati qui.
 class _AdherenceSummary extends StatelessWidget {
   final ProgressController progress;
 
@@ -283,26 +295,35 @@ class _AdherenceSummary extends StatelessWidget {
     final weekCount = progress.sessionsInLastDays(7);
     if (streak == 0 && weekCount == 0) return const SizedBox.shrink();
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: Row(
-        children: [
-          if (streak > 0) ...[
-            const Icon(Icons.local_fire_department, size: 20),
-            const SizedBox(width: 4),
+    return InkWell(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => HistoryScreen(progress: progress),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Row(
+          children: [
+            if (streak > 0) ...[
+              const Icon(Icons.local_fire_department, size: 20),
+              const SizedBox(width: 4),
+              Text(
+                streak == 1 ? '1 giorno di fila' : '$streak giorni di fila',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              const SizedBox(width: 16),
+            ],
             Text(
-              streak == 1 ? '1 giorno di fila' : '$streak giorni di fila',
-              style: Theme.of(context).textTheme.labelLarge,
+              weekCount == 1
+                  ? '1 sessione questa settimana'
+                  : '$weekCount sessioni questa settimana',
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
-            const SizedBox(width: 16),
+            const Spacer(),
+            const Icon(Icons.chevron_right, size: 18),
           ],
-          Text(
-            weekCount == 1
-                ? '1 sessione questa settimana'
-                : '$weekCount sessioni questa settimana',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ],
+        ),
       ),
     );
   }
