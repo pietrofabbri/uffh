@@ -38,6 +38,20 @@ Non assumere nulla da un riassunto di conversazione: se qualcosa in
 `ARCHITETTURA.md`/`ROADMAP.md` sembra in contraddizione con ciò che si pensa
 di sapere, questi due file sono la fonte di verità.
 
+**Dal 2026-12-17** questa cartella `docs/` raccoglie anche tutto il
+materiale del progetto più ampio "Attività fisica" di Pietro (non solo
+l'implementazione di questa app): perché si è ripartiti da zero e ricerca
+di fondamenta (`ricerca-fondamenta-redesign.md`), il piano di allenamento
+storico scritto a mano (`piano-allenamento.md`), le fondamenta del blocco
+yoga Anukalana (`anukalana-yoga-fondamenta.md`, basato sulle dispense
+ufficiali del corso Samadhi), un'esplorazione per rendere le sessioni più
+fluide (`flow-classi-equivalenza-esercizi.md`) e il materiale di studio Tai
+Chi di Pietro, pratica separata dall'app (`taichi-studio.md`,
+`taichi-piano-giornaliero.md`). Questo repository, non una conversazione
+Claude locale, è la fonte di verità aggiornata per ripartire su uno
+qualunque di questi fronti — una nuova chat dovrebbe leggere questi file
+prima di assumere qualunque cosa sullo stato del progetto.
+
 ## Come ottenere un APK installabile
 
 La cartella `android/` è già generata e committata nel repository (fatto
@@ -98,8 +112,15 @@ lib/
   services/
     local_store.dart             persistenza locale (shared_preferences)
 docs/
-  ARCHITETTURA.md                decisioni prese, fonti pubbliche usate, perché
-  ROADMAP.md                     cosa è fatto, cosa manca, in che ordine
+  ARCHITETTURA.md                      decisioni di implementazione, fonti pubbliche usate, perché
+  ROADMAP.md                           cosa è fatto, cosa manca, in che ordine
+  ricerca-fondamenta-redesign.md       perché si è ripartiti da zero, ricerca su app esistenti, decisioni architetturali, log cronologico di tutte le funzionalità (sezioni 8a-8i)
+  piano-allenamento.md                 piano storico scritto a mano (sedute A/B/C), ancora fonte per numeri/progressioni non ancora importati nel catalogo
+  app-allenamento-stato.md             stato tecnico del vecchio Artifact claude.ai, superato da questa app ma tenuto come riferimento storico
+  anukalana-yoga-fondamenta.md         fondamenta del blocco yoga (dispense corso Samadhi + repertorio asana + proposta struttura 10')
+  flow-classi-equivalenza-esercizi.md  esplorazione (non ancora applicata) di un grafo di transizioni fluide tra esercizi
+  taichi-studio.md                     materiale di studio Tai Chi di Pietro (pratica separata, non nell'app)
+  taichi-piano-giornaliero.md          piano di studio Tai Chi giornaliero (46 giorni), con protocollo di autoverifica
 .github/workflows/
   bootstrap.yml                  genera android/+web/ (da eseguire a mano se serve rigenerarli)
   build-apk.yml                  compila l'APK a ogni push
