@@ -278,6 +278,14 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     già esistente. Resta proposto ma non implementato:
     notifiche/promemoria.
 
+23. **[x] Test iniziale come app separata** (punto 4, e in parte 16). Fatto il
+    2026-12-22 nel branch `test-iniziale`, cartella `test-iniziale/`
+    (`docs/ARCHITETTURA.md` sezione 27): 21 prove di corpo libero, tai chi e
+    yoga con omino in 3D, scheda finale ed esportazione.
+    - [ ] Farlo davvero e tarare le soglie marcate «proposta».
+    - [ ] Importare `progress_v1` in uffh.
+    - [ ] Decidere se unire il branch in `main`.
+
 ## Note per chi riprende questo lavoro
 
 - Le decisioni architetturali (Flutter, GitHub Actions per la build,

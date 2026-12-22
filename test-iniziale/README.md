@@ -1,0 +1,43 @@
+# Test iniziale (branch `test-iniziale`)
+
+App web che serve a una cosa sola: fare il test iniziale e ricavarne il punto
+di partenza per ogni categoria di uffh. Copre i punti 4 e, in parte, 16 di
+`docs/ROADMAP.md`. Decisioni e limiti: `docs/ARCHITETTURA.md` sezione 27.
+
+## Come si apre
+Pagina statica, nessuna compilazione: basta aprire `index.html` (o
+`python3 -m http.server` in questa cartella). La copia pubblicata e' un
+artifact privato di claude.ai: li' i risultati si salvano anche nel database
+dell'artifact (raccolta `tentativi`). Altrove restano solo nel browser
+(`localStorage`, chiave `uffh_test_iniziale_v1`).
+
+## File
+| File | Cosa contiene |
+|---|---|
+| `prove.js` | le 32 prove: testi, tipo di misura, soglia e sua fonte, gradino sopra/sotto |
+| `pose.js` | le pose dell'omino e i tempi di ogni movimento |
+| `omino.js` | scheletro, cinematica inversa, disegno in three.js |
+| `app.js` | percorso, conteggio, voce, scheda, esportazione |
+| `catalogo.js` | GENERATO da `lib/models/exercise.dart` |
+| `three.min.js` | three.js 0.160.1, licenza MIT (`three.LICENSE.txt`) |
+| `strumenti/estrai-catalogo.mjs` | rigenera `catalogo.js` |
+| `strumenti/verifica.cjs` | controlli su pose, prove e catalogo |
+
+Dopo ogni modifica: `node test-iniziale/strumenti/verifica.cjs`.
+Se cambia `exercise.dart`: prima `node test-iniziale/strumenti/estrai-catalogo.mjs`.
+
+## Aggiungere una prova
+1. una voce in `prove.js` (per il corpo libero l'`id` e' quello di `exercise.dart`);
+2. una voce con lo stesso `id` in `pose.js`: si dice dove stanno bacino, mani e
+   piedi, gomiti e ginocchia li calcola la cinematica inversa;
+3. `verifica.cjs`, poi un'occhiata alla pagina.
+
+## Formato dei risultati («Copia i risultati»)
+```
+{ formato: "uffh-test-iniziale", versione: 1, esportato,
+  tentativi: [{ id, prova, quando, valori: [n] oppure [destra, sinistra],
+                esito: "bene" | "cosi" | "non", nota }],
+  progress_v1: { ...stessa forma di ProgressController.toJson() } }
+```
+`uffh` non ha ancora una schermata che importi `progress_v1`: e' il passo
+successivo.

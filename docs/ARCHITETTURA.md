@@ -1102,3 +1102,53 @@ Due parti:
 ### Non verificato in questa sessione
 
 Stessa limitazione delle sezioni precedenti: nessun Flutter/Dart reale nell'ambiente cloud di Claude, solo verifica statica. `lib/main.dart` ha `useMaterial3: true`, quindi `colorScheme.surfaceContainerHighest` (usato per le celle vuote della griglia) dovrebbe risolversi correttamente -- comunque da controllare a vista una volta lanciata l'app.
+
+## 27. App separata per il test iniziale, con omino in 3D (2026-12-22, branch `test-iniziale`)
+
+Pietro ha chiesto un branch con un'app che serva **solo** al test iniziale,
+con un omino in 3D che si esercita insieme a lui e la descrizione degli
+esercizi, prendendo il materiale da uffh, tai chi e yoga. Vive in
+`test-iniziale/`; il codice Flutter non e' stato toccato.
+
+**Perche' una pagina web e non una schermata Flutter.** Il 3D in Flutter 3.24
+richiederebbe un motore esterno. Una pagina statica con three.js si apre
+subito dal telefono, senza APK. Le due parti si parlano con gli id di
+`exercise.dart` e con il JSON di `ProgressController`.
+
+**L'omino: decisione cambiata.** Il vecchio Artifact aveva scartato ogni
+omino perche' «mai comprensibile» (`docs/app-allenamento-stato.md`). Qui torna
+su richiesta esplicita, con un metodo diverso: volumi e ombre invece di linee,
+mani e piedi fissati a terra e articolazioni calcolate (cinematica inversa),
+ossa di lunghezza costante, vista che si gira col dito. Il testo resta: ogni
+prova ha partenza, movimento, respiro, attenzione e quando fermarsi.
+
+**Contenuto: 21 prove nel percorso, 32 in tutto.**
+- Corpo libero, 11: tutte e 10 le categorie, con gradini piu' facili e piu'
+  difficili proposti in base all'esito.
+- Tai chi, 5, dalla repo `taichi` e da `taichi-piano-giornaliero.md`:
+  equilibrio monopodalico a occhi aperti e chiusi (la baseline prevista dal
+  piano), Zhan Zhuang, camminata, primo pezzo del Baduanjin.
+- Yoga, 5, da `anukalana-yoga-fondamenta.md`: respiro, onda vertebrale, saluto
+  al sole breve, Guerriero II, piegamento in avanti da seduto.
+
+**Soglie.** Servono a proporre un esito, che resta modificabile. Vengono da
+NIFS (plank), dal piano A/B/C (hollow, loto, verticale) e dalla repo `taichi`
+(Zhan Zhuang). Le altre sono **proposte di Claude, non da una fonte**: in
+`prove.js` hanno `fonte: 'proposta'` e l'app lo scrive. Da tarare.
+
+**Dal test ai progressi.** «Andata bene» rende acquisito l'esercizio e tutti i
+suoi prerequisiti, con maturazione 100. «Cosi' cosi'» non acquisisce e da'
+maturazione 50. «Non ancora» non acquisisce, nemmeno se un gradino piu'
+difficile lo implicherebbe. I prerequisiti sono dedotti, non provati.
+
+**Limiti noti.**
+- L'omino mostra bear e crab, non il kick-through che li collega.
+- Tai chi e yoga non entrano in `progress_v1`: uffh non ha categorie per loro.
+- L'importazione di `progress_v1` in uffh non esiste ancora.
+- Le pose sono state controllate con uno script e guardandole una a una da
+  Claude, non da un insegnante.
+- Provata in Chrome senza schermo; voce e toni non ascoltati su un telefono.
+
+**Pubblicazione.** GitHub Pages di questa repo pubblica un sito solo, da
+`main`: farlo da questo branch avrebbe sostituito l'anteprima di uffh. La
+copia online e' quindi un artifact privato di claude.ai.

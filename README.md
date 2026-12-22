@@ -121,6 +121,7 @@ docs/
   flow-classi-equivalenza-esercizi.md  esplorazione (non ancora applicata) di un grafo di transizioni fluide tra esercizi
   taichi-studio.md                     materiale di studio Tai Chi di Pietro (pratica separata, non nell'app)
   taichi-piano-giornaliero.md          piano di studio Tai Chi giornaliero (46 giorni), con protocollo di autoverifica
+test-iniziale/                   app web a parte, solo per il test iniziale (omino 3D) — vedi il suo README
 .github/workflows/
   bootstrap.yml                  genera android/+web/ (da eseguire a mano se serve rigenerarli)
   build-apk.yml                  compila l'APK a ogni push
