@@ -1249,3 +1249,13 @@ prove. **Rosso = gruppi che lavorano, stima a mano di Claude** (`LAVORO`);
 
 **Limiti noti.** Nessuna collisione tra parti del corpo. Le forze non sono
 calcolate. Prestazioni non provate su un telefono vero.
+
+## 30. L'omino e' il modello anatomico (2026-12-23, branch `test-iniziale`)
+
+Pietro: il modello dei muscoli va bene, l'omino vestito no. Da qui la scelta:
+**un corpo solo**. L'omino degli esercizi e' il modello di `corpo-umano/`, sempre;
+la mesh MakeHuman vestita resta invisibile, proietta l'ombra e compare solo se i
+4,7 MB del modello non si scaricano. Sfondo neutro al posto del giallo, luce
+laterale, ombre ricevute anche dal corpo. «Giunture» mostra lo scheletro coi
+muscoli in trasparenza. «Chi lavora» apre la legenda dei colori. Se i quadri al
+secondo calano, la risoluzione scende da sola.

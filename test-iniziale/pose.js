@@ -90,7 +90,7 @@ var POSE = (() => {
   // ---- gambe
   const palo = [.42, .2];
   const sq = { f: [0, .08, .16], t: [1, 0, .25], k: [1, 0, .4], hR: [.4, 1.08, .2], dR: [.5, .8, 0], eR: [0, -1, .4] };
-  A['squat-assistito'] = { cam: inPiedi, scena: { palo }, quadri: [
+  A['squat-assistito'] = { cam: Object.assign({}, inPiedi, { az: .12 }), scena: { palo }, quadri: [
     [P(Object.assign({}, sq, { pel: [0, .95, 0] })), 1.8, 'Sali', 'out'],
     [P(Object.assign({}, sq, { pel: [-.24, .34, 0], tor: [.5, .86, 0], head: [.2, 1, 0], hL: { d: [1, .1, 0], l: .99 }, dL: [1, 0, 0], eL: [0, -1, 0] })), 2.4, 'Scendi, talloni a terra', 'in']] };
   const manF = p => ({ h: [p[0] + .02, p[1] + .08, .2], e: [-.6, 0, 1], d: [.5, -.6, -.4] });
@@ -209,7 +209,7 @@ var POSE = (() => {
   A['pistol-squat-parziale'] = { cam: { az: .6, el: .12, dist: 3.9, c: [.12, .85, 0] }, scena: {}, quadri: [[P(Object.assign({}, pz, { pel: [-.01, .955, .04], fL: { d: [.5, -.86, 0], l: .995 } })), 1.6, 'Sali', 'out'], [P(Object.assign({}, pz, { pel: [-.24, .6, .04], tor: [.62, .78, 0], fL: { d: [.93, -.36, -.05], l: .997 } })), 2.2, 'Metà discesa, fermati', 'in']] };
   const lc = Object.assign({}, siede, { kR: [.8, -.45, .7], kL: [.8, -.45, -.7], fR: [.22, .14, -.15], tR: [-.1, .15, -1], fL: [.28, .175, .15], tL: [-.1, .15, 1] });
   A['loto-assistito'] = { tieni: 1, cam: { az: 1.1, el: .42, dist: 2.55, c: [.05, .38, 0] }, scena: {}, quadri: [[P(Object.assign({}, loto, { hR: [.26, .3, -.05], hL: [.2, .32, -.12], dR: [.2, -.3, -1], dL: [.6, -.3, .3] })), 1.8, 'Il primo piede', 'in'], [P(Object.assign({}, lc, { h: [.27, .33, .1], d: [.6, -.5, -.2] })), 2, 'Il secondo, con le mani', 'out']] };
-  A['loto-completo'] = { tieni: 1, cam: { az: 1.1, el: .42, dist: 2.55, c: [.05, .38, 0] }, scena: {}, quadri: [[P(Object.assign({}, lc, { h: [.27, .33, .1], d: [.6, -.5, -.2] })), 1.8, 'Sistema i piedi', 'in'], [P(Object.assign({}, lc, { h: [.3, .27, .3] })), 1.6, 'Lascia le mani e resta', 'out']] };
+  A['loto-completo'] = { tieni: 1, cam: { az: 1.1, el: .42, dist: 2.55, c: [.05, .38, 0] }, scena: {}, quadri: [[P(Object.assign({}, lc, { h: [.27, .33, .1], d: [.6, -.5, -.2] })), 1.8, 'Sistema i piedi', 'in'], [P(Object.assign({}, lc, { h: [.34, .21, .3], d: [.8, -.45, .1] })), 1.6, 'Lascia le mani e resta', 'out']] };
   const iso = { fR: [.5, .085, .09], tR: [.6, .8, 0], kR: [.6, 1, 0], fL: [-.96, .08, -.1], tL: [-1, -.1, 0], kL: [.2, -1, 0], h: [.12, .28, .27], d: [.9, -.2, 0], e: [-.9, .1, .3] };
   const isoG = P(Object.assign({}, iso, { pel: [-.22, .38, 0], tor: [.62, .78, 0], cur: -.02, head: [.6, .8, 0], face: [.8, -.5, 0] }));
   A['spaccata-isometrie'] = { cam: { az: .3, el: .16, dist: 3.5, c: [-.18, .42, 0] }, scena: { tappeto: -.2, blocchi: [.13, .24] }, quadri: [[isoG, 3, 'Molla e respira', 'in'], [Object.assign({}, isoG, { pel: [-.22, .4, 0] }), 1, 'Trascina i piedi verso il centro', 'out'], [Object.assign({}, isoG, { pel: [-.22, .4, 0] }), 6, 'Tieni la tensione', 'out']] };

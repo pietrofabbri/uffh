@@ -47,7 +47,8 @@
 
   // ------------------------------------------------------------ omino
   let scena = null, blocco = null;
-  try { scena = creaScena($('tela')); } catch (e) { $('errore').hidden = false; }
+  try { scena = creaScena($('tela')); } catch (e) { $('errore').hidden = false; $('carico').hidden = true; }
+  scena?.corpo.then(ok => { $('carico').hidden = true; if (ok && vediOssa) scena.giunture(true); });
   const S = { fase: 'casa', p: null, lato: 0, valori: [], t: 0, giro: 0, quadro: -1, gira: !matchMedia('(prefers-reduced-motion:reduce)').matches, lento: false, az: null };
   let anim = null, qd = [], moto = null;
   function carica(id, sinistra) {
@@ -98,9 +99,8 @@
   }
   // ------------------------------------------------------------ muscoli
   let vediMuscoli = false, ultimiMus = 0;
-  function accendiMuscoli(si) {
-    if (!scena) return; if (si && vediOssa) accendiOssa(false); vediMuscoli = si; $('bMuscoli').setAttribute('aria-pressed', si); $('angoli').hidden = !si; if (si) $('angoli').innerHTML = MUSCOLI.pronto() ? '' : 'Carico i muscoli…';
-    scena.muscoli(si).catch(() => { vediMuscoli = false; $('bMuscoli').setAttribute('aria-pressed', false); scena.muscoli(false); $('angoli').innerHTML = 'I muscoli non si sono caricati. Controlla la connessione e riprova.'; });
+  function accendiMuscoli(si) { // la legenda: chi lavora e chi e' allungato
+    if (!scena || si && !MUSCOLI.pronto()) return; if (si && vediOssa) accendiOssa(false); vediMuscoli = si; ultimiMus = 0; $('bMuscoli').setAttribute('aria-pressed', si); $('angoli').hidden = !si; $('angoli').innerHTML = '';
   }
   function scriviMuscoli() { const e = MUSCOLI.elenco(); if (!e) return; const riga = (c, t, l) => l.length ? `<div class="mus"><b style="--c:${c}">${t}</b>${l.map(esc).join(', ')}</div>` : ''; const h = riga('#c8321c', 'Lavorano', e.lavora.filter(x => x[1] >= .4).slice(0, 4).map(x => MUSCOLI.NOMI[x[0]])) + riga('#3550a8', 'Allungati adesso', e.allunga.slice(0, 3).map(x => x[0].toLowerCase())) + '<small>Chi lavora è una stima. Modello da Z-Anatomy, CC BY-SA 4.0</small>'; if ($('angoli').innerHTML !== h) $('angoli').innerHTML = h; }
   function accendiOssa(si) { if (si && vediMuscoli) accendiMuscoli(false); vediOssa = si; scena?.giunture(si); $('angoli').hidden = !si; $('bOssa').setAttribute('aria-pressed', si); if (si) scegliAngoli(); }

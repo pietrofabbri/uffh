@@ -20,9 +20,9 @@ dell'artifact (raccolta `tentativi`). Altrove restano solo nel browser
 | `corpo.js` | GENERATO: la mesh del corpo con pesi e forme delle mani (da MakeHuman, CC0) |
 | `moto.js` | dai quadri al movimento continuo: velocita' che attraversa i quadri, partenze e arrivi morbidi, micro-oscillazioni nelle tenute |
 | `equilibrio.js` | baricentro e poligono d'appoggio (usato da `verifica.cjs`) |
-| `omino.js` | disegno in three.js, materiali, viste «Giunture» e «Muscoli» |
+| `omino.js` | scena, luce e ombre. L'omino visibile e' il modello anatomico; la mesh vestita di `corpo.js` fa solo l'ombra e da riserva se il modello non si scarica |
 | `muscoli-omino.js` | mette i muscoli di `../corpo-umano` sull'omino; tabella `LAVORO` dei gruppi attivi per prova (**stima a mano**) |
-| `atlante` | collegamento a `../corpo-umano`: i dati (4,7 MB) si scaricano solo premendo «Muscoli» |
+| `atlante` | collegamento a `../corpo-umano`: i dati (4,7 MB) si scaricano all'apertura |
 | `app.js` | percorso, conteggio, voce, scheda, esportazione |
 | `catalogo.js` | GENERATO da `lib/models/exercise.dart` |
 | `three.min.js` | three.js 0.160.1, licenza MIT (`three.LICENSE.txt`) |

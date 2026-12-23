@@ -24,21 +24,22 @@ function creaScena(canvas) {
   const T = THREE, ren = new T.WebGLRenderer({ canvas, antialias: true });
   ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
-  const sc = new T.Scene(), SFONDO = 0xffc93c;
+  const sc = new T.Scene(), SFONDO = 0xddd8ce;
   sc.background = new T.Color(SFONDO); sc.fog = new T.Fog(SFONDO, 6, 13);
   const cam = new T.PerspectiveCamera(32, 1, .1, 40);
-  sc.add(new T.HemisphereLight(0xffffff, 0xd99a2b, 1.9));
+  sc.add(new T.HemisphereLight(0xffffff, 0xb9b2a6, 1.7));
   const sole = new T.DirectionalLight(0xffffff, 2.3); sole.position.set(1.6, 4.2, 2.6);
-  sole.castShadow = true; sole.shadow.mapSize.set(1024, 1024); sole.shadow.radius = 5; sole.shadow.bias = -.0006; sole.shadow.normalBias = .02;
+  sole.castShadow = true; sole.shadow.mapSize.set(2048, 2048); sole.shadow.radius = 5; sole.shadow.bias = -.0006; sole.shadow.normalBias = .02;
   Object.assign(sole.shadow.camera, { left: -2, right: 2, top: 2.4, bottom: -2, near: .5, far: 9 });
   sc.add(sole, sole.target);
   const mat = (c, r) => new T.MeshStandardMaterial({ color: c, roughness: r || .75 });
-  const M = { legno: mat(0x9a5b2c), muro: mat(0xf6e3b0, 1), tappeto: mat(0xe5402a, .95), fascia: mat(0x0f7a6c, .5) };
-  const pav = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({ color: 0xf9bb27, roughness: 1 }));
+  const M = { legno: mat(0xa98a68), muro: mat(0xeae5db, 1), tappeto: mat(0x5d7076, .95), fascia: mat(0x0f7a6c, .5) };
+  M.muro.emissive = new T.Color(0x6b665c);
+  const pav = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({ color: 0xd6d0c5, roughness: 1 }));
   pav.rotation.x = -Math.PI / 2; pav.receiveShadow = true; sc.add(pav);
   // righe a passo 0,5 m: servono nella camminata, dove l'inquadratura segue
   const righe = new T.Group();
-  for (let i = -12; i <= 12; i++) { const r = new T.Mesh(new T.BoxGeometry(.012, .002, 2.2), mat(0xd9971a, 1)); r.position.set(i * .5, .001, 0); righe.add(r); }
+  for (let i = -12; i <= 12; i++) { const r = new T.Mesh(new T.BoxGeometry(.012, .002, 2.2), mat(0xb9b2a5, 1)); r.position.set(i * .5, .001, 0); righe.add(r); }
   sc.add(righe);
   const M3 = m => { m.castShadow = true; m.receiveShadow = true; return m; };
   const omino = new T.Group(); sc.add(omino);
@@ -68,11 +69,12 @@ function creaScena(canvas) {
   const TRATTI = [['aR', 'ginR'], ['ginR', 'cavR'], ['cavR', 'mtfR'], ['aL', 'ginL'], ['ginL', 'cavL'], ['cavL', 'mtfL'], ['sR', 'gomR'], ['gomR', 'polR'], ['sL', 'gomL'], ['gomL', 'polL'], ['aR', 'aL'], ['bac', 'met'], ['met', 'collo'], ['collo', 'testa'], ['collo', 'sR'], ['collo', 'sL']];
   const tratti = TRATTI.map(() => { const m = new T.Mesh(new T.CylinderGeometry(.007, .007, 1, 8), mo); m.renderOrder = 5; dentro.add(m); return m; });
   const NODI = ['aR', 'aL', 'ginR', 'ginL', 'cavR', 'cavL', 'mtfR', 'mtfL', 'sR', 'sL', 'gomR', 'gomL', 'polR', 'polL'], nodi = NODI.map(() => { const m = new T.Mesh(new T.SphereGeometry(.017, 14, 10), mg); m.renderOrder = 6; dentro.add(m); return m; });
-  function giunture(si) { dentro.visible = pre.visible = si; MC.forEach(m => { m.transparent = si; m.opacity = si ? .5 : 1; m.needsUpdate = true; }); }
+  function giunture(si) { if (MUSCOLI.pronto()) { MUSCOLI.trasparenti(si); return; } dentro.visible = pre.visible = si; MC.forEach(m => { m.transparent = si; m.opacity = si ? .5 : 1; m.needsUpdate = true; }); } // senza modello anatomico: la vecchia vista
 
-  // Vista "muscoli": la pelle sparisce (resta la sua ombra) e si vede il modello anatomico negli stessi movimenti.
-  let muscoliSi = false;
-  function muscoli(si) { muscoliSi = si; const metti = () => { const v = muscoliSi && MUSCOLI.pronto(); MC.forEach(m => { m.colorWrite = m.depthWrite = !v; m.needsUpdate = true; }); MUSCOLI.mostra(v); }; metti(); return si ? MUSCOLI.prendi(ren, sc).then(metti) : Promise.resolve(); }
+  // L'omino e' il modello anatomico di corpo-umano/. La mesh vestita resta solo per l'ombra
+  // e come riserva, se il modello non si scarica.
+  let anatomico = false; pelle.visible = false;
+  const corpo = MUSCOLI.prendi(ren, sc, sole).then(() => { anatomico = true; MC.forEach(m => { m.colorWrite = m.depthWrite = false; m.needsUpdate = true; }); pelle.visible = true; return true; }, () => { pelle.visible = true; return false; });
 
   function disegna(p, respiro, occhiAperti) {
     const s = scheletro(p), O = calcola(s, p);
@@ -90,7 +92,7 @@ function creaScena(canvas) {
       NODI.forEach((n, i) => nodi[i].position.set(...s[n]));
     }
     if (fasce) fasce(s);
-    if (muscoliSi) MUSCOLI.disegna(s, p, respiro);
+    if (anatomico) MUSCOLI.disegna(s, p, respiro);
     return s;
   }
 
@@ -131,9 +133,11 @@ function creaScena(canvas) {
     const d = vista.dist * vista.zoom * Math.max(1, 1.28 / cam.aspect), c = [vista.c[0] + (seguiX || 0), vista.c[1], vista.c[2]];
     cam.position.set(c[0] + Math.sin(vista.az) * Math.cos(vista.el) * d, Math.max(.12, c[1] + Math.sin(vista.el) * d), c[2] + Math.cos(vista.az) * Math.cos(vista.el) * d);
     cam.lookAt(...c); cam.setViewOffset(w, h, 0, h < 420 ? 30 : 16, w, h); cam.updateProjectionMatrix(); // un po' piu' in alto: sotto ci sono i comandi sc.fog.near = d + 2; sc.fog.far = d + 11;
-    sole.position.set(c[0] + Math.sin(vista.az + .35) * 3, 4.2, Math.cos(vista.az + .35) * 3); // la luce segue chi guarda
+    sole.position.set(c[0] + Math.sin(vista.az - .75) * 3, 4.2, Math.cos(vista.az - .75) * 3); // la luce segue chi guarda
     sole.target.position.set(c[0], .5, 0); righe.position.x = Math.round((seguiX || 0) / .5) * .5;
     ren.render(sc, cam);
+    const ora = performance.now(), dt = ora - (rendi.t || ora); rendi.t = ora; if (dt > 0 && dt < 400) rendi.m = (rendi.m || 16) * .95 + dt * .05;
+    if (rendi.m > 34 && ora > 6000 && ren.getPixelRatio() > .8) { ren.setPixelRatio(Math.max(.8, ren.getPixelRatio() * .8)); rendi.m = 20; }
   }
-  return { disegna, scenografia, rendi, vista, giunture, muscoli };
+  return { disegna, scenografia, rendi, vista, giunture, corpo };
 }

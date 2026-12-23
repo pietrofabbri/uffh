@@ -11,7 +11,7 @@ in vec2 nrm; in vec4 bi; in vec4 bw; in float id; in float ao;
 in vec2 fib; in vec3 q; in float s; in float sp; in float te; in vec3 li; in vec3 lw;
 out vec3 vQ; out vec3 vT; out float vTe; out float vLoc;
 #endif
-out vec3 vN; out vec3 vP; out float vAo; flat out vec4 vSt; flat out float vId;
+out vec3 vN; out vec3 vP; out vec3 vW; out float vAo; flat out vec4 vSt; flat out float vId;
 vec3 ott(vec2 e) { vec3 v = vec3(e, 1. - abs(e.x) - abs(e.y)); if (v.z < 0.) v.xy = (1. - abs(v.yx)) * vec2(v.x >= 0. ? 1. : -1., v.y >= 0. ? 1. : -1.); return normalize(v); }
 void main() {
   vec4 st = texelFetch(statoT, ivec2(int(id + .5), 0), 0);   // attivo, allungato, visibilita (0 no, 1 velo, 2 pieno), scelto
@@ -29,17 +29,21 @@ void main() {
   P += N * sp * 1e-4 * (1. - te) * clamp(pow(max(o.w, .3), -.8) - 1. + st.x * .06, -.35, 1.1);
   vec3 F = ott(fib); vT = normalize(normaleM * vec3(dot(r0.xyz, F), dot(r1.xyz, F), dot(r2.xyz, F))); vQ = q; vTe = te;
   #endif
-  vN = normalize(normaleM * N); vec4 v = modelViewMatrix * vec4(P, 1.); vP = v.xyz; gl_Position = projectionMatrix * v;
+  vW = (modelMatrix * vec4(P, 1.)).xyz; vN = normalize(normaleM * N); vec4 v = modelViewMatrix * vec4(P, 1.); vP = v.xyz; gl_Position = projectionMatrix * v;
 }`;
 const FRAG = `
 precision highp float; precision highp int;
 uniform float passata, lato, tipo; uniform vec3 accento; uniform vec4 stileOssa; uniform sampler2D tipiT;
-in vec3 vN; in vec3 vP; in float vAo; flat in vec4 vSt; flat in float vId;
+uniform sampler2D ombraT; uniform mat4 ombraM; uniform vec4 ombraP; uniform vec3 luceV;
+in vec3 vN; in vec3 vP; in vec3 vW; in float vAo; flat in vec4 vSt; flat in float vId;
 #ifdef MUSCOLI
 in vec3 vQ; in vec3 vT; in float vTe; in float vLoc;
 #endif
 out vec4 esce;
 float h3(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float quota(vec2 u) { return dot(texture(ombraT, u), (255./256.) / vec4(16777216., 65536., 256., 1.)); }
+float ombra() { if (ombraP.x < .5) return 1.; vec4 q = ombraM * vec4(vW, 1.); vec3 c = q.xyz / q.w; if (c.x < 0. || c.y < 0. || c.x > 1. || c.y > 1.) return 1.; float s = 0.;
+  for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) s += 1. - smoothstep(ombraP.z, ombraP.z * 3.2, c.z - quota(c.xy + vec2(i, j) * ombraP.y)); return s / 25.; }
 float rum(vec3 x) { vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f);
   return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
 void main() {
@@ -67,11 +71,11 @@ void main() {
   #endif
   if (passata > .5) { esce = vec4(mix(col, vec3(.55,.42,.38), .5), (gl_FrontFacing == (lato < .5) ? 1. : .0) * (bordo * .30 + .015)); return; }
   float ao = mix(.30, 1., pow(vAo, 1.15));
-  vec3 L1 = normalize(vec3(-.45,.75,.62)), L2 = normalize(vec3(.8,.15,.45)), L3 = normalize(vec3(.1,.35,-1.));
-  float d1 = max((dot(N, L1) + .22) / 1.22, 0.), d2 = max(dot(N, L2), 0.), d3 = max(dot(N, L3), 0.);
+  vec3 L1 = luceV, L2 = normalize(vec3(.8,.15,.45)), L3 = normalize(vec3(.1,.35,-1.));
+  float om = ombra(), d1 = max((dot(N, L1) + .22) / 1.22, 0.) * mix(.35, 1., om), d2 = max(dot(N, L2), 0.), d3 = max(dot(N, L3), 0.);
   vec3 cielo = mix(vec3(.27,.24,.23), vec3(.50,.53,.57), N.y * .5 + .5);
   vec3 luce = cielo * ao * 1.05 + vec3(1.62,1.52,1.40) * d1 * d1 * mix(ao, 1., .45) + vec3(.34,.40,.50) * d2 * ao + vec3(.5,.45,.42) * d3 * bordo * 1.5;
-  vec3 H = normalize(L1 + O); float sp_ = pow(max(dot(N, H), 0.), luc) * spec + pow(max(dot(N, normalize(L2 + O)), 0.), luc * .7) * spec * .3;
+  vec3 H = normalize(L1 + O); float sp_ = pow(max(dot(N, H), 0.), luc) * spec * om + pow(max(dot(N, normalize(L2 + O)), 0.), luc * .7) * spec * .3;
   vec3 c = col * luce + sp_ * ao;
   #ifdef MUSCOLI
   c += vec3(.55,.06,.02) * vSt.x * .16; c += accento * step(.5, vSt.w) * smoothstep(.35, .95, bordo) * .5;
@@ -94,17 +98,17 @@ function crea(canvas, A, RIG, dentro) {
     return G; }
   const gM = geo(A.mus, true), gL = geo(A.ossaL), gC = geo(A.ossaM);
   const tipi = g => { const d = new Float32Array(256*4); g.nomi.forEach((n, i) => d[i*4] = n[2]/2.01); return tex(d, 256, 1); }, tL = tipi(A.ossaL), tC = tipi(A.ossaM);
-  const comuni = { accento: { value: new T.Color(.95,.62,.12) }, stile: { value: new T.Vector4(0,0,0,0) } }, tutti = [];
+  const comuni = { accento: { value: new T.Color(.95,.62,.12) }, stile: { value: new T.Vector4(0,0,0,0) }, ombraT: { value: null }, ombraM: { value: new T.Matrix4() }, ombraP: { value: new T.Vector4(0,1/1024,.0045,0) }, luceV: { value: new T.Vector3(-.45,.75,.62).normalize() } }, tutti = [];
   function pezzo(g, L, mus, tipo, passata, tp) {
     const m = new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: FRAG, defines: mus ? { MUSCOLI: 1 } : {}, side: T.DoubleSide, transparent: passata === 1, depthWrite: passata !== 1,
-      uniforms: { ossaT: { value: L.ossa }, tabT: { value: L.tab || null }, statoT: { value: mus ? L.stato : L.ossaStato }, scala: { value: A.scala }, K: { value: RIG.K }, Q: { value: RIG.Q }, normaleM: { value: new T.Matrix3() }, passata: { value: passata }, lato: { value: L.l === 'R' ? 1 : 0 }, tipo: { value: tipo }, accento: comuni.accento, stileOssa: comuni.stile, tipiT: { value: tp || null } } });
+      uniforms: { ossaT: { value: L.ossa }, tabT: { value: L.tab || null }, statoT: { value: mus ? L.stato : L.ossaStato }, scala: { value: A.scala }, K: { value: RIG.K }, Q: { value: RIG.Q }, normaleM: { value: new T.Matrix3() }, passata: { value: passata }, lato: { value: L.l === 'R' ? 1 : 0 }, tipo: { value: tipo }, accento: comuni.accento, ombraT: comuni.ombraT, ombraM: comuni.ombraM, ombraP: comuni.ombraP, luceV: comuni.luceV, stileOssa: comuni.stile, tipiT: { value: tp || null } } });
     const o = new T.Mesh(g, m); o.frustumCulled = false; if (L.l === 'R') o.scale.z = -1; o.renderOrder = passata; o.userData.osso = !mus; o.layers.set(passata === 2 ? 1 : 0);
-    o.onBeforeRender = (r, s, c, gg, mat) => { mat.uniforms.normaleM.value.copy(o.normalMatrix); mat.uniformsNeedUpdate = true; }; scena.add(o); tutti.push(o); return o; }
+    o.onBeforeRender = (r, s, c, gg, mat) => { if (dentro?.sole) { const l = dentro.sole, sm = l.shadow; comuni.ombraP.value.x = sm.map ? 1 : 0; comuni.ombraP.value.y = 1.2/sm.mapSize.x; comuni.ombraT.value = sm.map ? sm.map.texture : null; comuni.ombraM.value = sm.matrix; comuni.luceV.value.copy(l.position).sub(l.target.position).transformDirection(c.matrixWorldInverse); } mat.uniforms.normaleM.value.copy(o.normalMatrix); mat.uniformsNeedUpdate = true; }; scena.add(o); tutti.push(o); return o; }
   const mediani = A.muscoli.map(m => m.lato ? 0 : 1);
   for (const L of LATI) for (const pas of dentro ? [0, 1] : [0, 1, 2]) {
     if (L.l === 'M') pezzo(gC, L, false, 3, pas, tC); else { pezzo(gL, L, false, 2, pas, tL); pezzo(gM, L, true, 1, pas); } }
   /* occhi: due sfere con iride, girano con il segmento 'occ' */
-  const occhi = ['L', 'R'].map(l => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#ece7df'; x.fillRect(0, 0, 256, 128); const gr = x.createRadialGradient(128, 64, 3, 128, 64, 17); gr.addColorStop(0, '#0b0b0c'); gr.addColorStop(.38, '#0b0b0c'); gr.addColorStop(.42, '#6b4a2b'); gr.addColorStop(.9, '#4b321c'); gr.addColorStop(1, '#ece7df'); x.fillStyle = gr; x.beginPath(); x.ellipse(128, 64, 13, 17, 0, 0, 7); x.fill();
+  const occhi = ['L', 'R'].map(l => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#cfc5b6'; x.fillRect(0, 0, 256, 128); const gr = x.createRadialGradient(128, 64, 3, 128, 64, 21); gr.addColorStop(0, '#0b0b0c'); gr.addColorStop(.38, '#0b0b0c'); gr.addColorStop(.42, '#6b4a2b'); gr.addColorStop(.9, '#4b321c'); gr.addColorStop(1, '#cfc5b6'); x.fillStyle = gr; x.beginPath(); x.ellipse(128, 64, 15.5, 21, 0, 0, 7); x.fill();
     const t = new T.CanvasTexture(c); const m = new T.Mesh(new T.SphereGeometry(.0118, 28, 20), new T.MeshBasicMaterial({ map: t })); m.matrixAutoUpdate = false; scena.add(m); return m; });
   function metteOcchio(i, M, l) { const G = A.G.occ, s = l === 'R' ? -1 : 1, m = M.occ, p = RIG.punto(m, G), u = [0,1,2].map(j => m[j*4]), v = [0,1,2].map(j => m[j*4+1]), w = [0,1,2].map(j => m[j*4+2]);
     /* la faccia u=0.5 della sfera di three guarda +x */
