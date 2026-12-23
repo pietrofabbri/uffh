@@ -1152,3 +1152,57 @@ difficile lo implicherebbe. I prerequisiti sono dedotti, non provati.
 **Pubblicazione.** GitHub Pages di questa repo pubblica un sito solo, da
 `main`: farlo da questo branch avrebbe sostituito l'anteprima di uffh. La
 copia online e' quindi un artifact privato di claude.ai.
+
+## 28. Test iniziale, secondo giro: scale, dosi e un corpo con giunture vere (2026-12-23, branch `test-iniziale`)
+
+Pietro ha fatto 13 prove il 22-23/12 e ha chiesto due cose: ripartire dando
+per scontato cio' che e' andato bene e provando un po' piu' in la', per
+dosare poi le sessioni; e un omino molto piu' preciso nelle giunture.
+
+### Risultati del primo giro
+Bene: plank 62 s (non allo sfinimento), plank con gamba 60 s, piegamenti 10
+(affaticato), pike 10 (ne aveva ancora), superman 12, hollow 33 s, plank
+laterale 50+50 s, ponte da spalle 30, bulgaro 10+10, 90/90, mezzo loto attivo
+60+60 s, affondo. Non ancora: tuck hold (1 s; circa 5 s sui pugni a gambe mezze
+distese). Non provati: wall walk e tutto cio' che lo seguiva.
+
+### Scale
+`SCALE` in `prove.js` ordina le prove dal facile al difficile. L'app propone
+sempre il gradino sopra l'ultimo riuscito e chiude la scala quando un gradino
+non regge. Con i risultati qui sopra ne restano 23: 13 di corpo libero, 5 di
+tai chi, 5 di yoga. `compressione-piedi-leggeri` e' una prova nuova, fuori dal
+catalogo uffh: il salto da hollow a tuck hold era troppo grande.
+
+### Dosi
+Dopo ogni prova si chiede «Quanto ne avevi ancora?». Dose di partenza = 3 serie
+al 60% del massimo stimato (valore + riserva). Il 60% e i coefficienti della
+riserva sono **proposte di Claude**, da tarare sulle prime settimane. Senza
+riserva dichiarata si assume zero, quindi la dose e' prudente.
+
+### Il corpo
+Mesh umana di MakeHuman (CC0), vestita e pesata da
+`strumenti/costruisci-corpo.py`; circa 20.000 vertici, 800 KB.
+
+### Le giunture (`corpo-mobile.js`)
+- Ginocchio e gomito: cerniere. La tibia ruota solo a ginocchio piegato.
+- Caviglia: flette, estende, inclina poco; non ruota. Il ginocchio segue la
+  punta del piede perche' la rotazione viene dall'anca.
+- Tallone che si stacca: la testa dei metatarsi resta a terra e le dita si
+  piegano.
+- Spalla: scapola e clavicola partecipano, circa 1 grado ogni 3 di elevazione.
+- Il palmo si gira lungo l'avambraccio, non nel polso.
+- Mani e piedi in aria si muovono ad arco intorno a spalla e anca.
+
+`verifica.cjs` controlla circa 2.000 istanti, anche a meta' movimento: nessuna
+giuntura supera i limiti di `LIMITI` di oltre 3 gradi. Alla prima esecuzione
+aveva trovato 53 errori nelle pose precedenti.
+
+**Fonte dei limiti.** Le medie `cdc` sono quelle degli uomini di 20-44 anni del
+CDC Normal Joint Range of Motion Study
+(https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html). I limiti `max`
+usati per il controllo sono piu' larghi e **scelti da Claude** per posizioni
+sotto carico o di grande mobilita': non sono valori clinici.
+
+**Limiti noti.** Nessuna collisione fra parti del corpo: mani e tessuti possono
+compenetrarsi. Niente muscoli che si contraggono. La cartwheel prep e' mostrata
+in avanti, non di lato. Le pose non sono state riviste da un insegnante.

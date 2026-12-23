@@ -14,14 +14,17 @@ dell'artifact (raccolta `tentativi`). Altrove restano solo nel browser
 ## File
 | File | Cosa contiene |
 |---|---|
-| `prove.js` | le 32 prove: testi, tipo di misura, soglia e sua fonte, gradino sopra/sotto |
+| `prove.js` | le 50 prove, le `SCALE` (gradini dal facile al difficile) e i testi delle `GIUNTURE` |
 | `pose.js` | le pose dell'omino e i tempi di ogni movimento |
-| `omino.js` | scheletro, cinematica inversa, disegno in three.js |
+| `corpo-mobile.js` | il modello anatomico: gradi di liberta', limiti, dalla posa alle ossa. Non disegna niente |
+| `corpo.js` | GENERATO: la mesh del corpo con pesi e forme delle mani (da MakeHuman, CC0) |
+| `omino.js` | disegno in three.js e vista delle giunture |
 | `app.js` | percorso, conteggio, voce, scheda, esportazione |
 | `catalogo.js` | GENERATO da `lib/models/exercise.dart` |
 | `three.min.js` | three.js 0.160.1, licenza MIT (`three.LICENSE.txt`) |
 | `strumenti/estrai-catalogo.mjs` | rigenera `catalogo.js` |
-| `strumenti/verifica.cjs` | controlli su pose, prove e catalogo |
+| `strumenti/costruisci-corpo.py` | rigenera `corpo.js` dai file di MakeHuman (istruzioni in testa) |
+| `strumenti/verifica.cjs` | controlli su pose, limiti articolari, prove e catalogo (`-v` stampa gli angoli estremi) |
 
 Dopo ogni modifica: `node test-iniziale/strumenti/verifica.cjs`.
 Se cambia `exercise.dart`: prima `node test-iniziale/strumenti/estrai-catalogo.mjs`.
@@ -29,14 +32,16 @@ Se cambia `exercise.dart`: prima `node test-iniziale/strumenti/estrai-catalogo.m
 ## Aggiungere una prova
 1. una voce in `prove.js` (per il corpo libero l'`id` e' quello di `exercise.dart`);
 2. una voce con lo stesso `id` in `pose.js`: si dice dove stanno bacino, mani e
-   piedi, gomiti e ginocchia li calcola la cinematica inversa;
+   piedi, gomiti e ginocchia li calcola `corpo-mobile.js`; poi la prova va messa
+   in una scala di `SCALE`;
 3. `verifica.cjs`, poi un'occhiata alla pagina.
 
 ## Formato dei risultati («Copia i risultati»)
 ```
-{ formato: "uffh-test-iniziale", versione: 1, esportato,
+{ formato: "uffh-test-iniziale", versione: 2, esportato,
   tentativi: [{ id, prova, quando, valori: [n] oppure [destra, sinistra],
-                esito: "bene" | "cosi" | "non", nota }],
+                esito: "bene" | "cosi" | "non", riserva: 0..3 (facoltativa), nota }],
+  partenza: { scala: { esercizio, dose } },
   progress_v1: { ...stessa forma di ProgressController.toJson() } }
 ```
 `uffh` non ha ancora una schermata che importi `progress_v1`: e' il passo

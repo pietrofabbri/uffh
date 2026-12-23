@@ -282,7 +282,10 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     2026-12-22 nel branch `test-iniziale`, cartella `test-iniziale/`
     (`docs/ARCHITETTURA.md` sezione 27): 21 prove di corpo libero, tai chi e
     yoga con omino in 3D, scheda finale ed esportazione.
-    - [ ] Farlo davvero e tarare le soglie marcate «proposta».
+    - [x] Primo giro fatto (13 prove, 22-23/12); app aggiornata il 2026-12-23
+          con scale, dosi e corpo anatomico (`docs/ARCHITETTURA.md` sezione 28).
+    - [ ] Secondo giro: 23 prove. Poi costruire le sessioni A/B/C (punto 16) sulle dosi.
+    - [ ] Tarare soglie e dosi marcate «proposta».
     - [ ] Importare `progress_v1` in uffh.
     - [ ] Decidere se unire il branch in `main`.
 
