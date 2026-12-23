@@ -118,8 +118,8 @@ var POSE = (() => {
   // ---- equilibrio sulle mani (muro alle spalle dell'omino, a x = -0.95)
   const wA = teso(-.82, TESE, .45);
   const dritta = fa => cerca(v => Object.assign({}, BASE, coppie(Object.assign({}, PRONO, fa(v)))), .85, 1.3, TESE);
-  const wB = dritta(v => ({ muro: true, pel: [-.12, v, 0], tor: [.5, -.866, 0], h: [.16, .033, .2], f: [-.8, v + .47, .08], t: [-1, -.35, 0], k: [-.2, -1, 0], head: [.6, -.8, 0], face: [-.8, -.6, 0], e: [.3, .2, 1] }));
-  const wC = dritta(v => ({ muro: true, pel: [-.68, v, 0], tor: [.12, -.992, 0], h: [-.6, .033, .2], f: [-.81, v + .86, .06], t: [-.6, .75, 0], k: [-1, 0, 0], head: [.12, -1, 0], face: [-1, -.2, 0], e: [.3, .1, 1] }));
+  const wB = dritta(v => ({ muro: true, pel: [-.12, v, 0], tor: [.5, -.866, 0], h: [.19, .033, .2], f: [-.8, v + .47, .08], t: [-1, -.35, 0], k: [-.2, -1, 0], head: [.6, -.8, 0], face: [-.8, -.6, 0], e: [.3, .2, 1] }));
+  const wC = dritta(v => ({ muro: true, pel: [-.68, v, 0], tor: [.12, -.992, 0], h: [-.6, .033, .2], f: [-.81, v + .84, .06], t: [-.6, .75, 0], k: [-1, 0, 0], head: [.12, -1, 0], face: [-1, -.2, 0], e: [.3, .1, 1] }));
   const passi = (a, b, n, et, re, sec) => { // n passi alternati di mano e piede opposto
     const q = []; let cor = a;
     for (let i = 1; i <= n; i++) { const m = mescola(a, b, i / n), l = i % 2 ? ['hR', 'fL', 'dR', 'tL'] : ['hL', 'fR', 'dL', 'tR'], o = Object.assign({}, m); if (i < n) for (const k of (i % 2 ? ['hL', 'fR'] : ['hR', 'fL'])) o[k] = mescola(a, b, (i - .3) / n)[k]; q.push([o, sec, et, re, { alza: l.slice(0, 2) }]); cor = o; }
