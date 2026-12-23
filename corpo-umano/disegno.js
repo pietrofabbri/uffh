@@ -78,7 +78,7 @@ void main() {
   vec3 H = normalize(L1 + O); float sp_ = pow(max(dot(N, H), 0.), luc) * spec * om + pow(max(dot(N, normalize(L2 + O)), 0.), luc * .7) * spec * .3;
   vec3 c = col * luce + sp_ * ao;
   #ifdef MUSCOLI
-  c += vec3(.55,.06,.02) * vSt.x * .16; c += accento * step(.5, vSt.w) * smoothstep(.35, .95, bordo) * .5;
+  c += vec3(.55,.06,.02) * vSt.x * .16; c += accento * step(.5, vSt.w) * smoothstep(.6, 1., bordo) * .4;
   #endif
   c = c / (1. + c * .18); esce = vec4(pow(max(c, 0.), vec3(1./2.2)), 1.);
 }`;
