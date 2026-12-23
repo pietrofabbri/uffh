@@ -1,0 +1,213 @@
+# muscolo (nome Z-Anatomy senza "muscle") : segmenti d'origine > segmenti d'inserzione
+Gluteus maximus muscle: bac > fem tib
+Gluteus medius muscle: bac > fem
+Gluteus minimus muscle: bac > fem
+Tensor fasciae latae: bac > tib
+Piriformis muscle: bac > fem
+Superior gemellus muscle: bac > fem
+Inferior gemellus muscle: bac > fem
+Obturator internus: bac > fem
+Obturator externus: bac > fem
+Quadratus femoris muscle: bac > fem
+Iliacus muscle: bac > fem
+Psoas major: T12 L1 L2 L3 L4 L5 > fem
+Pectineus muscle: bac > fem
+Adductor longus: bac > fem
+Adductor brevis: bac > fem
+Adductor magnus: bac > fem
+(Adductor minimus): bac > fem
+Gracilis muscle: bac > tib
+Rectus femoris muscle: bac > rot
+Vastus lateralis muscle: fem > rot
+Vastus medialis muscle: fem > rot
+Vastus intermedius muscle: fem > rot
+Sartorius muscle: bac > tib
+Long head of biceps femoris: bac > tib
+Short head of biceps femoris: fem > tib
+Semitendinosus muscle: bac > tib
+Semimembranosus muscle: bac > tib
+Popliteus muscle: fem > tib
+Lateral head of gastrocnemius: fem > pie
+Medial head of gastrocnemius: fem > pie
+Soleus muscle: tib > pie
+Plantaris muscle: fem > pie
+Tibialis anterior muscle: tib > pie
+Tibialis posterior muscle: tib > pie
+Fibularis longus muscle: tib > pie
+Fibularis brevis muscle: tib > pie
+Fibularis tertius muscle: tib > pie
+Extensor digitorum longus: tib > f2a f3a f4a f5a f2b f3b f4b f5b
+Extensor hallucis longus: tib > al2
+Flexor digitorum longus: tib > f2b f3b f4b f5b
+Flexor hallucis longus: tib > al2
+Extensor digitorum brevis: pie > f2a f3a f4a
+Extensor hallucis brevis: pie > al1
+Flexor digitorum brevis: pie > f2b f3b f4b f5b
+Quadratus plantae muscle: pie > f2b f3b f4b f5b
+Lumbrical muscles of foot: pie > f2a f3a f4a f5a
+Abductor hallucis: pie > al1
+Medial head of flexor hallucis brevis: pie > al1
+Lateral head of flexor hallucis brevis: pie > al1
+Oblique head of adductor hallucis: pie > al1
+Transverse head of adductor hallucis: pie > al1
+Abductor digiti minimi of foot: pie > f5a
+Flexor digiti minimi of foot: pie > f5a
+(Opponens digiti minimi muscle of foot): pie > pie
+Dorsal interossei muscles of foot: pie > f2a f3a f4a
+Plantar interossei muscles: pie > f3a f4a f5a
+Ascending part of trapezius muscle: cra C1-C6 > cla sca
+Transverse part of trapezius muscle: C7 T1-T3 > sca
+Descending part of trapezius muscle: T4-T12 > sca
+Levator scapulae: C1-C4 > sca
+Rhomboid major muscle: T1-T5 > sca
+Rhomboid minor muscle: C6 C7 T1 > sca
+Serratus anterior muscle: cos1-cos9 > sca
+Pectoralis minor muscle: cos2-cos5 > sca
+Subclavius muscle: cos1 > cla
+Clavicular part of deltoid muscle: cla > ome
+Acromial part of deltoid muscle: sca > ome
+Scapular spinal part of deltoid muscle: sca > ome
+Supraspinatus muscle: sca > ome
+Infraspinatus muscle: sca > ome
+Teres minor muscle: sca > ome
+Subscapularis muscle: sca > ome
+Teres major muscle: sca > ome
+Latissimus dorsi muscle: T7-T12 L1-L5 bac cos9-cos12 > ome
+Clavicular head of pectoralis major muscle: cla > ome
+Sternocostal head of pectoralis major muscle: ste cos1-cos6 > ome
+(Abdominal part of pectoralis major muscle): cos5-cos8 al1b > ome
+Coracobrachialis muscle: sca > ome
+Long head of biceps brachii: sca > rad
+Short head of biceps brachii: sca > rad
+Brachialis muscle: ome > uln
+Long head of triceps brachii: sca > uln
+Lateral head of triceps brachii: ome > uln
+Medial head of triceps brachii: ome > uln
+Anconeus muscle: ome > uln
+Brachioradialis muscle: ome > rad
+Superficial head of pronator teres: ome > rad
+Deep head of pronator teres: uln > rad
+Pronator quadratus: uln > rad
+Supinator: ome uln > rad
+Flexor carpi radialis: ome > man
+Palmaris longus muscle: ome > man
+Humeral head of flexor carpi ulnaris: ome > man
+Ulnar head of flexor carpi ulnaris: uln > man
+Humero-ulnar head of flexor digitorum superficialis: ome uln > d2b d3b d4b d5b
+Radial head of flexor digitorum superficialis: rad > d2b d3b d4b d5b
+Flexor digitorum profundus: uln > d2c d3c d4c d5c
+Flexor pollicis longus: rad > po2
+Extensor carpi radialis longus: ome > man
+Extensor carpi radialis brevis: ome > man
+Humeral head of extensor carpi ulnaris: ome > man
+Ulnar head of extensor carpi ulnaris: uln > man
+Extensor digitorum: ome > d2a d3a d4a d5a d2b d3b d4b d5b d2c d3c d4c d5c
+Extensor digiti minimi: ome > d5a d5b d5c
+Extensor indicis: uln > d2a d2b d2c
+Extensor pollicis longus: uln > po2
+Extensor pollicis brevis: rad > po1
+Abductor pollicis longus: rad uln > mc1
+Abductor pollicis brevis: man > po1
+Superficial head of flexor pollicis brevis: man > po1
+Deep head of flexor pollicis brevis: man > po1
+Opponens pollicis muscle: man > mc1
+Oblique head of adductor pollicis: man > po1
+Transverse head of adductor pollicis: man > po1
+Abductor digiti minimi of hand: man > d5a
+Flexor digiti minimi of hand: man > d5a
+Opponens digiti minimi muscle of hand: man > man
+Lumbrical muscles of hand: man > d2a d3a d4a d5a
+Dorsal interossei muscles of hand: man mc1 > d2a d3a d4a
+Palmar interossei muscles: man > d2a d4a d5a
+Rectus abdominis muscle: bac > ste cos5-cos7
+Pyramidalis muscle: bac > al3b
+External abdominal oblique muscle: cos5-cos12 > bac al1b al2b al3b
+Internal abdominal oblique muscle: bac > cos9-cos12 al1b al2b al3b
+Transversus abdominis muscle: L1-L4 cos7-cos12 bac > al1b al2b al3b
+Quadratus lumborum muscle: bac > cos12 L1-L4
+Diaphragm: cos7-cos12 ste L1-L3 > dia
+External intercostal muscles: * > *
+Internal intercostal muscles: * > *
+Innermost intercostal muscles: * > *
+Transversus thoracis muscle: ste > cos2-cos6
+Serratus posterior superior muscle: C6 C7 T1-T3 > cos2-cos5
+Serratus posterior inferior muscle: T11 T12 L1-L3 > cos9-cos12
+Levatores longi costarum: * > *
+Levatores breves costarum: * > *
+Iliocostalis lumborum muscle: bac L1-L5 > cos5-cos12
+Iliocostalis thoracis muscle: cos7-cos12 > cos1-cos6
+Iliocostalis colli muscle: cos3-cos6 > C4-C6
+Longissimus thoracis muscle: bac L1-L5 > T1-T12 cos2-cos12
+Longissimus colli muscle: T1-T5 > C2-C6
+Longissimus capitis muscle: T1-T5 C4-C7 > cra
+Spinalis thoracis muscle: T11 T12 L1-L3 > T1-T8
+Spinalis colli muscle: C6 C7 T1 T2 > C2-C4
+Spinalis capitis muscle: C5-C7 T1-T7 > cra
+Semispinalis thoracis muscle: T6-T12 > C6 C7 T1-T4
+Semispinalis colli muscle: T1-T6 > C2-C5
+Multifidus lumborum muscle: * > *
+Multifidus thoracis muscle: * > *
+Multifidus colli muscle: * > *
+Rotatores: * > *
+Interspinales colli muscles: * > *
+Interspinales thoracis muscles: * > *
+Interspinales lumborum muscles: * > *
+Dorsal parts of lateral intertransversarii lumborum muscles: * > *
+Ventral parts of lateral intertransversarii lumborum muscles: * > *
+Splenius capitis muscle: C6 C7 T1-T4 > cra
+Splenius colli muscle: T3-T6 > C1-C3
+Sternocleidomastoid muscle: ste cla > cra
+Scalenus anterior muscle: C3-C6 > cos1
+Scalenus medius muscle: C2-C7 > cos1
+Scalenus posterior muscle: C5-C7 > cos2
+Longus colli muscle: C5-C7 T1-T3 > C1-C4
+Longus capitis muscle: C3-C6 > cra
+Rectus anterior capitis muscle: C1 > cra
+Rectus lateralis capitis muscle: C1 > cra
+Rectus posterior major capitis muscle: C2 > cra
+Rectus posterior minor capitis muscle: C1 > cra
+Obliquus superior capitis muscle: C1 > cra
+Obliquus inferior capitis muscle: C2 > C1
+Platysma: cla cos1 cos2 > mnd
+Sternohyoid muscle: ste cla > ioi
+Sternothyroid muscle: ste > lar
+Thyrohyoid muscle: lar > ioi
+Omohyoid muscle: sca > ioi
+Stylohyoid muscle: cra > ioi
+Mylohyoid muscle: mnd > ioi
+Geniohyoid muscle: mnd > ioi
+Anterior belly of digastric muscle: mnd > ioi
+Posterior belly of digastric muscle: cra > ioi
+Superficial part of masseter: cra > mnd
+Deep part of masseter: cra > mnd
+Temporalis muscle: cra > mnd
+Medial pterygoid muscle: cra > mnd
+Superior head of lateral pterygoid muscle: cra > mnd
+Inferior head of lateral pterygoid muscle: cra > mnd
+Levator palpebrae superioris: cra > cra
+Superior rectus muscle: cra > occ
+Inferior rectus muscle: cra > occ
+Medial rectus muscle: cra > occ
+Lateral rectus muscle: cra > occ
+Superior oblique muscle: cra > occ
+Inferior oblique muscle: cra > occ
+Depressor anguli oris: mnd > mnd
+Depressor labii inferioris: mnd > mnd
+Mentalis muscle: mnd > mnd
+Genioglossus muscle: mnd > mnd
+Hyoglossus muscle: ioi > ioi
+Middle pharyngeal constrictor: ioi > ioi
+Inferior pharyngeal constrictor: lar > lar
+Straight part of cricothyroid muscle: lar > lar
+Oblique part of cricothyroid muscle: lar > lar
+Posterior crico-arytenoid muscle: lar > lar
+Lateral crico-arytenoid muscle: lar > lar
+Transverse arytenoid muscle: lar > lar
+Ary-epiglottic part of oblique arytenoid muscle: lar > lar
+External part of thyro-arytenoid muscle: lar > lar
+Thyro-epiglottic part of thyro-arytenoid muscle: lar > lar
+Pubo-analis muscle: bac > bac
+Pubococcygeus muscle: bac > bac
+Iliococcygeus muscle: bac > bac
+Coccygeus muscle: bac > bac
+External anal sphincter: bac > bac

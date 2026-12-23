@@ -1,0 +1,234 @@
+# Attenzione: in Z-Anatomy 'Ascending' è la parte ALTA del trapezio e 'Descending' quella bassa (al contrario della nomenclatura).
+# nome Z-Anatomy | nome italiano | gruppo | origine | inserzione | movimenti (il primo e' il principale) | nota
+Gluteus maximus muscle|Grande gluteo|anca|Ileo dietro la linea glutea posteriore, sacro e coccige|Tuberosità glutea del femore e tratto ileotibiale|ancaEst ancaRex|Lavora quando serve forza: alzarsi, salire, saltare. Nel cammino in piano fa poco.
+Gluteus medius muscle|Medio gluteo|anca|Faccia esterna dell'ileo|Grande trocantere|ancaAbd ancaRin|Su una gamba sola tiene il bacino orizzontale: è il suo compito più importante.
+Gluteus minimus muscle|Piccolo gluteo|anca|Faccia esterna dell'ileo, sotto il medio gluteo|Grande trocantere, davanti|ancaAbd ancaRin|Lavora con il medio gluteo per stabilizzare il bacino.
+Tensor fasciae latae|Tensore della fascia lata|anca|Spina iliaca anteriore superiore|Tratto ileotibiale, e da lì la tibia|ancaFleT ancaAbd ancaRin|Tende la fascia sul lato della coscia e aiuta a stabilizzare il ginocchio.
+Piriformis muscle|Piriforme|anca|Faccia anteriore del sacro|Grande trocantere|ancaRex ancaAbd|Con l'anca molto flessa la sua azione si inverte e ruota in dentro.
+Superior gemellus muscle|Gemello superiore|anca|Spina ischiatica|Grande trocantere, faccia mediale|ancaRex|
+Inferior gemellus muscle|Gemello inferiore|anca|Tuberosità ischiatica|Grande trocantere, faccia mediale|ancaRex|
+Obturator internus|Otturatore interno|anca|Superficie interna della membrana otturatoria|Grande trocantere, faccia mediale|ancaRex|Esce dal bacino piegando ad angolo sull'ischio, come una corda su una carrucola.
+Obturator externus|Otturatore esterno|anca|Superficie esterna della membrana otturatoria|Fossa trocanterica del femore|ancaRex|
+Quadratus femoris muscle|Quadrato del femore|anca|Tuberosità ischiatica|Cresta intertrocanterica|ancaRex ancaAdd|
+Iliacus muscle|Iliaco|anca|Fossa iliaca|Piccolo trocantere|ancaFle|Con lo psoas forma l'ileopsoas, il flessore dell'anca più potente.
+Psoas major|Grande psoas|anca|Vertebre T12-L5 e loro dischi|Piccolo trocantere|ancaFle|È l'unico muscolo che collega la colonna lombare al femore. A gambe ferme porta avanti il tronco.
+Pectineus muscle|Pettineo|adduttori|Pettine del pube|Linea pettinea del femore|ancaAdd ancaFle|
+Adductor longus|Adduttore lungo|adduttori|Corpo del pube|Linea aspra, terzo medio|ancaAdd ancaFleI|Aiuta a flettere solo i primi gradi: con la coscia già alta la sua azione si inverte.
+Adductor brevis|Adduttore breve|adduttori|Ramo inferiore del pube|Linea aspra, parte alta|ancaAdd ancaFleI|
+Adductor magnus|Grande adduttore|adduttori|Ramo ischiopubico e tuberosità ischiatica|Linea aspra e tubercolo adduttorio|ancaAdd ancaEst|La parte posteriore lavora come un ischiocrurale: estende l'anca.
+(Adductor minimus)|Adduttore minimo|adduttori|Ramo inferiore del pube|Linea aspra, parte alta|ancaAdd|È la porzione superiore del grande adduttore.
+Gracilis muscle|Gracile|adduttori|Corpo e ramo inferiore del pube|Tibia, zampa d'oca|ancaAdd ginFle ginRin|È l'unico adduttore che supera anche il ginocchio.
+Rectus femoris muscle|Retto del femore|coscia|Spina iliaca anteriore inferiore|Rotula, e con il tendine rotuleo la tibia|ginEst ancaFleT|Supera due giunture. Per questo è debole a calciare con l'anca già flessa.
+Vastus lateralis muscle|Vasto laterale|coscia|Grande trocantere e linea aspra|Rotula, e con il tendine rotuleo la tibia|ginEst|È la parte più grande del quadricipite.
+Vastus medialis muscle|Vasto mediale|coscia|Linea intertrocanterica e linea aspra|Rotula, e con il tendine rotuleo la tibia|ginEst|Le fibre basse, quasi orizzontali, tengono la rotula al centro.
+Vastus intermedius muscle|Vasto intermedio|coscia|Faccia anteriore del femore|Rotula, e con il tendine rotuleo la tibia|ginEst|Sta nascosto sotto il retto del femore.
+Sartorius muscle|Sartorio|coscia|Spina iliaca anteriore superiore|Tibia, zampa d'oca|ancaFle ancaRex ginFle|Il muscolo più lungo del corpo. Porta la gamba nella posizione a gambe incrociate.
+Long head of biceps femoris|Bicipite femorale, capo lungo|coscia|Tuberosità ischiatica|Testa del perone|ginFle ancaEst ginRex|Ischiocrurale esterno.
+Short head of biceps femoris|Bicipite femorale, capo breve|coscia|Linea aspra del femore|Testa del perone|ginFle ginRex|Supera solo il ginocchio, quindi non agisce sull'anca.
+Semitendinosus muscle|Semitendinoso|coscia|Tuberosità ischiatica|Tibia, zampa d'oca|ginFle ancaEst ginRin|Ischiocrurale interno. Il tendine lungo si sente bene dietro il ginocchio.
+Semimembranosus muscle|Semimembranoso|coscia|Tuberosità ischiatica|Condilo mediale della tibia, dietro|ginFle ancaEst ginRin|Ischiocrurale interno, sotto il semitendinoso.
+Popliteus muscle|Popliteo|gamba|Condilo laterale del femore|Tibia, faccia posteriore|ginRin ginFle|Sblocca il ginocchio teso: ruota la tibia e permette di iniziare a piegarlo.
+Lateral head of gastrocnemius|Gastrocnemio, capo laterale|gamba|Condilo laterale del femore|Calcagno, con il tendine d'Achille|cavPla ginFle|Supera anche il ginocchio: a ginocchio piegato perde forza.
+Medial head of gastrocnemius|Gastrocnemio, capo mediale|gamba|Condilo mediale del femore|Calcagno, con il tendine d'Achille|cavPla ginFle|Supera anche il ginocchio: a ginocchio piegato perde forza.
+Soleus muscle|Soleo|gamba|Tibia e perone, faccia posteriore|Calcagno, con il tendine d'Achille|cavPla|Lavora in continuazione per tenerti in piedi. Non supera il ginocchio.
+Plantaris muscle|Plantare|gamba|Condilo laterale del femore|Calcagno|cavPla|Ventre minuscolo e tendine lunghissimo. In alcune persone manca.
+Tibialis anterior muscle|Tibiale anteriore|gamba|Faccia laterale della tibia|Primo cuneiforme e primo metatarso|cavDor pieInv|Solleva la punta del piede a ogni passo.
+Tibialis posterior muscle|Tibiale posteriore|gamba|Tibia, perone e membrana interossea|Navicolare e cuneiformi|pieInv cavPla|Sostiene l'arco del piede.
+Fibularis longus muscle|Peroneo lungo|gamba|Testa e faccia laterale del perone|Primo metatarso, passando sotto il piede|pieEve cavPla|Passa sotto la pianta e sostiene l'arco trasverso.
+Fibularis brevis muscle|Peroneo breve|gamba|Faccia laterale del perone|Quinto metatarso|pieEve cavPla|Frena le storte verso l'esterno.
+Fibularis tertius muscle|Peroneo terzo|gamba|Perone, parte bassa davanti|Quinto metatarso|cavDor pieEve|
+Extensor digitorum longus|Estensore lungo delle dita del piede|gamba|Condilo laterale della tibia e perone|Falangi delle dita 2-5|ditapEst cavDor|
+Extensor hallucis longus|Estensore lungo dell'alluce|gamba|Perone e membrana interossea|Falange distale dell'alluce|allEst cavDor|
+Flexor digitorum longus|Flessore lungo delle dita del piede|gamba|Tibia, faccia posteriore|Falangi distali delle dita 2-5|ditapFle cavPla|
+Flexor hallucis longus|Flessore lungo dell'alluce|gamba|Perone, faccia posteriore|Falange distale dell'alluce|allFle cavPla|Dà l'ultima spinta nel passo.
+Extensor digitorum brevis|Estensore breve delle dita del piede|piede|Calcagno|Dita 2-4|ditapEst|
+Extensor hallucis brevis|Estensore breve dell'alluce|piede|Calcagno|Falange prossimale dell'alluce|allEst|
+Flexor digitorum brevis|Flessore breve delle dita del piede|piede|Calcagno|Falangi medie delle dita 2-5|ditapFle|
+Quadratus plantae muscle|Quadrato della pianta|piede|Calcagno|Tendine del flessore lungo delle dita|ditapFle|Raddrizza la trazione obliqua del flessore lungo.
+Lumbrical muscles of foot|Lombricali del piede|piede|Tendini del flessore lungo delle dita|Falangi prossimali 2-5|ditapFle|
+Abductor hallucis|Abduttore dell'alluce|piede|Calcagno|Falange prossimale dell'alluce|allAbd|Sostiene l'arco interno del piede.
+Medial head of flexor hallucis brevis|Flessore breve dell'alluce, capo mediale|piede|Cuneiformi e cuboide|Falange prossimale dell'alluce|allFle|
+Lateral head of flexor hallucis brevis|Flessore breve dell'alluce, capo laterale|piede|Cuneiformi e cuboide|Falange prossimale dell'alluce|allFle|
+Oblique head of adductor hallucis|Adduttore dell'alluce, capo obliquo|piede|Basi dei metatarsi 2-4|Falange prossimale dell'alluce|allAdd|
+Transverse head of adductor hallucis|Adduttore dell'alluce, capo trasverso|piede|Teste dei metatarsi 3-5|Falange prossimale dell'alluce|contrae|Tiene unite le teste dei metatarsi: sostiene l'arco trasverso.
+Abductor digiti minimi of foot|Abduttore del quinto dito del piede|piede|Calcagno|Falange prossimale del quinto dito|ditapApr|
+Flexor digiti minimi of foot|Flessore breve del quinto dito del piede|piede|Quinto metatarso|Falange prossimale del quinto dito|ditapFle|
+(Opponens digiti minimi muscle of foot)|Opponente del quinto dito del piede|piede|Legamento plantare lungo|Quinto metatarso|contrae|Piccolo e non sempre presente. Tira il quinto metatarso verso il centro.
+Dorsal interossei muscles of foot|Interossei dorsali del piede|piede|Metatarsi|Falangi prossimali|ditapApr|Allargano le dita.
+Plantar interossei muscles|Interossei plantari|piede|Metatarsi 3-5|Falangi prossimali 3-5|ditapChi|Riavvicinano le dita.
+Ascending part of trapezius muscle|Trapezio, fibre discendenti|spalla|Occipite e legamento nucale|Clavicola, terzo laterale|scaEle scaRsu colEst|La parte alta. Si contrae spesso per tensione.
+Transverse part of trapezius muscle|Trapezio, fibre trasverse|spalla|Vertebre C7-T3|Acromion|scaRet|La parte media: avvicina le scapole.
+Descending part of trapezius muscle|Trapezio, fibre ascendenti|spalla|Vertebre T4-T12|Spina della scapola|scaDep scaRet|La parte bassa. Insieme al dentato anteriore gira la scapola quando alzi il braccio.
+Levator scapulae|Elevatore della scapola|spalla|Vertebre C1-C4|Angolo superiore della scapola|scaEle scaRgi colLat|
+Rhomboid major muscle|Grande romboide|spalla|Vertebre T2-T5|Margine mediale della scapola|scaRet scaRgi|
+Rhomboid minor muscle|Piccolo romboide|spalla|Vertebre C7-T1|Margine mediale della scapola, in alto|scaRet scaRgi|
+Serratus anterior muscle|Dentato anteriore|spalla|Coste 1-9|Margine mediale della scapola|scaPro scaRsu|Tiene la scapola attaccata al torace. È il muscolo della spinta finale nei piegamenti.
+Pectoralis minor muscle|Piccolo pettorale|spalla|Coste 3-5|Processo coracoideo|scaDep scaPro|Se è accorciato porta le spalle in avanti.
+Subclavius muscle|Succlavio|spalla|Prima costa|Clavicola|scaDep|
+Clavicular part of deltoid muscle|Deltoide, parte clavicolare|spalla|Clavicola, terzo laterale|Tuberosità deltoidea dell'omero|spaFle spaRin spaAor|Il deltoide anteriore.
+Acromial part of deltoid muscle|Deltoide, parte acromiale|spalla|Acromion|Tuberosità deltoidea dell'omero|spaAbd|Il deltoide laterale. Solleva il braccio insieme al sovraspinato.
+Scapular spinal part of deltoid muscle|Deltoide, parte spinale|spalla|Spina della scapola|Tuberosità deltoidea dell'omero|spaEst spaRex spaAbo|Il deltoide posteriore.
+Supraspinatus muscle|Sovraspinato|spalla|Fossa sovraspinata della scapola|Tubercolo maggiore dell'omero|spaAbd|Cuffia dei rotatori. Avvia l'abduzione e centra la testa dell'omero.
+Infraspinatus muscle|Sottospinato|spalla|Fossa infraspinata della scapola|Tubercolo maggiore dell'omero|spaRex|Cuffia dei rotatori.
+Teres minor muscle|Piccolo rotondo|spalla|Margine laterale della scapola|Tubercolo maggiore dell'omero|spaRex|Cuffia dei rotatori.
+Subscapularis muscle|Sottoscapolare|spalla|Faccia anteriore della scapola|Tubercolo minore dell'omero|spaRin|Cuffia dei rotatori, sul lato nascosto della scapola.
+Teres major muscle|Grande rotondo|spalla|Angolo inferiore della scapola|Omero, davanti|spaAdd spaEst spaRin|Lavora insieme al gran dorsale.
+Latissimus dorsi muscle|Gran dorsale|spalla|Vertebre T7-L5, sacro, cresta iliaca e ultime coste|Omero, solco intertubercolare|spaEst spaAdd|Il muscolo delle trazioni. Collega il braccio al bacino e aiuta anche a girarlo in dentro.
+Clavicular head of pectoralis major muscle|Grande pettorale, capo clavicolare|spalla|Clavicola, metà mediale|Omero, cresta del tubercolo maggiore|spaAor spaFle spaRin|
+Sternocostal head of pectoralis major muscle|Grande pettorale, capo sternocostale|spalla|Sterno e cartilagini costali|Omero, cresta del tubercolo maggiore|spaAor spaAdd spaRin|
+(Abdominal part of pectoralis major muscle)|Grande pettorale, parte addominale|spalla|Guaina del retto dell'addome|Omero, cresta del tubercolo maggiore|spaAdd spaAor|
+Coracobrachialis muscle|Coracobrachiale|braccio|Processo coracoideo|Omero, metà della faccia mediale|spaFle spaAdd|
+Long head of biceps brachii|Bicipite brachiale, capo lungo|braccio|Tubercolo sopraglenoideo della scapola|Tuberosità del radio|gomFle avaSup spaFle|Il tendine passa dentro l'articolazione della spalla.
+Short head of biceps brachii|Bicipite brachiale, capo breve|braccio|Processo coracoideo|Tuberosità del radio|gomFle avaSup spaFle|È il supinatore più forte, a gomito piegato.
+Brachialis muscle|Brachiale|braccio|Faccia anteriore dell'omero|Tuberosità dell'ulna|gomFle|Il flessore del gomito più costante: lavora con il palmo in qualunque posizione.
+Long head of triceps brachii|Tricipite, capo lungo|braccio|Tubercolo sottoglenoideo della scapola|Olecrano|gomEst spaEst spaAdd|L'unico capo che supera anche la spalla.
+Lateral head of triceps brachii|Tricipite, capo laterale|braccio|Omero, faccia posteriore in alto|Olecrano|gomEst|
+Medial head of triceps brachii|Tricipite, capo mediale|braccio|Omero, faccia posteriore in basso|Olecrano|gomEst|
+Anconeus muscle|Anconeo|braccio|Epicondilo laterale dell'omero|Olecrano e ulna|gomEst|
+Brachioradialis muscle|Brachioradiale|avambraccio|Omero, sopra l'epicondilo laterale|Processo stiloideo del radio|gomFle|Lavora di più con il pollice in alto, come quando tieni un martello.
+Superficial head of pronator teres|Pronatore rotondo, capo omerale|avambraccio|Epicondilo mediale dell'omero|Radio, faccia laterale|avaPro gomFle|
+Deep head of pronator teres|Pronatore rotondo, capo ulnare|avambraccio|Processo coronoideo dell'ulna|Radio, faccia laterale|avaPro|
+Pronator quadratus|Pronatore quadrato|avambraccio|Ulna, parte bassa|Radio, parte bassa|avaPro|
+Supinator|Supinatore|avambraccio|Epicondilo laterale e ulna|Radio, parte alta|avaSup|Si avvolge attorno al radio e lo srotola.
+Flexor carpi radialis|Flessore radiale del carpo|avambraccio|Epicondilo mediale dell'omero|Basi del secondo e terzo metacarpo|polFle polRad|
+Palmaris longus muscle|Palmare lungo|avambraccio|Epicondilo mediale dell'omero|Aponeurosi palmare|polFle|In molte persone manca, senza conseguenze.
+Humeral head of flexor carpi ulnaris|Flessore ulnare del carpo, capo omerale|avambraccio|Epicondilo mediale dell'omero|Pisiforme|polFle polUln|
+Ulnar head of flexor carpi ulnaris|Flessore ulnare del carpo, capo ulnare|avambraccio|Olecrano e ulna|Pisiforme|polFle polUln|
+Humero-ulnar head of flexor digitorum superficialis|Flessore superficiale delle dita, capo omeroulnare|avambraccio|Epicondilo mediale e ulna|Falangi medie 2-5|ditFle polFle|
+Radial head of flexor digitorum superficialis|Flessore superficiale delle dita, capo radiale|avambraccio|Radio, faccia anteriore|Falangi medie 2-5|ditFle polFle|
+Flexor digitorum profundus|Flessore profondo delle dita|avambraccio|Ulna e membrana interossea|Falangi distali 2-5|ditFle polFle|L'unico che piega l'ultima falange.
+Flexor pollicis longus|Flessore lungo del pollice|avambraccio|Radio, faccia anteriore|Falange distale del pollice|polliceFle|
+Extensor carpi radialis longus|Estensore radiale lungo del carpo|avambraccio|Omero, sopra l'epicondilo laterale|Secondo metacarpo|polEst polRad|
+Extensor carpi radialis brevis|Estensore radiale breve del carpo|avambraccio|Epicondilo laterale dell'omero|Terzo metacarpo|polEst polRad|Il suo tendine è quello coinvolto di solito nel gomito del tennista.
+Humeral head of extensor carpi ulnaris|Estensore ulnare del carpo, capo omerale|avambraccio|Epicondilo laterale dell'omero|Quinto metacarpo|polUln polEst|
+Ulnar head of extensor carpi ulnaris|Estensore ulnare del carpo, capo ulnare|avambraccio|Ulna, margine posteriore|Quinto metacarpo|polUln polEst|
+Extensor digitorum|Estensore delle dita|avambraccio|Epicondilo laterale dell'omero|Falangi 2-5|ditEst polEst|
+Extensor digiti minimi|Estensore del mignolo|avambraccio|Epicondilo laterale dell'omero|Falangi del mignolo|ditEst|
+Extensor indicis|Estensore dell'indice|avambraccio|Ulna, faccia posteriore|Falangi dell'indice|ditEst|Permette di indicare con la mano chiusa.
+Extensor pollicis longus|Estensore lungo del pollice|avambraccio|Ulna, faccia posteriore|Falange distale del pollice|polliceEst|
+Extensor pollicis brevis|Estensore breve del pollice|avambraccio|Radio, faccia posteriore|Falange prossimale del pollice|polliceEst|
+Abductor pollicis longus|Abduttore lungo del pollice|avambraccio|Radio e ulna, faccia posteriore|Primo metacarpo|polliceEst polRad|Allontana il pollice dalla mano e tiene ferma la sua base.
+Abductor pollicis brevis|Abduttore breve del pollice|mano|Scafoide e trapezio|Falange prossimale del pollice|polliceAbd|
+Superficial head of flexor pollicis brevis|Flessore breve del pollice, capo superficiale|mano|Retinacolo dei flessori|Falange prossimale del pollice|polliceFle|
+Deep head of flexor pollicis brevis|Flessore breve del pollice, capo profondo|mano|Trapezio, trapezoide e capitato|Falange prossimale del pollice|polliceOpp|
+Opponens pollicis muscle|Opponente del pollice|mano|Trapezio e retinacolo dei flessori|Primo metacarpo|polliceOpp|Porta il pollice davanti alle altre dita: è il gesto della presa.
+Oblique head of adductor pollicis|Adduttore del pollice, capo obliquo|mano|Capitato e basi dei metacarpi 2-3|Falange prossimale del pollice|polliceAdd|
+Transverse head of adductor pollicis|Adduttore del pollice, capo trasverso|mano|Terzo metacarpo|Falange prossimale del pollice|polliceAdd|
+Abductor digiti minimi of hand|Abduttore del mignolo|mano|Pisiforme|Falange prossimale del mignolo|ditApr|
+Flexor digiti minimi of hand|Flessore breve del mignolo|mano|Uncinato|Falange prossimale del mignolo|ditFle|
+Opponens digiti minimi muscle of hand|Opponente del mignolo|mano|Uncinato|Quinto metacarpo|contrae|Scava il palmo portando il quinto metacarpo verso il pollice.
+Lumbrical muscles of hand|Lombricali della mano|mano|Tendini del flessore profondo|Aponeurosi degli estensori|ditLum|Piegano le nocche tenendo le dita dritte, come per tenere un foglio.
+Dorsal interossei muscles of hand|Interossei dorsali della mano|mano|Metacarpi|Falangi prossimali|ditApr|Allargano le dita.
+Palmar interossei muscles|Interossei palmari|mano|Metacarpi|Falangi prossimali|ditChi|Riavvicinano le dita.
+Rectus abdominis muscle|Retto dell'addome|tronco|Pube|Cartilagini costali 5-7 e sterno|troFle|Avvicina le costole al bacino. Nel plank impedisce alla schiena di inarcarsi.
+Pyramidalis muscle|Piramidale|tronco|Pube|Linea alba|contrae|Tende la linea alba. Non sempre è presente.
+External abdominal oblique muscle|Obliquo esterno|tronco|Coste 5-12|Cresta iliaca, linea alba e pube|troLat troRotC troFle|Ruota il busto verso il lato opposto.
+Internal abdominal oblique muscle|Obliquo interno|tronco|Cresta iliaca e fascia toracolombare|Ultime coste e linea alba|troLat troRotO troFle|Ruota il busto verso il proprio lato: lavora in coppia con l'obliquo esterno dell'altro.
+Transversus abdominis muscle|Trasverso dell'addome|tronco|Ultime coste, fascia toracolombare e cresta iliaca|Linea alba|addome|Stringe la pancia come una cintura e aumenta la pressione che sostiene la colonna.
+Quadratus lumborum muscle|Quadrato dei lombi|tronco|Cresta iliaca|Dodicesima costa e vertebre L1-L4|troLat troEst|
+Diaphragm|Diaframma|respiro|Sterno, ultime coste e vertebre lombari|Centro tendineo|inspira|Il motore dell'inspirazione: scendendo allarga il torace e spinge in basso i visceri.
+External intercostal muscles|Intercostali esterni|respiro|Margine inferiore della costa sopra|Margine superiore della costa sotto|inspira|Sollevano le coste. Si accorciano così poco che nel modello non si vede: guarda come si aprono le coste.
+Internal intercostal muscles|Intercostali interni|respiro|Margine superiore della costa sotto|Margine inferiore della costa sopra|espira|Abbassano le coste quando espiri con forza. L'accorciamento è di pochi millimetri.
+Innermost intercostal muscles|Intercostali intimi|respiro|Margine superiore della costa sotto|Margine inferiore della costa sopra|espira|
+Transversus thoracis muscle|Trasverso del torace|respiro|Faccia interna dello sterno|Cartilagini costali 2-6|espira|
+Serratus posterior superior muscle|Dentato posteriore superiore|respiro|Vertebre C7-T3|Coste 2-5|inspira|
+Serratus posterior inferior muscle|Dentato posteriore inferiore|respiro|Vertebre T11-L2|Coste 9-12|espira|
+Levatores longi costarum|Elevatori lunghi delle coste|respiro|Processi trasversi delle vertebre|Coste, due livelli sotto|inspira|
+Levatores breves costarum|Elevatori brevi delle coste|respiro|Processi trasversi delle vertebre|Costa subito sotto|inspira|
+Iliocostalis lumborum muscle|Ileocostale dei lombi|schiena|Cresta iliaca e sacro|Ultime coste|troEst troLat|Colonna laterale degli erettori spinali.
+Iliocostalis thoracis muscle|Ileocostale del torace|schiena|Ultime sei coste|Prime sei coste|troEst troLat|
+Iliocostalis colli muscle|Ileocostale del collo|schiena|Coste 3-6|Processi trasversi C4-C6|colEst colLat|
+Longissimus thoracis muscle|Lunghissimo del torace|schiena|Sacro e vertebre lombari|Coste e processi trasversi toracici|troEst troLat|Colonna intermedia degli erettori spinali, la più lunga.
+Longissimus colli muscle|Lunghissimo del collo|schiena|Processi trasversi T1-T5|Processi trasversi C2-C6|colEst colLat|
+Longissimus capitis muscle|Lunghissimo della testa|schiena|Processi trasversi C5-T5|Processo mastoideo|colEst colLat|
+Spinalis thoracis muscle|Spinale del torace|schiena|Processi spinosi T11-L2|Processi spinosi T1-T8|troEst|Colonna mediale degli erettori spinali.
+Spinalis colli muscle|Spinale del collo|schiena|Processi spinosi C7-T1|Processi spinosi C2-C4|colEst|
+Spinalis capitis muscle|Spinale della testa|schiena|Vertebre C7-T7|Occipite|colEst|
+Semispinalis thoracis muscle|Semispinale del torace|schiena|Processi trasversi T6-T12|Processi spinosi C6-T4|troEst|
+Semispinalis colli muscle|Semispinale del collo|schiena|Processi trasversi T1-T6|Processi spinosi C2-C5|colEst|
+Multifidus lumborum muscle|Multifido dei lombi|schiena|Sacro e vertebre lombari|Processi spinosi, 2-4 livelli sopra|troEst|Stabilizza una vertebra sull'altra prima ancora che inizi il movimento.
+Multifidus thoracis muscle|Multifido del torace|schiena|Processi trasversi toracici|Processi spinosi, 2-4 livelli sopra|troEst|
+Multifidus colli muscle|Multifido del collo|schiena|Processi articolari C4-C7|Processi spinosi, 2-4 livelli sopra|colEst|
+Rotatores|Rotatori|schiena|Processi trasversi|Processo spinoso della vertebra sopra|troRotC|Piccoli e ricchi di sensori: informano il cervello sulla posizione della colonna.
+Interspinales colli muscles|Interspinosi del collo|schiena|Processo spinoso|Processo spinoso vicino|colEst|
+Interspinales thoracis muscles|Interspinosi del torace|schiena|Processo spinoso|Processo spinoso vicino|troEst|
+Interspinales lumborum muscles|Interspinosi dei lombi|schiena|Processo spinoso|Processo spinoso vicino|troEst|
+Dorsal parts of lateral intertransversarii lumborum muscles|Intertrasversari laterali, parte dorsale|schiena|Processo accessorio lombare|Processo trasverso della vertebra vicina|troLat|
+Ventral parts of lateral intertransversarii lumborum muscles|Intertrasversari laterali, parte ventrale|schiena|Processo trasverso lombare|Processo trasverso della vertebra vicina|troLat|
+Splenius capitis muscle|Splenio della testa|collo|Vertebre C7-T3|Processo mastoideo e occipite|colEst colRotO colLat|
+Splenius colli muscle|Splenio del collo|collo|Vertebre T3-T6|Processi trasversi C1-C3|colEst colRotO colLat|
+Sternocleidomastoid muscle|Sternocleidomastoideo|collo|Sterno e clavicola|Processo mastoideo|colRotC colLat colFle|Quello di destra gira la testa a sinistra.
+Scalenus anterior muscle|Scaleno anteriore|collo|Processi trasversi C3-C6|Prima costa|colLat colFle|Solleva anche la prima costa quando inspiri a fondo.
+Scalenus medius muscle|Scaleno medio|collo|Processi trasversi C2-C7|Prima costa|colLat|
+Scalenus posterior muscle|Scaleno posteriore|collo|Processi trasversi C5-C7|Seconda costa|colLat|
+Longus colli muscle|Lungo del collo|collo|Vertebre C5-T3|Vertebre C1-C6, davanti|colFle|Flessore profondo: tiene il collo allungato.
+Longus capitis muscle|Lungo della testa|collo|Processi trasversi C3-C6|Occipite, davanti|colFle|Flessore profondo.
+Rectus anterior capitis muscle|Retto anteriore della testa|collo|Atlante|Occipite, davanti|capFle|
+Rectus lateralis capitis muscle|Retto laterale della testa|collo|Atlante|Occipite|colLat|
+Rectus posterior major capitis muscle|Grande retto posteriore della testa|collo|Epistrofeo|Occipite|capEst|
+Rectus posterior minor capitis muscle|Piccolo retto posteriore della testa|collo|Atlante|Occipite|capEst|
+Obliquus superior capitis muscle|Obliquo superiore della testa|collo|Atlante|Occipite|capEst|
+Obliquus inferior capitis muscle|Obliquo inferiore della testa|collo|Epistrofeo|Atlante|colRotO|
+Platysma|Platisma|collo|Fascia del pettorale|Mandibola e pelle del viso|contrae|Tende la pelle del collo e abbassa gli angoli della bocca.
+Sternohyoid muscle|Sternoioideo|collo|Sterno|Osso ioide|ioideGiu|
+Sternothyroid muscle|Sternotiroideo|collo|Sterno|Cartilagine tiroidea|ioideGiu|
+Thyrohyoid muscle|Tiroioideo|collo|Cartilagine tiroidea|Osso ioide|contrae|Avvicina lo ioide alla laringe.
+Omohyoid muscle|Omoioideo|collo|Scapola|Osso ioide|ioideGiu|Due ventri uniti da un tendine: va dalla scapola alla gola.
+Stylohyoid muscle|Stiloioideo|collo|Processo stiloideo|Osso ioide|ioideSu|
+Mylohyoid muscle|Miloioideo|collo|Mandibola|Osso ioide|ioideSu|È il pavimento della bocca. Si alza quando deglutisci.
+Geniohyoid muscle|Genioioideo|collo|Mandibola, dietro il mento|Osso ioide|ioideSu|
+Anterior belly of digastric muscle|Digastrico, ventre anteriore|collo|Mandibola, dietro il mento|Osso ioide, col tendine intermedio|manGiu ioideSu|
+Posterior belly of digastric muscle|Digastrico, ventre posteriore|collo|Processo mastoideo|Osso ioide, col tendine intermedio|ioideSu|
+Superficial part of masseter|Massetere, parte superficiale|viso|Arco zigomatico|Angolo della mandibola|manSu|In rapporto alle dimensioni è tra i muscoli più forti.
+Deep part of masseter|Massetere, parte profonda|viso|Arco zigomatico|Ramo della mandibola|manSu|
+Temporalis muscle|Temporale|viso|Fossa temporale|Processo coronoideo della mandibola|manSu|Si sente sulle tempie quando stringi i denti.
+Medial pterygoid muscle|Pterigoideo mediale|viso|Osso sfenoide|Angolo della mandibola, all'interno|manSu|
+Superior head of lateral pterygoid muscle|Pterigoideo laterale, capo superiore|viso|Osso sfenoide|Articolazione della mandibola|manPro|
+Inferior head of lateral pterygoid muscle|Pterigoideo laterale, capo inferiore|viso|Osso sfenoide|Condilo della mandibola|manPro|Tira avanti la mandibola, e così la apre.
+Frontalis muscle|Frontale|viso|Aponeurosi epicranica|Pelle delle sopracciglia|contrae|Alza le sopracciglia.
+Occipitalis muscle|Occipitale|viso|Occipite|Aponeurosi epicranica|contrae|Tira indietro il cuoio capelluto.
+Temporoparietalis muscle|Temporoparietale|viso|Fascia sopra l'orecchio|Aponeurosi epicranica|contrae|
+Procerus muscle|Procero|viso|Osso nasale|Pelle tra le sopracciglia|contrae|Aggrotta la radice del naso.
+Corrugator supercilii|Corrugatore del sopracciglio|viso|Osso frontale|Pelle del sopracciglio|contrae|Avvicina le sopracciglia: l'espressione corrucciata.
+Orbital part of orbicularis oculi|Orbicolare dell'occhio, parte orbitaria|viso|Margine mediale dell'orbita|Pelle intorno all'occhio|contrae|Strizza l'occhio.
+Palpebral part of orbicularis oculi|Orbicolare dell'occhio, parte palpebrale|viso|Legamento palpebrale mediale|Palpebre|contrae|Chiude le palpebre dolcemente.
+Levator palpebrae superioris|Elevatore della palpebra superiore|occhio|Fondo dell'orbita|Palpebra superiore|contrae|Apre l'occhio.
+Nasalis muscle|Nasale|viso|Mascella|Dorso e ala del naso|contrae|Stringe e allarga le narici.
+Depressor septi nasi|Depressore del setto nasale|viso|Mascella|Setto nasale|contrae|
+Levator nasolabialis|Elevatore del labbro e dell'ala del naso|viso|Mascella|Labbro superiore e ala del naso|contrae|
+Levator labii superioris|Elevatore del labbro superiore|viso|Mascella|Labbro superiore|contrae|
+Levator anguli oris|Elevatore dell'angolo della bocca|viso|Mascella|Angolo della bocca|contrae|
+Zygomaticus major muscle|Grande zigomatico|viso|Osso zigomatico|Angolo della bocca|contrae|Il muscolo del sorriso.
+Zygomaticus minor muscle|Piccolo zigomatico|viso|Osso zigomatico|Labbro superiore|contrae|
+Risorius muscle|Risorio|viso|Fascia del massetere|Angolo della bocca|contrae|Tira la bocca di lato.
+Bucinator|Buccinatore|viso|Mascella e mandibola|Angolo della bocca|contrae|Preme la guancia sui denti: serve per masticare e per soffiare.
+Orbicularis oris muscle|Orbicolare della bocca|viso|Muscoli intorno alla bocca|Labbra|contrae|Chiude e protende le labbra.
+Depressor anguli oris|Depressore dell'angolo della bocca|viso|Mandibola|Angolo della bocca|contrae|
+Depressor labii inferioris|Depressore del labbro inferiore|viso|Mandibola|Labbro inferiore|contrae|
+Mentalis muscle|Mentale|viso|Mandibola|Pelle del mento|contrae|Arriccia il mento.
+Superior rectus muscle|Retto superiore|occhio|Fondo dell'orbita|Bulbo oculare, sopra|occSu|
+Inferior rectus muscle|Retto inferiore|occhio|Fondo dell'orbita|Bulbo oculare, sotto|occGiu|
+Medial rectus muscle|Retto mediale|occhio|Fondo dell'orbita|Bulbo oculare, lato naso|occDen|I due mediali insieme fanno convergere gli occhi.
+Lateral rectus muscle|Retto laterale|occhio|Fondo dell'orbita|Bulbo oculare, lato tempia|occFuo|
+Superior oblique muscle|Obliquo superiore|occhio|Fondo dell'orbita, passando in una puleggia|Bulbo oculare, sopra e dietro|occGiuD|Passa in una vera carrucola di cartilagine, la troclea.
+Inferior oblique muscle|Obliquo inferiore|occhio|Pavimento dell'orbita|Bulbo oculare, dietro|occSu|
+Genioglossus muscle|Genioglosso|gola|Mandibola, dietro il mento|Lingua|contrae|Porta la lingua in fuori.
+Hyoglossus muscle|Ioglosso|gola|Osso ioide|Lingua|contrae|Abbassa la lingua.
+Superior pharyngeal constrictor|Costrittore superiore della faringe|gola|Sfenoide e mandibola|Rafe della faringe|contrae|Stringe la faringe e spinge giù il boccone.
+Middle pharyngeal constrictor|Costrittore medio della faringe|gola|Osso ioide|Rafe della faringe|contrae|
+Inferior pharyngeal constrictor|Costrittore inferiore della faringe|gola|Laringe|Rafe della faringe|contrae|
+Stylopharyngeus muscle|Stilofaringeo|gola|Processo stiloideo|Faringe|contrae|Solleva la faringe quando deglutisci.
+Palatopharyngeus muscle|Palatofaringeo|gola|Palato molle|Faringe|contrae|
+Straight part of cricothyroid muscle|Cricotiroideo, parte retta|gola|Cartilagine cricoidea|Cartilagine tiroidea|contrae|Tende le corde vocali: la voce sale.
+Oblique part of cricothyroid muscle|Cricotiroideo, parte obliqua|gola|Cartilagine cricoidea|Cartilagine tiroidea|contrae|Tende le corde vocali: la voce sale.
+Posterior crico-arytenoid muscle|Cricoaritenoideo posteriore|gola|Cartilagine cricoidea|Cartilagine aritenoide|contrae|L'unico che apre le corde vocali.
+Lateral crico-arytenoid muscle|Cricoaritenoideo laterale|gola|Cartilagine cricoidea|Cartilagine aritenoide|contrae|Chiude le corde vocali.
+Transverse arytenoid muscle|Aritenoideo trasverso|gola|Cartilagine aritenoide|Aritenoide opposta|contrae|Chiude le corde vocali.
+Ary-epiglottic part of oblique arytenoid muscle|Ariepiglottico|gola|Cartilagine aritenoide|Epiglottide|contrae|Chiude l'ingresso della laringe quando deglutisci.
+External part of thyro-arytenoid muscle|Tiroaritenoideo|gola|Cartilagine tiroidea|Cartilagine aritenoide|contrae|Rilassa le corde vocali: la voce scende.
+Thyro-epiglottic part of thyro-arytenoid muscle|Tiroepiglottico|gola|Cartilagine tiroidea|Epiglottide|contrae|
+Pubo-analis muscle|Puboanale|pavimento|Pube|Canale anale|contrae|Parte dell'elevatore dell'ano: sostiene e chiude.
+Pubococcygeus muscle|Pubococcigeo|pavimento|Pube|Coccige|contrae|Parte dell'elevatore dell'ano. Sostiene gli organi del bacino.
+Iliococcygeus muscle|Ileococcigeo|pavimento|Ischio e arco tendineo|Coccige|contrae|Parte dell'elevatore dell'ano.
+Coccygeus muscle|Coccigeo|pavimento|Spina ischiatica|Sacro e coccige|contrae|
+External anal sphincter|Sfintere esterno dell'ano|pavimento|Corpo perineale|Coccige|contrae|
