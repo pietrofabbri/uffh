@@ -1,6 +1,25 @@
 // L'omino: disegno in three.js. Il corpo e' una mesh umana unica (corpo.js) che
 // segue lo scheletro anatomico calcolato in corpo-mobile.js.
 // ---------------------------------------------------------------- disegno
+// Rifinitura dei materiali: la pelle lascia passare un po' di luce rossa dove l'ombra comincia e ha un velo
+// lucido; maglia e pantaloni hanno trama e piccole grinze. Tutto calcolato sui punti a riposo, quindi segue il corpo.
+const RUMORE = `
+float r3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float rum(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(r3(i),r3(i+vec3(1,0,0)),f.x),mix(r3(i+vec3(0,1,0)),r3(i+vec3(1,1,0)),f.x),f.y),mix(mix(r3(i+vec3(0,0,1)),r3(i+vec3(1,0,1)),f.x),mix(r3(i+vec3(0,1,1)),r3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+function rifinisci(sh, i) {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRip;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRip = position;');
+  let f = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRip;' + RUMORE);
+  if (i === 3) { f = f.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = .12;'); sh.fragmentShader = f; return; }
+  const alto = i === 0 ? 'rum(vRip*420.)*.00016+rum(vRip*95.)*.0004' : i === 1 ? 'rum(vRip*vec3(34.,13.,34.)+rum(vRip*9.)*2.)*.0052+rum(vRip*vec3(80.,30.,80.))*.0011+(sin(vRip.y*2600.)*sin(atan(vRip.z,vRip.x)*420.))*.00005' : 'rum(vRip*vec3(300.,60.,300.))*.0028';
+  f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  { float h = ${alto}; vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition); float hx = dFdx(h), hy = dFdy(h); vec3 a = cross(dy, normal), b = cross(normal, dx); float det = dot(dx, a); vec3 g = sign(det) * (hx * a + hy * b); normal = normalize(abs(det) * normal - g); }`);
+  if (i === 0) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= vec3(.95,.93,.92) + vec3(.09,.13,.14) * rum(vRip*38.) ;')
+    .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  #if NUM_DIR_LIGHTS > 0
+  { float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * vec3(.55,.13,.06) * smoothstep(-.45, .05, nl) * (1. - smoothstep(.0, .4, nl)) * .55; }
+  #endif`);
+  sh.fragmentShader = f;
+}
 function creaScena(canvas) {
   const T = THREE, ren = new T.WebGLRenderer({ canvas, antialias: true });
   ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -34,7 +53,8 @@ function creaScena(canvas) {
   const FORME = ['tesaR', 'tesaL', 'chiusaR', 'chiusaL']; geo.morphTargetsRelative = true;
   geo.morphAttributes.position = FORME.map(n => { const a = new Float32Array(D.n * 3), i = leggi(D.morfi[n].i, Uint16Array), d = leggi(D.morfi[n].d, Int16Array); i.forEach((v, k) => { for (let q = 0; q < 3; q++) a[v * 3 + q] = d[k * 3 + q] / D.Q; }); return new T.BufferAttribute(a, 3); });
   const tinta = r => new T.MeshStandardMaterial({ vertexColors: true, roughness: r });
-  const MC = [tinta(.62), tinta(.92), tinta(.7), tinta(.25)]; MC[1].side = T.DoubleSide;
+  const MC = [tinta(.52), tinta(.9), tinta(.6), tinta(.25)]; MC[1].side = T.DoubleSide;
+  MC.forEach((m, i) => { m.onBeforeCompile = sh => rifinisci(sh, i); m.customProgramCacheKey = () => 'rif' + i; });
   const occhi = MC[3], pelle = M3(new T.SkinnedMesh(geo, MC)); pelle.frustumCulled = false; omino.add(pelle);
   // prima passata di sola profondita': in trasparenza non si vedono le facce interne
   const pre = new T.SkinnedMesh(geo, new T.MeshBasicMaterial({ colorWrite: false })); pre.frustumCulled = false; pre.visible = false; pre.renderOrder = -1; omino.add(pre);
@@ -49,6 +69,10 @@ function creaScena(canvas) {
   const tratti = TRATTI.map(() => { const m = new T.Mesh(new T.CylinderGeometry(.007, .007, 1, 8), mo); m.renderOrder = 5; dentro.add(m); return m; });
   const NODI = ['aR', 'aL', 'ginR', 'ginL', 'cavR', 'cavL', 'mtfR', 'mtfL', 'sR', 'sL', 'gomR', 'gomL', 'polR', 'polL'], nodi = NODI.map(() => { const m = new T.Mesh(new T.SphereGeometry(.017, 14, 10), mg); m.renderOrder = 6; dentro.add(m); return m; });
   function giunture(si) { dentro.visible = pre.visible = si; MC.forEach(m => { m.transparent = si; m.opacity = si ? .5 : 1; m.needsUpdate = true; }); }
+
+  // Vista "muscoli": la pelle sparisce (resta la sua ombra) e si vede il modello anatomico negli stessi movimenti.
+  let muscoliSi = false;
+  function muscoli(si) { muscoliSi = si; const metti = () => { const v = muscoliSi && MUSCOLI.pronto(); MC.forEach(m => { m.colorWrite = m.depthWrite = !v; m.needsUpdate = true; }); MUSCOLI.mostra(v); }; metti(); return si ? MUSCOLI.prendi(ren, sc).then(metti) : Promise.resolve(); }
 
   function disegna(p, respiro, occhiAperti) {
     const s = scheletro(p), O = calcola(s, p);
@@ -66,6 +90,7 @@ function creaScena(canvas) {
       NODI.forEach((n, i) => nodi[i].position.set(...s[n]));
     }
     if (fasce) fasce(s);
+    if (muscoliSi) MUSCOLI.disegna(s, p, respiro);
     return s;
   }
 
@@ -110,5 +135,5 @@ function creaScena(canvas) {
     sole.target.position.set(c[0], .5, 0); righe.position.x = Math.round((seguiX || 0) / .5) * .5;
     ren.render(sc, cam);
   }
-  return { disegna, scenografia, rendi, vista, giunture };
+  return { disegna, scenografia, rendi, vista, giunture, muscoli };
 }

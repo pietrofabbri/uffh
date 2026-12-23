@@ -18,13 +18,17 @@ dell'artifact (raccolta `tentativi`). Altrove restano solo nel browser
 | `pose.js` | le pose dell'omino e i tempi di ogni movimento |
 | `corpo-mobile.js` | il modello anatomico: gradi di liberta', limiti, dalla posa alle ossa. Non disegna niente |
 | `corpo.js` | GENERATO: la mesh del corpo con pesi e forme delle mani (da MakeHuman, CC0) |
-| `omino.js` | disegno in three.js e vista delle giunture |
+| `moto.js` | dai quadri al movimento continuo: velocita' che attraversa i quadri, partenze e arrivi morbidi, micro-oscillazioni nelle tenute |
+| `equilibrio.js` | baricentro e poligono d'appoggio (usato da `verifica.cjs`) |
+| `omino.js` | disegno in three.js, materiali, viste «Giunture» e «Muscoli» |
+| `muscoli-omino.js` | mette i muscoli di `../corpo-umano` sull'omino; tabella `LAVORO` dei gruppi attivi per prova (**stima a mano**) |
+| `atlante` | collegamento a `../corpo-umano`: i dati (4,7 MB) si scaricano solo premendo «Muscoli» |
 | `app.js` | percorso, conteggio, voce, scheda, esportazione |
 | `catalogo.js` | GENERATO da `lib/models/exercise.dart` |
 | `three.min.js` | three.js 0.160.1, licenza MIT (`three.LICENSE.txt`) |
 | `strumenti/estrai-catalogo.mjs` | rigenera `catalogo.js` |
 | `strumenti/costruisci-corpo.py` | rigenera `corpo.js` dai file di MakeHuman (istruzioni in testa) |
-| `strumenti/verifica.cjs` | controlli su pose, limiti articolari, prove e catalogo (`-v` stampa gli angoli estremi) |
+| `strumenti/verifica.cjs` | controlli su pose, limiti articolari, velocita', equilibrio, prove e catalogo (`-v` stampa gli angoli estremi) |
 
 Dopo ogni modifica: `node test-iniziale/strumenti/verifica.cjs`.
 Se cambia `exercise.dart`: prima `node test-iniziale/strumenti/estrai-catalogo.mjs`.

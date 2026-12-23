@@ -3,7 +3,7 @@
 Fonte: MakeHuman (https://github.com/makehumancommunity/makehuman), mesh base,
 target e pesi, licenza CC0. Uso:
   git clone --depth 1 https://github.com/makehumancommunity/makehuman /tmp/mh
-  python3 costruisci-corpo.py /tmp/mh/makehuman/data ../corpo.js     (serve numpy)
+  python3 costruisci-corpo.py /tmp/mh/makehuman/data ../corpo.js     (serve numpy; bpy per le ombre di contatto)
 Assi in uscita: +x avanti, +y alto, +z destra; origine nel centro del bacino.
 """
 import json, sys, base64, numpy as np
@@ -215,6 +215,17 @@ for s, c, m in pezzi:
     q = np.floor(ww * 255 + .5); q[:, 0] += 255 - q.sum(1)
     pos.append(s.p); nor.append(n); colr.append(c); bi.append(o); bw.append(q); idx.append(s.t + off); gruppi.append([sum(len(i) for i in idx[:-1]) * 3, len(s.t) * 3, m]); ex.append(s.e); off += len(s.p)
 pos, nor, colr, bi, bw, idx, ex = map(np.vstack, (pos, nor, colr, bi, bw, idx, ex))
+# ombra di contatto (ascelle, pieghe, collo): si moltiplica nel colore. Serve bpy; senza, il corpo resta piu' piatto
+try:
+    import bpy
+    from mathutils import Vector as Ve
+    from mathutils.bvhtree import BVHTree
+    bv = BVHTree.FromPolygons(pos.tolist(), idx.reshape(-1, 3).tolist()); rn = np.random.default_rng(4); K = 40
+    for i in range(len(pos)):
+        d = rn.normal(size=(K, 3)); d = d / np.linalg.norm(d, axis=1, keepdims=True) * .97 + nor[i]; o_ = Ve(pos[i] + nor[i] * 1.5e-3); ap = 0
+        for x in d: h = bv.ray_cast(o_, Ve(x).normalized(), .16)[3]; ap += 1 if h is None else h / .16
+        colr[i] = colr[i] * (.42 + .58 * min(1, ap / K * 1.06)) ** np.array([.75, 1.15, 1.25])
+except ImportError: print('senza bpy: niente ombra di contatto')
 b64 = lambda a, t: base64.b64encode(a.astype(t).tobytes()).decode()
 Q = 25000; mor = {}
 for k, n in enumerate(['tesaR', 'tesaL', 'chiusaR', 'chiusaL']):

@@ -1206,3 +1206,46 @@ sotto carico o di grande mobilita': non sono valori clinici.
 **Limiti noti.** Nessuna collisione fra parti del corpo: mani e tessuti possono
 compenetrarsi. Niente muscoli che si contraggono. La cartwheel prep e' mostrata
 in avanti, non di lato. Le pose non sono state riviste da un insegnante.
+
+## 29. Muscoli al lavoro e omino piu' fluido (2026-12-23, branch `test-iniziale`)
+
+### `corpo-umano/`: scheletro e muscoli cliccabili
+Pagina a parte: 232 muscoli per lato (capi contati separatamente) piu' lo
+scheletro. Si tocca un muscolo e lo si vede accorciare tra i suoi attacchi
+mentre muove le ossa; in blu chi si allunga. Ricerca, strati, isola,
+trasparente, scorrimento a mano, lunghezza in centimetri. Funzionamento,
+rigenerazione e limiti: `corpo-umano/README.md`.
+
+**Fonte**: Z-Anatomy (CC BY-SA 4.0), derivato da BodyParts3D (CC BY-SA 2.1 JP).
+`atlante-dati.js` e' quindi **CC BY-SA 4.0** (`corpo-umano/LICENZA-DATI.md`): chi
+lo ridistribuisce deve citare la fonte e usare la stessa licenza. Il resto del
+codice non ne e' toccato. Nomi, origini, inserzioni e note in italiano sono
+scritti da Claude: **da rivedere** se servono per insegnare.
+
+**Verifica**: `corpo-umano/strumenti/verifica.cjs` misura che ogni muscolo si
+accorci davvero in ogni azione dichiarata: 277 azioni, 0 problemi. Per due
+(obliqui) si accorcia solo una parte delle fibre; gli intercostali sono esclusi.
+
+### Omino: movimento
+Prima ogni quadro era una fermata. Ora (`moto.js`) i quadri intermedi si
+attraversano in velocita', le partenze e gli arrivi hanno accelerazione zero, una
+media su circa un quarto di secondo arrotonda le traiettorie, le tenute oscillano
+di pochi millimetri.
+
+### Omino: fisica
+`equilibrio.js` calcola baricentro (masse dei segmenti secondo de Leva 1996,
+arrotondate) e poligono d'appoggio. `verifica.cjs` ora controlla circa 6.400
+istanti del movimento reale: limiti articolari, contatti, velocita', baricentro
+(3 cm di tolleranza nelle tenute, 8 nei movimenti; escluse le prove con muro,
+sedia, stipite, fascia). Ha trovato e fatto correggere: corvo e gru, che stavano
+10 cm dietro le mani; loto con le ginocchia per aria; appoggio su un piede
+senza prima spostare il peso.
+
+### Omino: aspetto e muscoli
+Ombre di contatto nel colore, pelle con diffusione rossa, grinze nei tessuti.
+Il pulsante «Muscoli» veste l'omino col modello di `corpo-umano`, in tutte le
+prove. **Rosso = gruppi che lavorano, stima a mano di Claude** (`LAVORO`);
+**blu = allungamento calcolato** rispetto alla posizione in piedi.
+
+**Limiti noti.** Nessuna collisione tra parti del corpo. Le forze non sono
+calcolate. Prestazioni non provate su un telefono vero.

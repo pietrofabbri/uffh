@@ -284,6 +284,8 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     yoga con omino in 3D, scheda finale ed esportazione.
     - [x] Primo giro fatto (13 prove, 22-23/12); app aggiornata il 2026-12-23
           con scale, dosi e corpo anatomico (`docs/ARCHITETTURA.md` sezione 28).
+    - [x] Modello anatomico con 232 muscoli per lato (`corpo-umano/`), usato anche dall'omino; movimento fluido e controllo dell'equilibrio (2026-12-23, sezione 29)
+    - [ ] Rivedere con occhio da insegnante testi dei muscoli e tabella `LAVORO`
     - [ ] Secondo giro: 23 prove. Poi costruire le sessioni A/B/C (punto 16) sulle dosi.
     - [ ] Tarare soglie e dosi marcate «proposta».
     - [ ] Importare `progress_v1` in uffh.

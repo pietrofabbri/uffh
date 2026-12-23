@@ -120,8 +120,11 @@ function crea(A) {
     const a = [9,9,9], b = [-9,-9,-9]; for (const [x, y, z, s] of A.muscoli[m].est) for (let c = 0; c < 3; c++) { const o = s*12+c*4, v = F[o]*x+F[o+1]*y+F[o+2]*z+F[o+3]; a[c] = Math.min(a[c], v); b[c] = Math.max(b[c], v); } return [a, b]; }
   const linee = (F, m) => { const r = []; for (let k = 0; k < K; k++) r.push(fibra(F, m, k)); return r; };
   const rip = new Float64Array(N*K*Q), tend = new Float64Array(N*Q), Lr = new Float64Array(N*K), LT = new Float64Array(N*K), L0 = new Float64Array(N);
-  for (let m = 0; m < N; m++) { const te = A.muscoli[m].ten; for (let q = 1; q < Q; q++) tend[m*Q+q] = Math.min(.95, (te[q]+te[q-1])/2);
-    for (let k = 0; k < K; k++) { const i = m*K+k; Lr[i] = fibra(F0, m, k); L0[m] += Lr[i]/K; for (let q = 1; q < Q; q++) { rip[i*Q+q] = seg[q]; LT[i] += seg[q]*tend[m*Q+q]; } } }
+  /* lunghezze di riferimento: di norma la posa anatomica; un altro corpo puo' passare la propria posa in piedi */
+  function riferimento(F) { L0.fill(0); LT.fill(0);
+    for (let m = 0; m < N; m++) { const te = A.muscoli[m].ten; for (let q = 1; q < Q; q++) tend[m*Q+q] = Math.min(.95, (te[q]+te[q-1])/2);
+      for (let k = 0; k < K; k++) { const i = m*K+k; Lr[i] = fibra(F, m, k); L0[m] += Lr[i]/K; for (let q = 1; q < Q; q++) { rip[i*Q+q] = seg[q]; LT[i] += seg[q]*tend[m*Q+q]; } } } }
+  riferimento(F0);
   /* Per ogni muscolo in elenco: spostamento di ogni nodo (rispetto alla pelle) e accorciamento locale, in una tabella
      [N*K righe][Q colonne][x, y, z, locale], più il rapporto tra lunghezza attuale e a riposo.
      posto[m] (0..1) accorcia sul posto i muscoli senza ossa da muovere. */
@@ -139,7 +142,7 @@ function crea(A) {
       r.rapporto[m] = somma/K/L0[m]; };
     if (elenco) for (const m of elenco) uno(m); else for (let m = 0; m < N; m++) uno(m);
     return r; }
-  return { posa, matrici, muscoli, scatola, linee, K, L0, N, Q, idx, punto, vett, per, gira, media, con };
+  return { posa, matrici, muscoli, riferimento, scatola, linee, K, L0, N, Q, idx, punto, vett, per, gira, media, con };
 }
 const API = { crea };
 if (typeof module !== 'undefined') module.exports = API; radice.RIG = API;

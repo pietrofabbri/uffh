@@ -49,29 +49,12 @@
   let scena = null, blocco = null;
   try { scena = creaScena($('tela')); } catch (e) { $('errore').hidden = false; }
   const S = { fase: 'casa', p: null, lato: 0, valori: [], t: 0, giro: 0, quadro: -1, gira: !matchMedia('(prefers-reduced-motion:reduce)').matches, lento: false, az: null };
-  let anim = null, qd = [];
+  let anim = null, qd = [], moto = null;
   function carica(id, sinistra) {
     anim = POSE[id]; const z = sinistra ? -1 : 1;
     qd = anim.quadri.map(([p, s, et, re, o]) => ({ p: sinistra ? specchia(p) : p, s, et: sinistra ? et.replace(/destr/g, '#').replace(/sinistr/g, 'destr').replace(/#/g, 'sinistr') : et, re, taglio: o?.taglio, alza: sinistra ? o?.alza?.map(k => k[0] + (k[1] === 'R' ? 'L' : 'R')) : o?.alza }));
-    S.t = 0; S.giro = 0; S.quadro = -1; if (vediOssa) scegliAngoli();
+    moto = MOTO.crea(qd, anim); MUSCOLI.esercizio(id, sinistra); S.t = 0; S.giro = 0; S.quadro = -1; if (vediOssa) scegliAngoli();
     if (scena) { scena.scenografia(anim.scena, sinistra); Object.assign(scena.vista, { el: anim.cam.el, dist: anim.cam.dist, c: anim.cam.c, zoom: 1, az: z > 0 ? anim.cam.az : Math.PI - anim.cam.az }); S.az = null; }
-  }
-  const spostaX = (p, dx) => { if (!dx) return p; const o = { ...p }; for (const k of ['pel', 'hR', 'hL', 'fR', 'fL']) o[k] = [p[k][0] + dx, p[k][1], p[k][2]]; return o; };
-  const dolce = t => t * t * (3 - 2 * t);
-  // posa al tempo t del ciclo, partendo dal quadro 0 fermo
-  function ciclo(t) {
-    const n = qd.length; let i = 1, da = 0;
-    for (; i <= n; i++) { const s = qd[i % n].s; if (t < da + s || i === n) break; da += s; }
-    const b = qd[i % n], a = qd[i - 1], k = Math.min(1, (t - da) / b.s), arr = i === n && anim.passo ? spostaX(b.p, anim.passo) : b.p;
-    return { p: b.taglio ? (k < .5 ? a.p : arr) : mescola(a.p, arr, dolce(k), b.alza), i: i % n, k };
-  }
-  const durata = () => qd.reduce((s, q) => s + q.s, 0), entrata = () => qd.slice(1, anim.tieni + 1).reduce((s, q) => s + q.s, 0);
-  function posaTenuta(t, resta) { // entra, tiene, e nella dimostrazione torna indietro
-    const e = entrata(), pausa = 3.5; let u = t;
-    if (!resta) { const tot = e * 2 + pausa || 1; u = t % tot; if (u > e + pausa) u = e - (u - e - pausa); }
-    if (u >= e) return { p: qd[anim.tieni].p, i: anim.tieni, k: 1 };
-    let da = 0, i = 1; while (i < anim.tieni && u >= da + qd[i].s) da += qd[i++].s;
-    return { p: mescola(qd[i - 1].p, qd[i].p, dolce((u - da) / qd[i].s), qd[i].alza), i, k: 0 };
   }
   const aTempo = () => anim.tieni !== undefined;
 
@@ -83,10 +66,10 @@
     if (conto) contoAllaRovescia(dt);
     if ((S.gira || corso) && !(conto && !aTempo())) S.t += dt * (S.lento && !(corso && S.p.tipo === 'tempo') ? .5 : 1);
     let q, seguiX = 0;
-    if (aTempo()) q = posaTenuta(S.t, corso || conto);
+    if (aTempo()) q = moto.tenuta(S.t, corso || conto);
     else {
-      const D = durata(); while (S.t >= D) { S.t -= D; S.giro++; if (S.fase === 'corso') giroFinito(); }
-      q = ciclo(S.t); if (anim.passo) { q.p = spostaX(q.p, S.giro * anim.passo); seguiX = q.p.pel[0]; }
+      const D = moto.durata; while (S.t >= D) { S.t -= D; S.giro++; if (S.fase === 'corso') giroFinito(); }
+      q = moto.posa(S.giro * D + S.t); if (anim.passo) seguiX = q.p.pel[0];
     }
     if (S.fase === 'corso') avanzaTempo(dt);
     if (q.i !== S.quadro) { S.quadro = q.i; const f = qd[q.i]; nuovaFase(f); }
@@ -94,6 +77,7 @@
     if (scena) {
       if (S.az !== null) { const d = S.az - scena.vista.az; scena.vista.az += d * Math.min(1, dt * 5); if (Math.abs(d) < .01) S.az = null; }
       const sk = scena.disegna(q.p, resp, !(anim.occhi === false && q.i === anim.tieni)); scena.rendi(seguiX);
+      if (vediMuscoli && ora - ultimiMus > 500) { ultimiMus = ora; scriviMuscoli(); }
       if (vediOssa && ora - ultimiAng > 90) { ultimiAng = ora; scriviAngoli(sk.ang); }
     }
   }
@@ -112,7 +96,14 @@
     const o = Object.entries(e).filter(([k]) => !/tibia|pianta|avamb|polsoD|dita/.test(k)).sort((a, b) => (b[1][1] - b[1][0]) - (a[1][1] - a[1][0])), visti = new Set(); mostrati = [];
     for (const [k] of o) if (!visti.has(cavi(k)) && mostrati.length < 4) { visti.add(cavi(k)); mostrati.push(k); }
   }
-  function accendiOssa(si) { vediOssa = si; scena?.giunture(si); $('angoli').hidden = !si; $('bOssa').setAttribute('aria-pressed', si); if (si) scegliAngoli(); }
+  // ------------------------------------------------------------ muscoli
+  let vediMuscoli = false, ultimiMus = 0;
+  function accendiMuscoli(si) {
+    if (!scena) return; if (si && vediOssa) accendiOssa(false); vediMuscoli = si; $('bMuscoli').setAttribute('aria-pressed', si); $('angoli').hidden = !si; if (si) $('angoli').innerHTML = MUSCOLI.pronto() ? '' : 'Carico i muscoli…';
+    scena.muscoli(si).catch(() => { vediMuscoli = false; $('bMuscoli').setAttribute('aria-pressed', false); scena.muscoli(false); $('angoli').innerHTML = 'I muscoli non si sono caricati. Controlla la connessione e riprova.'; });
+  }
+  function scriviMuscoli() { const e = MUSCOLI.elenco(); if (!e) return; const riga = (c, t, l) => l.length ? `<div class="mus"><b style="--c:${c}">${t}</b>${l.map(esc).join(', ')}</div>` : ''; const h = riga('#c8321c', 'Lavorano', e.lavora.filter(x => x[1] >= .4).slice(0, 4).map(x => MUSCOLI.NOMI[x[0]])) + riga('#3550a8', 'Allungati adesso', e.allunga.slice(0, 3).map(x => x[0].toLowerCase())) + '<small>Chi lavora è una stima. Modello da Z-Anatomy, CC BY-SA 4.0</small>'; if ($('angoli').innerHTML !== h) $('angoli').innerHTML = h; }
+  function accendiOssa(si) { if (si && vediMuscoli) accendiMuscoli(false); vediOssa = si; scena?.giunture(si); $('angoli').hidden = !si; $('bOssa').setAttribute('aria-pressed', si); if (si) scegliAngoli(); }
   function scriviAngoli(ang) { $('angoli').innerHTML = mostrati.map(k => { const L = LIMITI[cavi(k)], v = ang[k]; const corto = mostrati.filter(x => cavi(x).slice(0, 4) === cavi(k).slice(0, 4)).length > 1 ? L.nome : L.nome.split(',')[0]; return `<div>${corto}${lato(k)} <b>${Math.round(v)}°</b><i style="--k:${Math.max(0, Math.min(1, (v - L.max[0]) / (L.max[1] - L.max[0]))).toFixed(3)}"></i></div>`; }).join(''); }
   function giunture(id) {
     const g = GIUNTURE.find(x => x.id === id) || GIUNTURE[0]; S.fase = 'giunture'; S.lato = 0; S.mostra = g.id; pulisci(); carica(g.id); accendiOssa(true);
@@ -127,7 +118,7 @@
   // ------------------------------------------------------------ fallo con me
   const nLati = () => S.p.lati ? 2 : 1, NUM = $('num');
   function via() {
-    sveglia(); carica(S.p.id, S.lato === 1); S.fase = 'conto'; S.valore = 0; S.sec = 0; S.manca = Math.max(5, aTempo() ? entrata() : 0) + .99; S.detto = -1; app.classList.add('corso');
+    sveglia(); carica(S.p.id, S.lato === 1); S.fase = 'conto'; S.valore = 0; S.sec = 0; S.manca = Math.max(5, aTempo() ? moto.entrata : 0) + .99; S.detto = -1; app.classList.add('corso');
     $('fase').innerHTML = esc(S.p.lati ? cap(S.p.lati) + ' ' + LATI[S.lato] : 'Preparati') + '<span id="resp">' + esc(S.p.partenza) + '</span>';
     parla(nome(S.p) + (S.p.lati ? ', ' + S.p.lati + ' ' + LATI[S.lato] : '') + '. Preparati.');
     navigator.wakeLock?.request('screen').then(w => blocco = w).catch(() => {}); inCorso();
@@ -274,6 +265,7 @@
   $('bGira').onclick = () => { if (scena) S.az = (S.az ?? scena.vista.az) + Math.PI / 4; };
   $('bLento').onclick = e => { S.lento = !S.lento; premuto(e.target, S.lento); };
   $('bVoce').onclick = e => { voce = !voce; premuto(e.target, voce); if (!voce) try { speechSynthesis.cancel(); } catch (x) {} };
+  $('bMuscoli').onclick = () => accendiMuscoli(!vediMuscoli);
   $('bOssa').onclick = () => accendiOssa(!vediOssa);
   $('bToni').onclick = e => { toni = !toni; sveglia(); premuto(e.target, toni); };
 

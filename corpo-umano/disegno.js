@@ -78,10 +78,11 @@ void main() {
   #endif
   c = c / (1. + c * .18); esce = vec4(pow(max(c, 0.), vec3(1./2.2)), 1.);
 }`;
-function crea(canvas, A, RIG, sfondo) {
-  const T = radice.THREE, rend = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  rend.outputColorSpace = T.LinearSRGBColorSpace; rend.setClearColor(0, 0); rend.autoClear = false;
-  const scena = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .05, 30), nseg = A.seg.length, N = A.muscoli.length;
+/* dentro = { rend, scena }: disegna in una scena altrui (l'omino degli esercizi) invece che nella propria */
+function crea(canvas, A, RIG, dentro) {
+  const T = radice.THREE, rend = dentro ? dentro.rend : new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  if (!dentro) { rend.outputColorSpace = T.LinearSRGBColorSpace; rend.setClearColor(0, 0); rend.autoClear = false; }
+  const scena = dentro ? dentro.scena : new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .05, 30), nseg = A.seg.length, N = A.muscoli.length;
   const tex = (d, w, h) => { const t = new T.DataTexture(d, w, h, T.RGBAFormat, T.FloatType); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t; };
   const LATI = ['L', 'R'].map(l => ({ l, ossa: tex(new Float32Array(nseg*12), 3, nseg), tab: tex(new Float32Array(N*RIG.K*RIG.Q*4), RIG.Q, N*RIG.K), stato: tex(new Float32Array(N*4), N, 1), ossaStato: tex(new Float32Array(256*4), 256, 1) }));
   LATI.push({ l: 'M', ossa: LATI[0].ossa, ossaStato: tex(new Float32Array(256*4), 256, 1) });
@@ -100,7 +101,7 @@ function crea(canvas, A, RIG, sfondo) {
     const o = new T.Mesh(g, m); o.frustumCulled = false; if (L.l === 'R') o.scale.z = -1; o.renderOrder = passata; o.userData.osso = !mus; o.layers.set(passata === 2 ? 1 : 0);
     o.onBeforeRender = (r, s, c, gg, mat) => { mat.uniforms.normaleM.value.copy(o.normalMatrix); mat.uniformsNeedUpdate = true; }; scena.add(o); tutti.push(o); return o; }
   const mediani = A.muscoli.map(m => m.lato ? 0 : 1);
-  for (const L of LATI) for (const pas of [0, 1, 2]) {
+  for (const L of LATI) for (const pas of dentro ? [0, 1] : [0, 1, 2]) {
     if (L.l === 'M') pezzo(gC, L, false, 3, pas, tC); else { pezzo(gL, L, false, 2, pas, tL); pezzo(gM, L, true, 1, pas); } }
   /* occhi: due sfere con iride, girano con il segmento 'occ' */
   const occhi = ['L', 'R'].map(l => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#ece7df'; x.fillRect(0, 0, 256, 128); const gr = x.createRadialGradient(128, 64, 3, 128, 64, 17); gr.addColorStop(0, '#0b0b0c'); gr.addColorStop(.38, '#0b0b0c'); gr.addColorStop(.42, '#6b4a2b'); gr.addColorStop(.9, '#4b321c'); gr.addColorStop(1, '#ece7df'); x.fillStyle = gr; x.beginPath(); x.ellipse(128, 64, 13, 17, 0, 0, 7); x.fill();

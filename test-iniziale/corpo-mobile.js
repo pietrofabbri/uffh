@@ -126,7 +126,7 @@ function gamba(p, l, B, pq, theta, libero) {
   o.t = t; o.q = V.perp(q, t); o.n = V.cross(o.q, t);
   o.fronte = w.n0; o.tibLim = tib;
   const oriz = Math.asin(limita(-t[1], -1, 1)) * GR; o.dita = g.punta * limita(oriz, 0, 80);
-  o.costo = 14 * (g.w * (fuori(o.tibia, tib) ** 2 + fuori(o.pianta, LIMITI.pianta.max) ** 2 + fuori(o.caviglia, LIMITI.caviglia.max) ** 2) + fuori(o.ancaR, [-52, 90]) ** 2 + fuori(o.ancaA, [-25, 55]) ** 2) + .5 * g.w * ((o.tibia - 8) / GR) ** 2 + 400 * Math.max(0, .052 - gin[1]) ** 2;
+  o.costo = 14 * (g.w * (fuori(o.tibia, tib) ** 2 + fuori(o.pianta, LIMITI.pianta.max) ** 2 + fuori(o.caviglia, LIMITI.caviglia.max) ** 2) + fuori(o.ancaR, [-52, 90 + 9 * sfuma(o.ancaF, 30, 60)]) ** 2 + fuori(o.ancaA, [-25, 55]) ** 2) + .5 * g.w * ((o.tibia - 8) / GR) ** 2 + 400 * Math.max(0, .052 - gin[1]) ** 2;
   return o;
 }
 
@@ -199,7 +199,7 @@ function risolvi(p) { // completa una posa scritta a mano
   }
   return p;
 }
-const PUNTI = ['pel', 'hR', 'hL', 'fR', 'fL'], DIREZIONI = ['tor', 'hip', 'sho', 'head', 'face', 'eR', 'eL', 'kR', 'kL', 'dR', 'dL', 'tR', 'tL', 'pR', 'pL'];
+var PUNTI = ['pel', 'hR', 'hL', 'fR', 'fL'], DIREZIONI = ['tor', 'hip', 'sho', 'head', 'face', 'eR', 'eL', 'kR', 'kL', 'dR', 'dL', 'tR', 'tL', 'pR', 'pL'];
 function radice(p) { // centro di rotazione di ogni arto
   const c = colonna(p), pq = c.quadro(0), tq = c.quadro(.92), B = V.sub(p.pel, V.mul(pq.su, .03)), S = c.punto(.92);
   return { hR: V.add(S, V.mul(tq.d, CORPO.spalla)), hL: V.sub(S, V.mul(tq.d, CORPO.spalla)), fR: V.add(B, V.mul(pq.d, CORPO.anca)), fL: V.sub(B, V.mul(pq.d, CORPO.anca)) };
@@ -278,4 +278,4 @@ function preparaOssa(R) { // R = CORPO_MESH.riposo
     return o;
   };
 }
-if (typeof module !== 'undefined') module.exports = { V, CORPO, LIMITI, tibiaLim, risolvi, scheletro, mescola, specchia, preparaOssa, qv };
+if (typeof module !== 'undefined') module.exports = { PUNTI, DIREZIONI, V, CORPO, LIMITI, tibiaLim, risolvi, scheletro, mescola, specchia, preparaOssa, qv };
