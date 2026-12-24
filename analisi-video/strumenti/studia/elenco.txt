@@ -1,0 +1,73 @@
+squat N:AirSquats T:Legs-Glutes/Bodyweight_Squat S:squats1 S:squats2 S:squats3 F:Bodyweight_Squat
+squat-salto T:Conditioning/Jump_Squat C:bodyweight-jump-squat F:Freehand_Jump_Squat
+squat-bulgaro N:BulgarianQuads N:BulgarianGlutes T:Legs-Glutes/Bulgarian_Split_Squat C:bulgarian-split-squat
+squat-pistol T:Legs-Glutes/Pistol_Squat F:Kettlebell_Pistol_Squat
+squat-cosacco T:Legs-Glutes/Cossack_Squat
+squat-muro T:Legs-Glutes/Wall_Sit
+squat-sissy T:Legs-Glutes/Sissy_Squat F:Weighted_Sissy_Squat
+squat-goblet N:GobletSquat T:Legs-Glutes/Goblet_Squat C:dumbbell-goblet-squat
+affondo-avanti T:Legs-Glutes/Forward_Lunge T:Legs-Glutes/Dumbbell_Lunge F:Dumbbell_Lunges
+affondo-indietro T:Legs-Glutes/Reverse_Lunge T:Legs-Glutes/Dumbbell_Reverse_Lunge F:Dumbbell_Rear_Lunge
+affondo-cammina N:WalkingLunges T:Legs-Glutes/Walking_Lunge C:dumbbell-walking-lunge F:Bodyweight_Walking_Lunge
+affondo-laterale T:Conditioning/Bodyweight_Lateral_Lunge C:alternating-lateral-lunge-with-overhead-reach
+affondo-incrociato T:Legs-Glutes/Curtsy_Lunge C:curtsy-lunge F:Crossover_Reverse_Lunge
+affondo-salto T:Conditioning/Jumping_Lunge F:Scissors_Jump
+gradino T:Legs-Glutes/Step_Up T:Legs-Glutes/Lateral_Step-Down
+buongiorno T:Legs-Glutes/Prisoner_Good_Morning T:Legs-Glutes/Barbell_Good_Morning C:good-mornings
+stacco-una-gamba T:Legs-Glutes/Single-Leg_Deadlift T:Legs-Glutes/Single-Leg_Dumbbell_RDL
+stacco-rumeno N:RomanianDeadlift T:Legs-Glutes/Romanian_Deadlift C:dumbbell-romanian-deadlift
+ponte N:GluteBridge T:Legs-Glutes/Glute_Bridge C:bodyweight-glute-bridge F:Butt_Lift_Bridge
+ponte-una-gamba N:SingleLegGlutes T:Legs-Glutes/Single-Leg_Glute_Bridge F:Single_Leg_Glute_Bridge
+hip-thrust N:BarbellHipThrust T:Legs-Glutes/Hip_Thrust C:barbell-hip-thrust
+nordico N:NordicCurls T:Legs-Glutes/Nordic_Hamstring_Curl C:nordic-hamstring-curl F:Natural_Glute_Ham_Raise
+nordico-inverso T:Legs-Glutes/Reverse_Nordic_Curl
+piegamenti N:StandardPushUps T:Chest/Push-Up C:push-up S:pushup1 S:pushup2 S:pushup3 F:Pushups
+piegamenti-ginocchia N:KneelingPushUp N:KneelingPushUps
+piegamenti-mani-alte N:InclinePushUps T:Chest/Incline_Push-Up F:Incline_Push-Up
+piegamenti-piedi-alti N:DeclinePushUp T:Chest/Decline_Push-Up F:Decline_Push-Up
+piegamenti-stretti N:DiamondPushUps T:Chest/Diamond_Push-Up F:Push-Ups_-_Close_Triceps_Position
+piegamenti-larghi T:Chest/Wide-Grip_Push-Up F:Push-Up_Wide
+pike N:PikePushUp T:Shoulders/Pike_Push-Up
+verticale-piegamenti T:Shoulders/Handstand_Push-Up F:Handstand_Push-Ups
+verticale-muro T:Shoulders/Wall_Handstand_Hold
+trazioni N:WideGripPullUps N:NeutralGripPullUps T:Back/Pull-Up S:pullup1 S:pullup3 F:Pullups
+trazioni-supine N:ChinUps T:Back/Chin-Up C:chin-up F:Chin-Up
+rematore N:InvertedRow T:Back/Inverted_Row C:high-inverted-row F:Inverted_Row
+appeso N:DeadHang
+dip N:Dips T:Chest/Chest_Dips C:chest-dip F:Dips_-_Triceps_Version
+dip-panca N:BenchDips T:Triceps/Tricep_Dips F:Bench_Dips
+plank N:Planks T:Core/Plank F:Plank
+plank-laterale T:Core/Side_Plank F:Side_Bridge
+plank-laterale-onda T:Core/Side_Plank_Hip_Dips C:side-plank-with-hip-dip
+plank-inverso T:Core/Reverse_Plank
+plank-spalle N:ShoulderTaps T:Core/Plank_Shoulder_Taps
+plank-orso T:Core/Bear_Plank_Hold
+copenhagen T:Core/Copenhagen_Plank
+scalatore N:MountainClimbers T:Core/Mountain_Climber F:Mountain_Climbers
+crunch T:Core/Crunch S:crunches_1 F:Crunches
+bicicletta N:BicycleCrunch T:Core/Bicycle_Crunch F:Air_Bike
+sit-up T:Core/Sit-Up C:sit-up F:Sit-Up
+v-up T:Core/V-Up F:Jackknife_Sit-Up
+gambe-su T:Core/Leg_Raise C:lying-floor-leg-raise F:Flat_Bench_Lying_Leg_Raise
+crunch-inverso T:Core/Reverse_Crunch F:Reverse_Crunch
+forbici T:Core/Flutter_Kicks T:Core/Scissor_Kicks F:Flutter_Kicks
+hollow T:Core/Hollow_Body_Hold
+dead-bug T:Core/Dead_Bug C:dead-bug F:Dead_Bug
+russian-twist N:WeightedRussian T:Core/Russian_Twist F:Russian_Twist
+gambe-appeso N:HangingLegRaise T:Core/Hanging_Leg_Raise F:Hanging_Leg_Raise
+superman N:SupermanHold T:Back/Superman C:superman F:Superman
+bird-dog T:Core/Bird_Dog
+talloni N:StandingCalfRaise T:Legs-Glutes/Standing_Calf_Raise C:bodyweight-standing-calf-raise
+talloni-uno N:SingleLegCalfRaise
+punte T:Legs-Glutes/Tibialis_Raise
+calcio-asino N:DonkeyKicks T:Legs-Glutes/Donkey_Kick F:Glute_Kickback
+idrante T:Legs-Glutes/Fire_Hydrant C:fire-hydrant-circles
+conchiglia T:Legs-Glutes/Clamshell
+jumping-jack T:Conditioning/Jumping_Jack F:Jumping_Jacks
+burpee T:Conditioning/Burpee
+ginocchia-alte T:Conditioning/High_Knees
+calciata T:Conditioning/Butt_Kicks F:Butt_Kicks
+stella T:Conditioning/Star_Jump F:Star_Jump
+pattinatore T:Conditioning/Skater
+bruco T:Conditioning/Inchworm F:Inchworm
+bestia-cammina T:Conditioning/Bear_Crawl

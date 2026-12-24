@@ -286,6 +286,9 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
           con scale, dosi e corpo anatomico (`docs/ARCHITETTURA.md` sezione 28).
     - [x] Modello anatomico con 232 muscoli per lato (`corpo-umano/`), usato anche dall'omino; movimento fluido e controllo dell'equilibrio (2026-12-23, sezione 29)
     - [x] Mappa personale di forza ed elasticita' sul modello anatomico (2026-12-24, sezione 31)
+    - [x] Allenatore video: 107 varianti, video e correzione dal vivo (2026-12-24, sezione 32, `analisi-video/`)
+    - [ ] Provarlo su un telefono vero; tarare con Pietro tai chi, Anukalana e animal flow (servono suoi video)
+    - [ ] Inviare i risultati dell'allenatore video alla mappa (`misura` nel catalogo)
     - [ ] Tarare i traguardi in `corpo-umano/misure.js`; decidere se il piano deve leggere la mappa
     - [ ] Rivedere con occhio da insegnante testi dei muscoli e tabella `LAVORO`
     - [ ] Secondo giro: 23 prove. Poi costruire le sessioni A/B/C (punto 16) sulle dosi.

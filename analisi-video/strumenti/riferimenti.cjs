@@ -1,0 +1,5 @@
+/* riferimenti.cjs CARTELLA_POSE USCITA — per ogni posizione di yoga: fascia normale (10%-90%) degli angoli nelle foto studiate. */
+const fs = require('fs'), M = require('../motore.js'), E = require('../esercizi.js'); const [dir, out] = process.argv.slice(2), R = {};
+for (const e of E.TUTTI.filter(e => e.fam === 'yoga')) { const C = fs.readdirSync(dir).filter(f => f.startsWith(e.id + '~')).map(f => M.preparati(JSON.parse(fs.readFileSync(dir + '/' + f)))[0]).filter(c => c && M.POSE[e.posa](c)); if (C.length < 8) continue;
+  R[e.id] = { n: C.length }; for (const k in M.PARTI) { const a = C.map(M.PARTI[k].f); R[e.id][k] = [Math.round(M.perc(a, .1) * 100) / 100, Math.round(M.perc(a, .9) * 100) / 100]; } }
+fs.writeFileSync(out, `/* generato da strumenti/riferimenti.cjs: solo angoli */\n(function(r){const m=${JSON.stringify(R)};if(typeof module!=='undefined')module.exports=m;else r.Riferimenti=m})(typeof globalThis!=='undefined'?globalThis:this);\n`); console.log(Object.entries(R).map(([k, v]) => k + ' ' + v.n).join(', '));

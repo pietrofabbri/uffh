@@ -1,0 +1,6 @@
+/* guarda.cjs FILE.json [esercizio] — analisi in testo; senza esercizio divide in serie e riconosce. */
+const M = require('../motore.js'), E = require('../esercizi.js'), fs = require('fs'); let X; try { X = require('../modelli-privati.js'); } catch (_) { X = require('../modelli.js'); }
+const d = JSON.parse(fs.readFileSync(process.argv[2])), id = process.argv[3]; d.C = M.preparati(d);
+for (const [a, b] of id ? [[0, d.o.length]] : M.tratti(d)) { const R = id ? [{ id }] : M.riconosci(d.C.slice(a, b), X), r = M.analizza(d, R[0].id, a, b);
+  console.log(`\n${(a / d.fps).toFixed(1)}-${(b / d.fps).toFixed(1)} s  ${r.nome}: ${r.conta ?? r.secondi} ${r.tipo === 'rip' ? 'ripetizioni' : 'secondi'}${id ? '' : '  (altre ipotesi: ' + R.slice(1, 4).map(x => E.PER_ID[x.id].nome).join(', ') + ')'}  inquadratura: ${r.inquadratura}`);
+  if (r.valori) console.log('  valori', r.valori.join(' ')); for (const c of r.ctrl) console.log('  ', c.saltato ? '-- ' + c.nome + ': ' + c.saltato : (c.ok ? 'ok ' : 'NO ') + c.nome + ' ' + c.val + c.u + ' (' + c.buone + '/' + c.su + ') ' + c.testo); if (r.flusso && r.flusso.fasi) console.log('  fasi', r.flusso.fasi.map(f => f.nome + ' ' + f.s.toFixed(1) + 's').join(', ')); r.avvisi.forEach(x => console.log('  !', x)); }

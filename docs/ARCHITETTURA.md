@@ -1269,3 +1269,14 @@ I primi 9 risultati del test iniziale (11 voci, contando i lati) sono stati
 copiati nella mappa; da qui in poi le due raccolte sono separate e il piano di
 allenamento non legge ancora la mappa. Le maglie dei muscoli sono piu' fitte
 (127 mila triangoli per meta' corpo, prima 88 mila).
+
+## 32. Allenatore video (`analisi-video/`, 2026-12-24)
+
+Richiesta: analizzare video di molti esercizi e varianti «studiando» filmati, capire anche yoga (Anukalana), animal flow e stili di tai chi, e correggere dal vivo con la fotocamera.
+
+- **Lettore**: MediaPipe Pose nel browser (stessa libreria in pagina e in `strumenti/leggi.py`), quindi nessuna immagine lascia il dispositivo.
+- **Tre modi di guardare**: `rip` (segnale angolare, massimi e minimi con isteresi), `s` (posizione tenuta), `flusso` (altezza, busto, ritmo, scatti, pause, rotondita', passaggi di peso, posizioni attraversate).
+- **Dal vivo**: prima controlla campo e lato; poi giudica ogni ripetizione appena chiusa, al massimo una frase per volta, la stessa non prima di 7 s. Errori di postura colorati in rosso dopo 0,35 s e detti dopo 1,1 s. Yoga: confronto con la fascia 10-90% delle foto studiate. Flusso: una frase ogni 9 s al massimo.
+- **Perche' regole e non una rete addestrata**: pochi esempi per variante; le regole si leggono, si correggono e spiegano l'errore.
+- **YouTube** non e' raggiungibile dall'ambiente di lavoro: usate raccolte pubbliche su GitHub. Licenze, prove, limiti e trappole in `analisi-video/README.md`.
+- **Non collegato** al piano ne' alla mappa: `misura` nel catalogo indica gia' la misura corrispondente di `corpo-umano/misure.js`.
