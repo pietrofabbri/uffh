@@ -38,6 +38,25 @@ jobs:
 
       - run: flutter build web --release --base-href /uffh/
 
+      # «Allenatore video» in /uffh/allenatore/: pagina statica che vive sul
+      # branch test-iniziale (docs/ARCHITETTURA.md, sezione 34, su quel branch).
+      # Solo dati con licenza libera. Se fallisce, l'app si pubblica lo stesso.
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: test-iniziale
+          path: _allenatore
+
+      - name: Allenatore video
+        continue-on-error: true
+        run: |
+          set -e
+          cd _allenatore/analisi-video
+          ./strumenti/prepara-modello.sh
+          ./strumenti/assembla.sh "$RUNNER_TEMP/allenatore"
+          cp -r modello "$RUNNER_TEMP/allenatore/"
+          cp -r "$RUNNER_TEMP/allenatore" "$GITHUB_WORKSPACE/build/web/allenatore"
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v4
