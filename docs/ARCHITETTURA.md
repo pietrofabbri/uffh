@@ -1280,3 +1280,12 @@ Richiesta: analizzare video di molti esercizi e varianti «studiando» filmati, 
 - **Perche' regole e non una rete addestrata**: pochi esempi per variante; le regole si leggono, si correggono e spiegano l'errore.
 - **YouTube** non e' raggiungibile dall'ambiente di lavoro: usate raccolte pubbliche su GitHub. Licenze, prove, limiti e trappole in `analisi-video/README.md`.
 - **Non collegato** al piano ne' alla mappa: `misura` nel catalogo indica gia' la misura corrispondente di `corpo-umano/misure.js`.
+
+## 33. Condizione muscolare, Helio e catalogo a 208 varianti (`analisi-video/`, 2026-12-24)
+
+- **Catalogo**: da 107 a 208 varianti, 21 famiglie (nuove: calistenia, mobilita'). Ogni esercizio ha i pesi dei muscoli in `muscoli.js`.
+- **I miei muscoli**: `condizione.js` calcola per 22 gruppi le serie equivalenti in 7 giorni, il recupero e l'andamento della forza (ultimi 21 giorni contro i 60 prima). Un esercizio fatto un lato per volta vale mezza serie per lato. Il corpo 3D e' quello di `corpo-umano/`, copiato in `corpo/` solo al momento della pubblicazione.
+- **Sforzo** da 1 a 10 dopo la serie; senza, conta il rapporto col proprio massimo.
+- **Helio Strap**: solo tramite file dell'export Zepp. Sonno corto (<6 ore) o battito a riposo +5 rallentano il recupero stimato, solo se i dati hanno al massimo 2 giorni. Le kcal vengono da Helio se c'e' uno sport in quell'orario, altrimenti da MET e peso. HRV e stress non sono nell'export. Il battito in diretta via Bluetooth non e' possibile dentro un artefatto.
+- **Fotocamera anteriore**: corretta la scelta, il cambio dal vivo (il tasto era coperto dalla scena) e «Registra adesso», che apriva sempre quella posteriore.
+- **Dati iniziali** nella pagina privata: 11 serie del test del 22/12 e 19 giorni Helio (20/10-7/11). Il piano e la mappa restano scollegati.

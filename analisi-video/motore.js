@@ -31,6 +31,7 @@ function corpo(f, asp) {
   c.T = T; c.yA = anI[1]; c.yS = spI[1]; c.xA = anI[0];
   const W3 = i => W[i][1]; const t3 = len(tr); c.maniS = (sp[1] - (W3(15) + W3(16)) / 2) / t3;    /* mani sopra le spalle */
   c.maniP = Math.abs(W3(15) - W3(16)) / t3; c.piediP = Math.abs(W3(27) - W3(28)) / t3; c.piediA = (an[1] - (W3(27) + W3(28)) / 2) / t3;
+  c.fianco = (len(sub(W[15], W[27])) - len(sub(W[16], W[28]))) / t3 * 60; c.piediMani = ((W3(15) + W3(16)) / 2 - Math.max(W3(27), W3(28))) / t3;   /* piedi sopra le mani */
   c.passo = len(sub(W[27], W[28])) / t3; c.presa = len(sub(W[15], W[16])) / t3; c.ginSep = len(sub(W[25], W[26])) / t3; c.gomTerra = (W3(13) + W3(14)) / 2 / t3 - (W3(15) + W3(16)) / 2 / t3;
   const gS = len(sub(W[25], W[23])) + len(sub(W[27], W[25])), gD = len(sub(W[26], W[24])) + len(sub(W[28], W[26]));
   c.alt = (Math.max(W3(27), W3(28)) - an[1]) / ((gS + gD) / 2);                          /* bacino: 1 = gambe tese sotto di te, 0 = a terra */
@@ -52,6 +53,7 @@ const SEGNALI = {
   ginocchioAvanti: c => c.stiS < c.stiD ? c.ginS : c.ginD,
   anca: c => cop(c, 'anc', 'Gin'), ancaMax: c => Math.max(c.ancS, c.ancD), ancheDiff: c => c.ancS - c.ancD, ginocchiaDiff: c => c.ginS - c.ginD,
   gomito: c => cop(c, 'gom', 'Gom'), gomitiDiff: c => c.gomS - c.gomD, spalle: c => cop(c, 'spa', 'Gom'), busto: c => c.busto,
+  gomitoMin: c => Math.min(c.gomS, c.gomD), maniSu: c => c.maniS * 60, maniFianco: c => c.fianco, giro: c => Math.abs(c.torsione),
   linea: c => cop(c, 'lin', 'Gin'), torsione: c => c.torsione, cosce: c => c.cosce,
   petto: c => c.petto * 90, tallone: c => (c.cavS + c.cavD) / 2, talloneMax: c => Math.max(c.cavS, c.cavD)
 };
@@ -124,6 +126,23 @@ const POSE = {
   cavaliere: c => c.busto < 22 && c.passo > .9 && Math.max(c.ginS, c.ginD) < 152 && Math.abs(c.ginS - c.ginD) < 28,
   arco: c => c.busto < 32 && c.passo > 1 && Math.min(c.ginS, c.ginD) < 142 && Math.max(c.ginS, c.ginD) > 142,
   gallo: c => c.busto < 22 && Math.max(c.ginS, c.ginD) > 140 && c.piediP > .4 && Math.max(c.cosS, c.cosD) > 55 && Math.min(c.ginS, c.ginD) < 130,
+  /* calistenia, mobilita' e altre */
+  plankAlto: c => steso(c) && c.petto > .3 && SEGNALI.linea(c) > 145 && SEGNALI.gomito(c) > 135 && c.maniS < -.4,
+  plancheAvanti: c => c.busto > 65 && c.busto < 120 && c.petto > .3 && SEGNALI.linea(c) > 145 && SEGNALI.gomito(c) > 140 && SEGNALI.spalle(c) < 72 && c.maniS < -.4,
+  plancheTuck: c => c.busto > 60 && c.busto < 125 && c.petto > .3 && SEGNALI.ginocchio(c) < 105 && SEGNALI.anca(c) < 100 && c.maniS < -.5 && c.piediMani > .12,
+  corvo: c => c.busto > 60 && c.busto < 150 && c.petto > .1 && SEGNALI.ginocchio(c) < 100 && SEGNALI.anca(c) < 100 && c.maniS < -.2 && c.piediMani > .15,
+  tuck: c => c.busto < 45 && SEGNALI.anca(c) < 110 && SEGNALI.ginocchio(c) < 115 && SEGNALI.gomito(c) > 140 && c.maniS < -.65 && c.piediMani > .05,
+  lsit: c => c.busto < 40 && SEGNALI.anca(c) < 125 && SEGNALI.ginocchio(c) > 140 && SEGNALI.gomito(c) > 135 && c.maniS < -.65 && c.piediMani > .05,
+  frontTuck: c => c.busto > 60 && c.busto < 125 && c.petto < -.2 && c.maniS > .4 && SEGNALI.ginocchio(c) < 115,
+  front: c => c.busto > 65 && c.busto < 120 && c.petto < -.2 && c.maniS > .4 && SEGNALI.linea(c) > 145,
+  locusta: c => steso(c) && c.petto > .3 && SEGNALI.anca(c) > 140 && SEGNALI.spalle(c) < 90,
+  barca: c => c.busto > 10 && c.busto < 70 && SEGNALI.anca(c) < 115 && SEGNALI.ginocchio(c) > 125 && c.alt < .2 && c.piediA > .1,
+  pinza: c => c.busto > 15 && SEGNALI.anca(c) < 95 && SEGNALI.ginocchio(c) > 140 && c.alt < .35 && Math.min(c.cosS, c.cosD) > 60,
+  affondoBasso: c => c.busto < 40 && c.passo > 1 && c.alt < .75 && Math.min(c.ginS, c.ginD) < 125 && Math.max(c.ancS, c.ancD) > 135,
+  ponteFermo: c => c.petto < -.1 && c.busto > 90 && SEGNALI.anca(c) > 135 && SEGNALI.ginocchio(c) < 130 && c.maniS > -.4,
+  ruota: c => c.petto < 0 && c.busto > 95 && SEGNALI.spalle(c) > 120 && SEGNALI.gomito(c) > 120 && c.maniS < -.3,
+  guerriero1: c => c.busto < 32 && c.passo > 1 && Math.min(c.ginS, c.ginD) < 145 && Math.max(c.ginS, c.ginD) > 140 && SEGNALI.spalle(c) > 125,
+  guerriero3: c => c.busto > 50 && c.busto < 115 && c.piediP > .7 && Math.min(c.ginS, c.ginD) > 135 && Math.max(c.ancS, c.ancD) > 135 && c.petto > .2,
   /* animal flow */
   bestia: c => steso(c) && c.petto > .3 && SEGNALI.anca(c) < 125 && SEGNALI.ginocchio(c) < 125 && c.maniS < -.5,
   bestiaCarica: c => c.busto > 70 && c.busto < 135 && c.petto > .1 && SEGNALI.ginocchio(c) < 105 && SEGNALI.anca(c) < 95 && SEGNALI.spalle(c) > 115,

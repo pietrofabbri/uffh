@@ -71,3 +71,59 @@ stella T:Conditioning/Star_Jump F:Star_Jump
 pattinatore T:Conditioning/Skater
 bruco T:Conditioning/Inchworm F:Inchworm
 bestia-cammina T:Conditioning/Bear_Crawl
+squat-divaricato F:Sit_Squats
+squat-statico F:Split_Squats
+squat-rana F:Frog_Hops
+salto-ginocchia F:Knee_Tuck_Jump
+salto-lungo T:Conditioning/Broad_Jump F:Standing_Long_Jump
+salto-scatola T:Conditioning/Box_Jump F:Bench_Jump
+affondo-alterno-salto F:Split_Jump
+gradino-ginocchio F:Step-up_with_Knee_Raise
+balzo-laterale F:Lateral_Bound
+ponte-rana T:Legs-Glutes/Frog_Pump
+hip-thrust-uno T:Legs-Glutes/Single-Leg_Hip_Thrust
+iperestensione T:Back/Hyperextension T:Back/Back_Extension F:Hyperextensions_With_No_Hyperextension_Bench
+ytw T:Back/Prone_Y-T-W_Raises
+piegamenti-stacco T:Chest/Hand-Release_Push-Up
+piegamenti-salto F:Plyo_Push-up
+piegamenti-un-braccio F:Single-Arm_Push-Up
+piegamenti-ruota F:Push_Up_to_Side_Plank
+piegamenti-tricipiti F:Body_Tricep_Press
+piegamenti-orologio F:Clock_Push-Up
+scapole-sbarra F:Scapular_Pull-Up
+trazioni-larghe F:Wide-Grip_Rear_Pull-Up
+ginocchia-sbarra T:Core/Knee_Raise T:Core/Captains_Chair_Leg_Raise
+pike-sbarra F:Hanging_Pike
+plank-su-giu T:Core/Commando_Plank
+plank-pike T:Core/Forearm_Plank_Pike
+plank-ragno T:Core/Spiderman_Plank F:Spider_Crawl
+plank-jack T:Conditioning/Plank_Jacks
+plank-groiner F:Groiners
+talloni-tocco T:Core/Alternate_Heel_Touches F:Alternate_Heel_Touchers
+crunch-doppio T:Core/Cocoon_Crunch F:Cocoons
+crunch-raccolto F:Tuck_Crunch
+crunch-incrociato F:Cross-Body_Crunch F:Elbow_to_Knee
+crunch-laterale F:Oblique_Crunches_-_On_The_Floor F:Oblique_Crunches
+candela F:Bottoms_Up F:Butt-Ups
+libro-laterale F:Side_Jackknife
+gambe-seduto F:Seated_Leg_Tucks F:Leg_Pull-In
+tocca-punte F:Toe_Touchers
+arcobaleno T:Legs-Glutes/Glute_Rainbows
+gamba-laterale F:Side_Leg_Raises
+gamba-dietro F:Rear_Leg_Raises
+gamba-avanti F:Front_Leg_Raises
+gamba-fianco F:Leg_Lift
+locusta F:One_Half_Locust
+mulino F:Windmills
+sprawl T:Conditioning/Sprawl
+step-jack T:Conditioning/Step_Jacks
+boxe T:Conditioning/Shadow_Boxing F:Shadow_Boxing
+anche-90 C:90-90-hip-crossover
+squat-apertura C:deep-squat-prying
+rotazione-quadrupedia C:quadruped-extension-rotation
+rana-dondolo C:rocking-frog-stretch
+rotolata-v C:rollover-into-v-sits
+allunga-flessori F:Kneeling_Hip_Flexor F:Runners_Stretch
+piega-seduta F:Seated_Floor_Hamstring_Stretch
+piega-piedi F:Standing_Toe_Touches
+piega-laterale F:Standing_Lateral_Stretch

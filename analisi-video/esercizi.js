@@ -136,6 +136,51 @@ const F = [
   { id: 'af-kick', nome: 'Calcio laterale (Side Kickthrough)', liv: 4, seg: 'ginocchiaDiff', verso: 'alt', amp: 50, vista: 'fronte' },
   { id: 'af-flow', nome: 'Flow libero', liv: 4, tipo: 'flusso', fasi: ['scorpione', 'bestiaCarica', 'bestia', 'granchioSu', 'granchio', 'scimmia', 'cane', 'plank'], prof: { pause: [null, 15], scatti: [null, 5] } } ] }
 ];
+/* ---- varianti aggiunte il 24/12/2026. Le nuove voci entrano nella famiglia e si riordinano per difficolta'. */
+const S = (id, nome, liv, posa, x) => ({ id, nome, liv, tipo: 's', posa, ctrl: [], ...x }), R = (id, nome, liv, seg, verso, amp, x) => ({ id, nome, liv, tipo: 'rip', seg, verso, amp, ...x });
+const PIU = {
+  squat: [
+    { id: 'squat-sedia', nome: 'Squat fino a sfiorare una sedia', liv: 1 }, { id: 'squat-divaricato', nome: 'Squat a gambe larghe (sumo)', liv: 1, vista: 'fronte' }, { id: 'squat-molleggio', nome: 'Squat a molleggio, senza risalire', liv: 2, amp: 14, ctrl: ['profondita'] },
+    S('squat-fermo', 'Squat fermo in basso', 2, 'scimmia'), { id: 'squat-spaccata', nome: 'Squat in spaccata (split squat)', liv: 2, amp: 25, ctrl: ['profonditaUna', 'busto30'] }, { id: 'squat-gambero', nome: 'Squat del gambero (shrimp)', liv: 5, amp: 30, ctrl: ['busto55'] } ],
+  affondi: [R('gradino-ginocchio', 'Gradino con ginocchio al petto', 2, 'anca', 'min', 25, { ctrl: ['busto30'] })],
+  cerniera: [R('stacco-impulso', 'Slancio dell\'anca in piedi (senza peso)', 1, 'anca', 'min', 30)],
+  ponte: [
+    { id: 'ponte-rana', nome: 'Ponte della rana, piante unite', liv: 1, ctrl: [], amp: 12 }, R('ponte-marcia', 'Ponte con marcia', 2, 'ancheDiff', 'alt', 25, { ctrl: [] }), { id: 'hip-thrust-uno', nome: 'Hip thrust su una gamba', liv: 4, seg: 'ancaMax' } ],
+  femorali: [R('femorali-scivola', 'Talloni che scivolano dal ponte (leg curl)', 3, 'ginocchio', 'min', 40, { ctrl: [] })],
+  piegamenti: [
+    { id: 'piegamenti-muro', nome: 'Al muro, in piedi', liv: 1, dove: null }, { id: 'piegamenti-stacco', nome: 'Con mani staccate in basso', liv: 2 }, { id: 'piegamenti-orologio', nome: 'Girando in cerchio (orologio)', liv: 3 }, { id: 'piegamenti-ruota', nome: 'Con apertura in plank laterale', liv: 3, dove: null, ctrl: ['profonditaBraccia', 'distesoGom'] },
+    { id: 'piegamenti-hindu', nome: 'Hindu, dal cane al cobra', liv: 3, ctrl: ['distesoGom'], amp: 25 }, { id: 'piegamenti-tricipiti', nome: 'Estensioni dei tricipiti a corpo libero', liv: 3, dove: null, ctrl: ['distesoGom'] }, { id: 'piegamenti-salto', nome: 'Pliometrici, con stacco', liv: 4, ctrl: ['distesoGom', 'linea'] },
+    { id: 'piegamenti-arciere', nome: 'Arciere', liv: 4, seg: 'gomitoMin', ctrl: ['linea'] }, { id: 'piegamenti-planche', nome: 'Pseudo planche, mani ai fianchi', liv: 4 }, { id: 'piegamenti-un-braccio', nome: 'Su un braccio', liv: 5, ctrl: ['linea'] } ],
+  verticale: [
+    { id: 'pike-piedi-alti', nome: 'Pike con i piedi su un rialzo', liv: 3, ctrl: ['profonditaBraccia', 'distesoGom', 'bacinoAlto'] }, R('verticale-cammina', 'Camminata al muro (wall walk)', 4, 'busto', 'max', 45, { ctrl: [] }), S('verticale-libera', 'Verticale libera', 5, 'verticale', { ctrl: ['linea'] }) ],
+  tirate: [
+    R('scapole-sbarra', 'Trazioni di scapole', 1, 'maniSu', 'min', 6, { ctrl: ['distesoGom'] }), { id: 'trazioni-negative', nome: 'Trazioni negative, scendi piano', liv: 3, ctrl: ['distesoGom'] }, { id: 'trazioni-neutre', nome: 'Trazioni a presa neutra', liv: 4 }, { id: 'trazioni-larghe', nome: 'Trazioni larghe', liv: 4 },
+    { id: 'trazioni-elle', nome: 'Trazioni a L, gambe tese avanti', liv: 5 }, { id: 'trazioni-arciere', nome: 'Trazioni arciere', liv: 5, seg: 'gomitoMin', ctrl: [] }, R('muscle-up', 'Muscle-up', 5, 'maniSu', 'min', 70, { ctrl: [] }) ],
+  plank: [
+    S('plank-tese', 'Plank a braccia tese', 1, 'plankAlto', { ctrl: ['linea'] }), R('plank-jack', 'Plank con salto a gambe aperte', 2, 'cosce', 'max', 12, { ctrl: ['linea'], vista: 'tre quarti' }), R('plank-gamba', 'Plank con gamba sollevata', 2, 'ancheDiff', 'alt', 12, { ctrl: ['linea'] }), R('plank-ragno', 'Plank del ragno, ginocchio al gomito', 2, 'ancheDiff', 'alt', 30, { ctrl: [] }),
+    R('plank-su-giu', 'Plank su e giù, da gomiti a mani', 3, 'gomito', 'min', 40, { ctrl: ['linea'] }), R('plank-pike', 'Plank con bacino al soffitto', 3, 'anca', 'min', 22, { ctrl: [] }), R('plank-groiner', 'Piedi alle mani a salti', 3, 'anca', 'min', 45, { ctrl: [] }), S('plank-opposti', 'Plank, braccio e gamba opposti sollevati', 3, 'plankAlto', {}), S('plank-stella', 'Plank laterale a stella', 4, 'plankLato', { vista: 'fronte' }) ],
+  addome: [
+    R('talloni-tocco', 'Tocca i talloni a lati alterni', 1, 'maniFianco', 'alt', 14, { vista: 'tre quarti' }), { id: 'crunch-raccolto', nome: 'Crunch con ginocchia al petto', liv: 1, seg: 'busto', amp: 8 }, { id: 'crunch-incrociato', nome: 'Crunch incrociato, gomito al ginocchio', liv: 2, amp: 25 }, { id: 'crunch-laterale', nome: 'Crunch laterale', liv: 2, seg: 'busto', amp: 8 }, { id: 'tocca-punte', nome: 'Tocca le punte, gambe in alto', liv: 2, seg: 'busto', amp: 9 },
+    { id: 'gambe-seduto', nome: 'Ginocchia al petto da terra', liv: 2, amp: 40 }, { id: 'libro-laterale', nome: 'A libro sul fianco', liv: 2, amp: 25 }, { id: 'crunch-doppio', nome: 'Crunch doppio, apri e chiudi', liv: 3, amp: 45 }, { id: 'rotolata-v', nome: 'Rotolata con V-sit', liv: 3, amp: 40 }, R('scivolata', 'Scivolata in avanti (rollout con asciugamano)', 4, 'spalle', 'max', 40, {}),
+    { id: 'ginocchia-sbarra', nome: 'Ginocchia al petto alla sbarra', liv: 3, amp: 40 }, { id: 'pike-sbarra', nome: 'Punte alla sbarra', liv: 5, amp: 70, ctrl: ['gambeTese'] }, R('dragon-flag', 'Dragon flag', 5, 'busto', 'max', 35, {}) ],
+  schiena: [
+    R('iperestensione', 'Estensioni della schiena, gambe ferme', 1, 'anca', 'max', 20), R('ytw', 'Y, T, W da prono', 2, 'spalle', 'max', 30), S('locusta', 'Locusta, braccia indietro', 2, 'locusta'), R('nuotatore', 'Nuotatore', 2, 'ancheDiff', 'alt', 7), R('angelo-prono', 'Angeli della neve da prono', 2, 'spalle', 'max', 55) ],
+  polpacci: [R('pogo', 'Saltelli sulle punte (pogo)', 2, 'tallone', 'max', 12, { ctrl: ['ginocchiaTese'] })],
+  glutei: [
+    R('gamba-laterale', 'Slancio laterale in piedi', 1, 'cosce', 'max', 20, { vista: 'fronte' }), R('gamba-fianco', 'Alzata laterale sul fianco', 1, 'cosce', 'max', 18, { vista: 'fronte' }), R('gamba-avanti', 'Slancio avanti e dietro in piedi', 1, 'cosce', 'max', 30), R('gamba-incrocio', 'Adduzione in piedi, gamba che incrocia', 1, 'cosce', 'max', 14, { vista: 'fronte' }), R('gamba-dietro', 'Alzata della gamba tesa in quadrupedia', 2, 'ancaMax', 'max', 30), R('arcobaleno', 'Arcobaleno in quadrupedia', 2, 'ancaMax', 'max', 20) ],
+  cardio: [
+    R('step-jack', 'Jumping jack senza salto', 1, 'spalle', 'max', 45), R('boxe', 'Boxe a vuoto', 1, 'gomitiDiff', 'alt', 40, { vista: 'tre quarti' }), R('pattinatore', 'Pattinatore', 2, 'ancheDiff', 'alt', 18), R('squat-jack', 'Squat jack', 2, 'ginocchio', 'min', 30), R('sprawl', 'Sprawl', 3, 'busto', 'max', 45, { vista: 'lato' }),
+    R('squat-rana', 'Salti della rana', 3, 'ginocchio', 'min', 35, { vista: 'lato' }), R('salto-lungo', 'Salto in lungo da fermo', 3, 'ginocchio', 'min', 30, { vista: 'lato' }), R('salto-scatola', 'Salto su un rialzo', 3, 'ginocchio', 'min', 30, { vista: 'lato' }), R('balzo-laterale', 'Balzi laterali', 3, 'ginocchio', 'min', 25), R('salto-ginocchia', 'Salto con ginocchia al petto', 4, 'anca', 'min', 40, { vista: 'lato' }) ],
+  yoga: [
+    S('yoga-VirabhadrasanaI', 'Guerriero I (Virabhadrasana I)', 2, 'guerriero1', { vista: 'lato' }), S('yoga-VirabhadrasanaIII', 'Guerriero III (Virabhadrasana III)', 3, 'guerriero3', { vista: 'lato' }), S('yoga-Parsvakonasana', 'Fianco allungato (Parsvakonasana)', 3, 'fianco', {}), S('yoga-Navasana', 'Barca (Navasana)', 3, 'barca', { vista: 'lato' }), S('yoga-Paschimottanasana', 'Pinza seduta (Paschimottanasana)', 2, 'pinza', { vista: 'lato' }),
+    S('yoga-SetuBandha', 'Ponte (Setu Bandha)', 1, 'ponteFermo', { vista: 'lato' }), S('yoga-UrdhvaDhanurasana', 'Ruota (Urdhva Dhanurasana)', 5, 'ruota', { vista: 'lato' }), S('yoga-Bakasana', 'Corvo (Bakasana)', 4, 'corvo', { vista: 'lato' }), S('yoga-Salabhasana', 'Locusta (Salabhasana)', 2, 'locusta', { vista: 'lato' }) ] };
+F.push({ id: 'calistenia', nome: 'Calistenia, tenute', tipo: 's', vista: 'lato', ctrl: [], v: [
+  { id: 'cal-tuck', nome: 'L-sit raccolto (tuck)', liv: 2, posa: 'tuck', misura: 'tuck' }, { id: 'cal-lsit', nome: 'L-sit', liv: 4, posa: 'lsit', ctrl: ['gambeTese'] }, { id: 'cal-planche-avanti', nome: 'Planche lean, peso oltre le mani', liv: 3, posa: 'plancheAvanti' }, { id: 'cal-planche-tuck', nome: 'Planche raccolta', liv: 5, posa: 'plancheTuck' },
+  { id: 'cal-front-tuck', nome: 'Front lever raccolto', liv: 4, posa: 'frontTuck' }, { id: 'cal-front', nome: 'Front lever', liv: 5, posa: 'front', ctrl: ['gambeTese'] } ] });
+F.push({ id: 'mobilita', nome: 'Mobilità e allungamento', vista: 'lato', ctrl: [], v: [
+  R('mob-piedi', 'Piegamento verso i piedi', 1, 'anca', 'min', 50), R('mob-laterale', 'Inclinazione laterale in piedi', 1, 'busto', 'max', 14, { vista: 'fronte' }), R('mob-rotazione', 'Rotazione del torace in quadrupedia', 1, 'giro', 'max', 18), R('mob-rana', 'Dondolio della rana', 1, 'anca', 'min', 20), R('mob-anche90', 'Anche 90-90, da un lato all\'altro', 2, 'torsione', 'alt', 18, { vista: 'fronte' }),
+  R('mob-gamba-incrocio', 'Gamba tesa incrociata da supino', 1, 'cosce', 'max', 30), S('mob-flessori', 'Affondo basso per i flessori dell\'anca', 1, 'affondoBasso'), S('mob-pinza', 'Pinza seduta, gambe tese', 2, 'pinza', { ctrl: ['gambeTese'] }), S('mob-squat', 'Accosciata profonda', 2, 'scimmia'), S('mob-farfalla', 'Farfalla', 1, 'farfalla', { vista: 'fronte' }) ] });
+for (const f of F) { if (PIU[f.id]) f.v = f.v.concat(PIU[f.id]); if (f.id !== 'yoga') f.v = f.v.map((v, i) => [v, i]).sort((a, b) => a[0].liv - b[0].liv || a[1] - b[1]).map(x => x[0]); }
 const TUTTI = [];
 for (const f of F) for (const v of f.v) TUTTI.push({ tipo: f.tipo || 'rip', seg: f.seg, verso: f.verso, amp: f.amp, vista: f.vista, ctrl: f.ctrl, dove: f.dove, fasi: f.fasi,
   ...(f.id === v.id && f.misura ? { misura: f.misura } : {}), ...v, fam: f.id, famNome: f.nome });

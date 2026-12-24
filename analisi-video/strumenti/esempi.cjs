@@ -1,9 +1,9 @@
 /* esempi.cjs CARTELLA_POSE USCITA [libere] — per ogni esercizio sceglie il filmato letto meglio e ne salva lo scheletro di una ripetizione. */
 const fs = require('fs'), M = require('../motore.js'), E = require('../esercizi.js'); const [dir, out, lib] = process.argv.slice(2);
 const O = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32], VIA = new Set((process.env.VIA || '').split(',')), R = {}, scelta = {};
-const DA = { 'af-bestia': 'plank-orso', 'af-bestia-cammina': 'bestia-cammina', 'yoga-Marjaryasana': 'yoga-Marjaryasana' };
+const STESSO = { 'yoga-Bitilasana': 'yoga-Marjaryasana', 'bestia-cammina': 'af-bestia-cammina', 'affondo-alterno-salto': 'affondo-salto', 'squat-statico': 'squat-spaccata', 'gamba-fianco': 'gamba-incrocio', mulino: 'mob-gamba-incrocio', 'anche-90': 'mob-anche90', 'squat-apertura': 'mob-squat', 'rotazione-quadrupedia': 'mob-rotazione', 'rana-dondolo': 'mob-rana', 'allunga-flessori': 'mob-flessori', 'piega-seduta': 'mob-pinza', 'piega-piedi': 'mob-piedi', 'piega-laterale': 'mob-laterale' }, DA = { 'af-bestia': 'plank-orso', 'af-bestia-cammina': 'bestia-cammina', 'yoga-Marjaryasana': 'yoga-Marjaryasana' };
 for (const e of E.TUTTI) {
-  let best = null; const pre = DA[e.id] || e.id;
+  let best = null; const pre = DA[e.id] || Object.keys(STESSO).find(k => STESSO[k] === e.id && k !== 'yoga-Bitilasana') || e.id;
   for (const f of fs.readdirSync(dir).filter(f => { const [a, s] = f.replace('.json', '').split('~'); return a === pre && (s !== 'F') && (!lib || 'CSY'.includes(s)) && !VIA.has(f.replace('.json', '')); })) {
     const d = JSON.parse(fs.readFileSync(dir + '/' + f)), r = M.analizza(d, e.id), C = M.preparati(d).filter(Boolean); if (!C.length) continue; const src = f.split('~')[1];
     const okk = e.tipo === 'rip' ? r.conta > 0 : 'YZ'.includes(src) ? M.POSE[e.posa](C[0]) : r.secondi > 0; const v = M.med(C.map(c => c.vis)) * r.visti + (okk ? .6 : 0) + (e.vista === r.inquadratura ? .12 : 0) + ('NS'.includes(src) ? .03 : 0);

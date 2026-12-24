@@ -1,13 +1,17 @@
 # analisi-video — «Allenatore video»
 
 Guarda un video o la fotocamera, disegna lo scheletro, conta le ripetizioni, misura gli angoli, corregge (anche a voce, dal vivo).
-19 famiglie, 107 varianti: corpo libero, yoga, Anukalana, tai chi, animal flow. Nessuna compilazione: script semplici.
+21 famiglie, 208 varianti: corpo libero, calistenia, mobilita', yoga, Anukalana, tai chi, animal flow. Nessuna compilazione: script semplici.
 
 | File | Cosa fa |
 |---|---|
 | `esercizi.js` | Catalogo: famiglie, varianti, segnale che conta, soglie, inquadratura, controlli, profili di stile. **Si modifica qui.** |
 | `motore.js` | Da 33 punti del corpo a: ripetizioni, tenute (`POSE`), qualita' del flusso (`flusso`, `FLUSSO`), controlli (`CONTROLLI`), correzioni dal vivo (`istante`, `giudica`, `giudicaFlusso`, `VOCE`), divisione in serie (`tratti`), riconoscimento (`riconosci`). |
-| `app.js`, `index.html` | Pagina: video, fotocamera con voce, risultati, storico (`db`, collezione `serie`, copia in localStorage). |
+| `app.js`, `index.html` | Pagina: video, fotocamera con voce, risultati, storico (`db`, collezioni `serie` e `helio`, copia in localStorage). |
+| `muscoli.js` | 22 gruppi muscolari (con i nomi dell'atlante) e quanto lavora ognuno in ogni esercizio, da 0 a 1. Pesi assegnati a mano. |
+| `condizione.js` | Da serie, sforzo e giorni Helio a: serie equivalenti in 7 giorni, recupero, andamento della forza, sessioni con battito e kcal. Regole in testa al file. |
+| `helio.js` | Legge i CSV dell'export Zepp (HEARTRATE_AUTO, SLEEP, SPORT, ACTIVITY) o i giorni `helio/AAAA-MM-GG.json` di audio-to-text. |
+| `corpo.js` | Corpo 3D colorato. Carica da `corpo/` (non nel repository): copiarci `three.min.js`, `atlante-dati.js`, `rig.js`, `disegno.js` da `../corpo-umano/`. |
 | `modelli.js` | Generato: impronte degli esempi per riconoscere l'esercizio. |
 | `riferimenti.js` | Generato: fascia normale degli angoli per ogni posizione di yoga, ricavata dalle foto. |
 | `esempi.json` | Generato: scheletro animato d'esempio per esercizio. |
@@ -25,12 +29,16 @@ I dati che usano anche T, N, Z stanno in `*-privati.*` (ignorati da git) e servo
 
 ## Quanto e' affidabile (24/12/2026)
 - Conteggio su 34 serie di persone vere, contate a occhio prima: 29 esatte, 33 entro una ripetizione. Le regole di conteggio sono state ritoccate su queste stesse serie: su video nuovi puo' andare un po' peggio.
-- Riconoscimento senza aver visto la stessa raccolta, video veri: famiglia 32/41, variante 21/37, tra le prime tre 30/37.
+- Riconoscimento senza aver visto la stessa raccolta, video veri: famiglia 32/41, variante 18/37, tra le prime tre 30/37 (con 208 varianti).
 - Regole di posizione yoga: 290 foto su 322 (varie etichette della raccolta Z sono sbagliate).
 - Tai chi, Anukalana, animal flow (tranne la bestia): **nessun video di prova trovato**. Regole da descrizioni e geometria, verificate solo su un corpo simulato. Limiti da tarare con Pietro.
 - Angoli: errore tipico 10-20 gradi; il busto dritto risulta inclinato di 10-20 gradi. La curvatura della schiena non si vede (nessun punto tra spalle e anche): niente giudizio su «onda vertebrale».
 
+- Varianti aggiunte il 24/12 (circa 100): regole controllate su un corpo simulato; solo una ventina anche su foto o video. Molte di calistenia e yoga non hanno materiale di prova. Deboli: boxe, crunch-raccolto, crunch-laterale, mob-pinza, trazioni-larghe, scapole-sbarra.
+- Condizione muscolare: stima. Serie frazionarie e soglie settimanali da Pelland e altri (Sports Medicine); pesi dei muscoli e dimezzamento della fatica (30 ore) sono scelte nostre, da tarare. `strumenti/verifica-condizione.cjs`: 253 controlli.
+
 ## Trappole
+- Fotocamera (24/12): `facingMode` semplice e' solo una preferenza; `apri()` chiede `exact`, controlla il lato avuto, riprova se occupata, scarta le immagini nere, poi passa agli altri dispositivi. Dal vivo la scena e' a tutto schermo: ogni comando utile va messo sopra (z-index 11), altrimenti non si tocca. Provata con otto guasti simulati, non su un telefono vero.
 - Prima di ogni video e ogni 20 fotogrammi va inviato un fotogramma nero: senza, il lettore resta agganciato alla posizione precedente e lo scheletro e' sbagliato.
 - I file `.tflite/.data/.binarypb` si pubblicano come `.bin` (vedi `locateFile` in `app.js`).
 - La fotocamera non parte dentro l'app di Claude: serve Chrome.

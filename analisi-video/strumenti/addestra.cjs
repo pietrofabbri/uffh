@@ -3,8 +3,8 @@
    Y Yoga_Poses-Dataset (MIT) = "libere"; Z yoga-poses-107 (foto dal web senza licenza), T Excercise-DB (solo uso personale), N exercise-videos (senza licenza) = solo nella copia privata. */
 const fs = require('fs'), path = require('path'), M = require('../motore.js'), E = require('../esercizi.js');
 const [dir, quali = 'libere', uscita] = process.argv.slice(2);
-const STESSO = { 'yoga-Bitilasana': 'yoga-Marjaryasana', 'bestia-cammina': 'af-bestia-cammina' }, FERME = 'YZ';
-const FUORI = ['forbici~T~Core_Scissor_Kicks', 'affondo-laterale~T~Conditioning_Bodyweight_Lateral_Lunge', 'affondo-cammina~N~WalkingLunges', 'nordico~N~NordicCurls', 'dip~N~Dips'];
+const STESSO = { 'yoga-Bitilasana': 'yoga-Marjaryasana', 'bestia-cammina': 'af-bestia-cammina', 'affondo-alterno-salto': 'affondo-salto', 'squat-statico': 'squat-spaccata', 'gamba-fianco': 'gamba-incrocio', mulino: 'mob-gamba-incrocio', 'anche-90': 'mob-anche90', 'squat-apertura': 'mob-squat', 'rotazione-quadrupedia': 'mob-rotazione', 'rana-dondolo': 'mob-rana', 'allunga-flessori': 'mob-flessori', 'piega-seduta': 'mob-pinza', 'piega-piedi': 'mob-piedi', 'piega-laterale': 'mob-laterale' }, FERME = 'YZ';
+const FUORI = ['crunch-raccolto~F~Tuck_Crunch', 'forbici~T~Core_Scissor_Kicks', 'locusta~F~One_Half_Locust', 'affondo-laterale~T~Conditioning_Bodyweight_Lateral_Lunge', 'affondo-cammina~N~WalkingLunges', 'nordico~N~NordicCurls', 'dip~N~Dips'];
 const CLIP = {};
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
   let n = f.slice(0, -5), [id, src] = n.split('~'); if (src === 'F') n = n.replace(/~[01]$/, ''); if (FUORI.includes(n)) continue; id = STESSO[id] || id; if (!E.PER_ID[id]) continue;
