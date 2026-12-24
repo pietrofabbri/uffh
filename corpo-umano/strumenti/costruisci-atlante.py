@@ -278,7 +278,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils import Vector
 def nome(n): return n+'.l' if n+'.l' in MUS else n
 sup={}
-tot=sum(area(MUS[nome(c[0])]['p'],MUS[nome(c[0])]['t'])**.6 for c in CAP); BUD=88000
+tot=sum(area(MUS[nome(c[0])]['p'],MUS[nome(c[0])]['t'])**.6 for c in CAP); BUD=122000
 for im,c in enumerate(CAP):
     n=c[0]; v=MUS[nome(n)]
     if n in SPOSTA:

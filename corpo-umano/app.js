@@ -42,7 +42,7 @@ function misura() { estremi = null; if (!S.mov || S.mov === 'contrae') return; c
 const agonisti = () => S.mov ? A.muscoli.map((m, i) => m.mov.includes(S.mov) ? i : -1).filter(i => i >= 0) : [];
 function allungati() { if (!estremi || S.mov === 'respiro') return []; const ag = new Set(agonisti());
   return A.muscoli.map((m, i) => [i, estremi.b[i]/estremi.a[i]-1]).filter(([i, d]) => d > .045 && !ag.has(i) && RIG.L0[i] > .03).sort((x, y) => y[1]*Math.min(1,RIG.L0[y[0]]*6)-x[1]*Math.min(1,RIG.L0[x[0]]*6)); }
-let listaAll = [];
+let listaAll = [], mappa = null;
 
 function colori() {
   const sel = S.scelto, ag = new Set(agonisti()), [f, fa] = [S.f, S.fa], forza = !S.mov ? (sel !== null ? .35 : 0) : fa === 'corto' ? .45+.55*Math.sin(Math.PI*Math.min(1, f*1.02+.0)) : fa === 'lungo' ? .3+.3*f : fa === 'tiene' ? .95 : .15;
@@ -58,7 +58,9 @@ function colori() {
       d[o] = imp && (sel !== null) ? Math.max(forza, .3) : anche ? forza*(sel === null ? .95 : .5) : 0; d[o+1] = imp ? 0 : al; d[o+2] = vis; d[o+3] = imp ? 1 : 0; }
     L.stato.needsUpdate = true; });
   D.LATI.forEach(L => { const d = L.ossaStato.image.data; for (let k = 0; k < 256; k++) { d[k*4+2] = S.velo ? 1 : 2; d[k*4+3] = S.osso && S.osso.id === k && (S.osso.tipo === 3 ? L.l === 'M' : L.l === S.osso.lato) ? 1 : 0; } L.ossaStato.needsUpdate = true; });
-  D.comuni.stile.value.w = sel !== null || ag.size ? 1 : 0; }
+  const mp = mappa?.accesa(); D.comuni.mappaSi.value = mp ? 1 : 0;
+  if (mp) D.LATI.slice(0, 2).forEach(L => { const d = L.stato.image.data; for (let m = 0; m < N; m++) d[m*4] = d[m*4+1] = 0; }); // comandano i colori della mappa
+  D.comuni.stile.value.w = !mp && (sel !== null || ag.size) ? 1 : 0; }
 const unLato = () => S.mov && (MOV[S.mov].solo || LATER.test(S.mov) || /Lat|Rot/.test(S.mov));
 
 /* ---------- inquadratura ---------- */
@@ -86,15 +88,17 @@ function migliora(segno) { const tieni = { ...V }, lato = A.muscoli[S.scelto].la
 /* ---------- scelte ---------- */
 function scegli(m, lato, mov) { S.osso = null; S.scelto = m; if (lato) S.lato = lato; S.nascosti.delete(m); const a = mov && A.muscoli[m].mov.includes(mov) ? mov : A.muscoli[m].mov[0]; muovi(a, true); scheda(); }
 function muovi(k, tieni) { if (!tieni) { S.scelto = null; } S.velo = false; S.mov = k; S.t = 0; S.corre = true; misura(); listaAll = allungati(); const q = MOV[k]; let c = q.cam; if (k === 'contrae' && S.scelto !== null) { const m = A.muscoli[S.scelto]; c = [m.c[0] > .0 ? 38 : 145, m.gruppo === 'pavimento' ? -45 : m.gruppo === 'piede' ? -25 : 2]; } inquadra(c[0], c[1]); sporco = true; }
-function libera() { S.scelto = null; S.mov = null; S.osso = null; S.isola = S.velo = false; S.nascosti.clear(); S.strato = 1; estremi = null; listaAll = []; inquadra(35, 5); scheda(); sporco = true; }
+function libera() { if (mappa) mappa.X.dove = 'casa'; S.scelto = null; S.mov = null; S.osso = null; S.isola = S.velo = false; S.nascosti.clear(); S.strato = 1; estremi = null; listaAll = []; inquadra(35, 5); scheda(); sporco = true; }
 
 /* ---------- scheda ---------- */
 const nomeM = (i, k) => `<button data-m="${i}">${esc(A.muscoli[i].nome)}</button>`, elenco = (L, max) => `<ul class="nomi">${L.slice(0, max).map(i => `<li>${nomeM(i)}</li>`).join('')}</ul>`;
 const LATO = { L: 'sinistro', R: 'destro' };
 function vivo(testo) { return `<div id="vivo"><div id="fase"></div>${testo}<div class="riga"><button class="tasto" id="play">Pausa</button><input type="range" id="scorri" min="0" max="1000" value="0" aria-label="Porta avanti il movimento a mano"><button class="tasto" id="lento" aria-pressed="${S.vel < 1}">Lento</button></div></div>`; }
 function scheda() {
+  document.querySelectorAll('#modi button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.modo === 'mappa') === !!mappa?.X.attiva));
   $('#solo').setAttribute('aria-pressed', S.isola); $('#velo').setAttribute('aria-pressed', S.velo); $('#velo').style.display = S.scelto !== null || S.mov ? '' : 'none'; $('#nascondi').style.display = S.scelto === null && S.nascosti.size ? '' : 'none'; $('#nascondi').textContent = 'Mostra nascosti'; $('#solo').style.display = S.scelto !== null || S.mov ? '' : 'none';
-  $('#nstrato').textContent = S.strato > MAXS ? 'Solo ossa' : S.strato === 1 ? 'Tutti gli strati' : 'Strato '+S.strato+' in giù'; $('#piu').disabled = S.strato === 1; $('#meno').disabled = S.strato > MAXS;
+  $('#nstrato').textContent = S.strato > MAXS ? 'Solo ossa' : S.strato === 1 ? 'Strati: tutti' : 'Dal '+S.strato+'° in giù'; $('#piu').disabled = S.strato === 1; $('#meno').disabled = S.strato > MAXS;
+  if (mappa?.X.attiva && !S.osso) { mappa.aggiorna(); return; }
   if (S.osso) { pan.innerHTML = `<h1>${esc(S.osso.nome)}</h1><p class="lato">${S.osso.tipo === 2 ? 'Lato '+LATO[S.osso.lato] : 'Sulla linea mediana'}</p><h2>Muscoli che ci si attaccano</h2>${elenco(suOsso(S.osso.seg), 60)}`; pan.scrollTop = 0; return; }
   if (S.scelto !== null) { const m = A.muscoli[S.scelto], ag = agonisti().filter(i => i !== S.scelto), c = S.mov === 'contrae', fisso = m.nome.startsWith('Intercostali');
     pan.innerHTML = `<h1>${esc(m.nome)}</h1><p class="lato">${GRUPPI[m.gruppo]}, ${m.lato ? `lato ${LATO[S.lato]} <button id="altro">passa al ${LATO[S.lato === 'R' ? 'L' : 'R']}</button>` : 'sulla linea mediana'}</p>
@@ -129,10 +133,11 @@ const piano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCas
 function cerca(t) { const q = piano(t.trim()), E = $('#esiti'); let h = ''; const pa = q.split(/\s+/);
   const ok = s => pa.every(p => piano(s).includes(p));
   for (const [g, n] of Object.entries(GRUPPI)) { const L = A.muscoli.map((m, i) => (!q || piano(n) === q ? m.gruppo === g : ok(m.nome)) && m.gruppo === g ? i : -1).filter(i => i >= 0); if (L.length) h += `<h3>${n}</h3>`+L.map(i => `<button data-m="${i}">${esc(A.muscoli[i].nome)}</button>`).join(''); }
-  const mv = Object.keys(MOV).filter(k => k !== 'contrae' && (!q || ok(MOV[k].nome+' '+MOV[k].cosa))); if (mv.length && !Object.values(GRUPPI).some(n => piano(n) === q)) h += '<h3>Movimenti</h3>'+mv.map(k => `<button data-v="${k}">${esc(MOV[k].nome)}</button>`).join('');
+  if (mappa?.X.attiva) { const L = window.MISURE.M.filter(m => q && ok(m.nome)); if (L.length) h = '<h3>Misure</h3>'+L.map(m => `<button data-u="${m.id}">${esc(m.nome)}</button>`).join('')+h; }
+  const mv = mappa?.X.attiva ? [] : Object.keys(MOV).filter(k => k !== 'contrae' && (!q || ok(MOV[k].nome+' '+MOV[k].cosa))); if (mv.length && !Object.values(GRUPPI).some(n => piano(n) === q)) h += '<h3>Movimenti</h3>'+mv.map(k => `<button data-v="${k}">${esc(MOV[k].nome)}</button>`).join('');
   E.innerHTML = h || '<h3>Nessun risultato. Prova con una parte del nome.</h3>'; E.style.display = 'block'; E.scrollTop = 0; }
 $('#campo').addEventListener('input', e => cerca(e.target.value)); $('#campo').addEventListener('focus', e => cerca(e.target.value));
-$('#esiti').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#esiti').style.display = 'none'; $('#campo').value = ''; $('#campo').blur(); if (b.dataset.m) scegli(+b.dataset.m); else { muovi(b.dataset.v); scheda(); } });
+$('#esiti').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#esiti').style.display = 'none'; $('#campo').value = ''; $('#campo').blur(); if (mappa.X.attiva && b.dataset.m) { S.scelto = +b.dataset.m; S.mov = null; S.osso = null; inquadra(35, 5); mappa.tocca(); scheda(); } else if (mappa.X.attiva && b.dataset.u) mappa.apri(b.dataset.u); else if (b.dataset.m) scegli(+b.dataset.m); else { muovi(b.dataset.v); scheda(); } });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#cerca') && !e.target.closest('[data-g]')) $('#esiti').style.display = 'none'; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#esiti').style.display === 'block') $('#esiti').style.display = 'none'; else libera(); } });
 
@@ -144,7 +149,8 @@ tela.addEventListener('pointermove', e => { const p = dita.get(e.pointerId); if 
   if (dita.size === 1) { if (e.shiftKey || e.buttons === 2) trasla(dx, dy); else { V.az += dx*.42; V.el = Math.max(-80, Math.min(85, V.el+dy*.35)); } }
   else { const [a, b] = [...dita.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]), c = [(a[0]+b[0])/2, (a[1]+b[1])/2]; if (pizz) V.dist = Math.max(.16, Math.min(6.5, V.dist*pizz/d)); if (ultimoC) trasla(c[0]-ultimoC[0], c[1]-ultimoC[1]); pizz = d; ultimoC = c; } });
 const via = e => { const c = dita.size === 1 && mosso < 7 && e.type === 'pointerup'; dita.delete(e.pointerId); pizz = 0; ultimoC = null; if (!c) return; const r = tela.getBoundingClientRect(), h = D.tocca(e.clientX-r.left, e.clientY-r.top); sporco = true;
-  if (!h) return; if (h.tipo === 1) scegli(h.id, A.muscoli[h.id].lato ? h.lato : null, S.scelto === null ? S.mov : null);
+  if (!h) return; if (h.tipo === 1 && mappa.X.attiva) { S.osso = null; S.mov = null; estremi = null; listaAll = []; S.scelto = h.id; if (A.muscoli[h.id].lato) S.lato = h.lato; mappa.tocca(); scheda(); return; }
+  if (h.tipo === 1) scegli(h.id, A.muscoli[h.id].lato ? h.lato : null, S.scelto === null ? S.mov : null);
   else { const n = (h.tipo === 2 ? A.ossaL : A.ossaM).nomi[h.id]; S.scelto = null; S.mov = null; estremi = null; listaAll = []; S.osso = { tipo: h.tipo, id: h.id, lato: h.lato, nome: n[0], seg: n[1] }; scheda(); } };
 tela.addEventListener('pointerup', via); tela.addEventListener('pointercancel', via); tela.addEventListener('contextmenu', e => e.preventDefault());
 tela.addEventListener('wheel', e => { e.preventDefault(); segue = 0; V.dist = Math.max(.16, Math.min(6.5, V.dist*Math.exp(e.deltaY*.0012))); sporco = true; }, { passive: false });
@@ -167,6 +173,12 @@ function quadro(dt) {
     if (S.corre) $('#scorri').value = S.f*1000;
     const mt = $('.metro i'); if (mt && estremi && sel !== null) { const i = estremi.i, l = lung(sel, A.muscoli[sel].lato ? i : 0)*100, a = estremi.a[sel]*RIG.L0[sel]*100, mx = Math.max(a, estremi.b[sel]*RIG.L0[sel]*100)*1.03, p = (l/a-1)*100; mt.style.width = l/mx*100+'%'; $('.metro u').style.left = `calc(${a/mx*100}% - 1px)`; $('#lung').textContent = 'Lungo '+l.toFixed(1).replace('.', ',')+' cm'; $('#perc').textContent = (Math.abs(p) < .5 ? '0' : (p > 0 ? '+' : '−')+Math.abs(p).toFixed(0))+'% rispetto alla partenza'; } } }
 function giro_(t) { const dt = Math.min(.05, (t-ult)/1000 || .016); ult = t; quadro(dt); if (!window.__ferma) requestAnimationFrame(giro_); }
+mappa = window.MAPPA.crea(A, window.MISURE, D, { S, esc, GRUPPI, scegli, ridisegna: () => { sporco = true; },
+  muovi: (k, l) => { if (l) S.lato = l; muovi(k, false); }, ferma: () => { S.mov = null; S.velo = false; estremi = null; listaAll = []; sporco = true; inquadra(35, 5); },
+  inquadra: () => inquadra(35, 5), inquadraScelto: () => { const m = A.muscoli[S.scelto]; inquadra(m.c[0] > -.03 ? 35 : 150, 5); },
+  pulisci: () => { S.scelto = null; S.mov = null; S.osso = null; S.isola = S.velo = false; estremi = null; listaAll = []; inquadra(35, 5); sporco = true; } });
+document.querySelectorAll('#modi button').forEach(b => b.onclick = () => { const m = b.dataset.modo === 'mappa'; if (m === mappa.X.attiva) return libera(); if (m) mappa.accendi(); else mappa.spegni(); scheda(); });
+if (location.hash === '#mappa') mappa.accendi();
 scheda(); inquadra(35, 5); Object.assign(V, meta); requestAnimationFrame(giro_);
-window.__prova = { S, scegli, muovi, scheda, libera, quadro, V, meta, A, RIG, D, inquadra };
+window.__prova = { mappa, S, scegli, muovi, scheda, libera, quadro, V, meta, A, RIG, D, inquadra };
 })();

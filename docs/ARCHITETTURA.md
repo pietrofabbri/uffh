@@ -1259,3 +1259,13 @@ la mesh MakeHuman vestita resta invisibile, proietta l'ombra e compare solo se i
 laterale, ombre ricevute anche dal corpo. «Giunture» mostra lo scheletro coi
 muscoli in trasparenza. «Chi lavora» apre la legenda dei colori. Se i quadri al
 secondo calano, la risoluzione scende da sola.
+
+## 31. La mia mappa (2026-12-24, branch `test-iniziale`)
+
+In `corpo-umano/`: il modello anatomico si colora con le misure di chi lo usa
+(forza, elasticita', differenza tra i lati, cambiamento nel tempo, sensazioni).
+30 misure fatte in casa, metodo e formato dei dati in `corpo-umano/README.md`.
+I primi 9 risultati del test iniziale (11 voci, contando i lati) sono stati
+copiati nella mappa; da qui in poi le due raccolte sono separate e il piano di
+allenamento non legge ancora la mappa. Le maglie dei muscoli sono piu' fitte
+(127 mila triangoli per meta' corpo, prima 88 mila).

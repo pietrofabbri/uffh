@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Muscoli al lavoro</title>
 <style>
-:root{--carta:#e4e0d8;--fondo2:#d3cec4;--foglio:#f6f3ed;--ink:#26211d;--ink2:#6a6058;--riga:#cfc8bc;--rosso:#a8281a;--blu:#33509a;--oro:#b87408;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--carta:#1d1b1a;--fondo2:#121110;--foglio:#292624;--ink:#efe9e1;--ink2:#aaa097;--riga:#423d39;--rosso:#ee7560;--blu:#8fa9ee;--oro:#eeb04a;color-scheme:dark}}
-:root[data-theme=dark]{--carta:#1d1b1a;--fondo2:#121110;--foglio:#292624;--ink:#efe9e1;--ink2:#aaa097;--riga:#423d39;--rosso:#ee7560;--blu:#8fa9ee;--oro:#eeb04a;color-scheme:dark}
+:root{--carta:#e4e0d8;--fondo2:#d3cec4;--foglio:#f6f3ed;--ink:#26211d;--ink2:#6a6058;--riga:#cfc8bc;--rosso:#a8281a;--blu:#33509a;--oro:#b87408;--s1:#1b64be;--s2:#c4570b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--carta:#1d1b1a;--fondo2:#121110;--foglio:#292624;--ink:#efe9e1;--ink2:#aaa097;--riga:#423d39;--rosso:#ee7560;--blu:#8fa9ee;--oro:#eeb04a;--s1:#519ced;--s2:#cf6a14;color-scheme:dark}}
+:root[data-theme=dark]{--carta:#1d1b1a;--fondo2:#121110;--foglio:#292624;--ink:#efe9e1;--ink2:#aaa097;--riga:#423d39;--rosso:#ee7560;--blu:#8fa9ee;--oro:#eeb04a;--s1:#519ced;--s2:#cf6a14;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--carta);color:var(--ink);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
 button,input{font:inherit;color:inherit}
@@ -61,11 +61,27 @@ h2{font-size:16px;margin:18px 0 2px;font-weight:650}
 .segno{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.45em}
 p{margin:8px 0;max-width:62ch}.nota{font-size:15px}
 .piccolo{font-size:13px;color:var(--ink2)}.piccolo a{color:inherit}
+#modi{display:flex;background:var(--foglio);border:1px solid var(--riga);border-radius:10px;height:46px;overflow:hidden;flex:none}
+#modi button{padding:0 14px;white-space:nowrap}#modi button[aria-pressed=true]{background:var(--ink);color:var(--foglio)}
+.scelta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.scelta button{min-height:44px;padding:0 13px;border:1px solid var(--riga);border-radius:10px}.scelta button[aria-pressed=true]{background:var(--ink);color:var(--foglio);border-color:var(--ink)}
+.legenda{list-style:none;padding:0;margin:12px 0 4px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.legenda li{display:flex;align-items:center;gap:6px}.legenda i{width:16px;height:16px;border-radius:4px;border:1px solid var(--riga)}.legenda .vuoto{background:#8f8880}
+.barre{list-style:none;padding:0;margin:8px 0}.barre li{display:grid;grid-template-columns:128px 1fr 48px;gap:10px;align-items:center;font-size:15px;min-height:28px}.barre b{position:relative;height:10px;display:block}.barre b i{position:absolute;left:0;top:0;bottom:0;background:var(--s1);border-radius:0 4px 4px 0}.barre u{position:absolute;left:66.67%;top:-3px;bottom:-3px;width:2px;background:var(--ink2)}.barre em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.quando{display:flex;gap:10px;align-items:center;font-size:15px;margin:10px 0}.quando select{font:inherit;color:inherit;background:var(--foglio);border:1px solid var(--riga);border-radius:10px;min-height:44px;padding:0 10px}
+details{margin:12px 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+.indietro{color:var(--ink2);text-decoration:underline;text-underline-offset:3px;min-height:44px;margin:-10px 0 2px}
+.avviso{border-left:3px solid var(--oro);padding:4px 0 4px 12px;font-size:15px}
+.cro{display:flex;align-items:center;gap:16px;margin:14px 0 6px}.cro output{font-size:44px;font-weight:650;line-height:1;min-width:104px;font-variant-numeric:tabular-nums}
+#fm{margin:14px 0}#fm>label:first-child{font-weight:600}#val{flex:1;min-width:0;height:48px;border:1px solid var(--ink2);border-radius:10px;background:var(--foglio);padding:0 14px;font-size:18px}
+.opz{display:flex;align-items:center;gap:10px;min-height:44px}.opz input{width:20px;height:20px;accent-color:var(--ink)}fieldset{border:0;padding:0;margin:6px 0}
+.primario{min-height:48px;padding:0 22px;border-radius:10px;background:var(--rosso);color:var(--foglio);font-weight:650;margin-top:6px}
+.scorre{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}td{padding:4px 8px 4px 0;border-bottom:1px solid var(--riga);height:44px}.n{text-align:right;font-variant-numeric:tabular-nums}.via{color:var(--ink2);text-decoration:underline;min-height:44px;padding:0 6px}
+.linea{margin:8px 0}.linea svg{width:100%;height:auto;display:block}.linea text{font-size:11px;fill:var(--ink2)}.linea .rif{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 4}.linea .punto{stroke:var(--foglio);stroke-width:2}.linea figcaption{font-size:14px;color:var(--ink2)}.linea figcaption i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 8px}
 #carico{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);padding:24px;text-align:center}
 @media (max-width:820px){
  #app{grid-template-columns:none;grid-template-rows:minmax(0,1fr) var(--foglio-h,43%)}
  #pannello{border-left:0;border-top:1px solid var(--riga);padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
- h1{font-size:21px}#basso{right:12px;gap:6px;flex-wrap:nowrap}#strati button{width:42px}#strati span{min-width:0;font-size:13px}#basso .pill{padding:0 11px;font-size:14px}
+ h1{font-size:21px}#cerca{position:static;min-width:0}#esiti{left:0;right:0}#modi button{padding:0 11px;font-size:15px}#basso{right:12px;gap:6px;flex-wrap:nowrap}#strati button{width:42px}#strati span{min-width:0;font-size:13px}#basso .pill{padding:0 11px;font-size:14px}
 }
 </style>
 </head>
@@ -74,8 +90,8 @@ p{margin:8px 0;max-width:62ch}.nota{font-size:15px}
  <main id="scena">
   <canvas id="tela" aria-label="Modello del corpo in 3D: trascina per girare, tocca un muscolo per sceglierlo"></canvas>
   <div id="carico">Preparo ossa e muscoli…</div>
-  <div id="alto"><div id="cerca"><input id="campo" type="search" placeholder="Cerca un muscolo o un movimento" autocomplete="off" aria-label="Cerca un muscolo o un movimento"><div id="esiti"></div></div><button class="pill" id="tutto">Intero</button></div>
-  <div id="basso"><div id="strati"><button id="meno" aria-label="Togli uno strato">−</button><span id="nstrato"></span><button id="piu" aria-label="Rimetti uno strato">+</button></div><button class="pill" id="solo" aria-pressed="false">Isola</button><button class="pill" id="velo" aria-pressed="false">Trasparente</button><button class="pill" id="nascondi">Nascondi</button></div>
+  <div id="alto"><div id="modi" role="group" aria-label="Che cosa vedere"><button data-modo="funzione" aria-pressed="true">Muscoli</button><button data-modo="mappa" aria-pressed="false">La mia mappa</button></div><div id="cerca"><input id="campo" type="search" placeholder="Cerca" autocomplete="off" aria-label="Cerca un muscolo o un movimento"><div id="esiti"></div></div></div>
+  <div id="basso"><button class="pill" id="tutto">Intero</button><div id="strati"><button id="meno" aria-label="Togli uno strato">−</button><span id="nstrato"></span><button id="piu" aria-label="Rimetti uno strato">+</button></div><button class="pill" id="solo" aria-pressed="false">Isola</button><button class="pill" id="velo" aria-pressed="false">Trasparente</button><button class="pill" id="nascondi">Nascondi</button></div>
  </main>
  <aside id="pannello" aria-live="off"></aside>
 </div>
@@ -84,6 +100,9 @@ p{margin:8px 0;max-width:62ch}.nota{font-size:15px}
 <script src="rig.js"></script>
 <script src="movimenti.js"></script>
 <script src="disegno.js"></script>
+<script src="misure.js"></script>
+<script src="punteggi.js"></script>
+<script src="mappa.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

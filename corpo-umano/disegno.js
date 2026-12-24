@@ -5,17 +5,17 @@
 function byte(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
 const VERT = `
 precision highp float; precision highp int; precision highp sampler2D;
-uniform sampler2D ossaT, tabT, statoT; uniform float scala, K, Q; uniform mat3 normaleM; uniform vec4 stileOssa; uniform float passata;
+uniform sampler2D ossaT, tabT, statoT, mappaT; uniform float scala, K, Q; uniform mat3 normaleM; uniform vec4 stileOssa; uniform float passata;
 in vec2 nrm; in vec4 bi; in vec4 bw; in float id; in float ao;
 #ifdef MUSCOLI
 in vec2 fib; in vec3 q; in float s; in float sp; in float te; in vec3 li; in vec3 lw;
 out vec3 vQ; out vec3 vT; out float vTe; out float vLoc;
 #endif
-out vec3 vN; out vec3 vP; out vec3 vW; out float vAo; flat out vec4 vSt; flat out float vId;
+out vec3 vN; out vec3 vP; out vec3 vW; out float vAo; flat out vec4 vSt; flat out float vId; flat out vec4 vMap;
 vec3 ott(vec2 e) { vec3 v = vec3(e, 1. - abs(e.x) - abs(e.y)); if (v.z < 0.) v.xy = (1. - abs(v.yx)) * vec2(v.x >= 0. ? 1. : -1., v.y >= 0. ? 1. : -1.); return normalize(v); }
 void main() {
   vec4 st = texelFetch(statoT, ivec2(int(id + .5), 0), 0);   // attivo, allungato, visibilita (0 no, 1 velo, 2 pieno), scelto
-  vId = id; vSt = st; vAo = ao;
+  vId = id; vSt = st; vAo = ao; vMap = texelFetch(mappaT, ivec2(int(id + .5), 0), 0);
   bool mostra = passata > 1.5 ? st.z > 0.5 : passata > .5 ? (st.z > .5 && st.z < 1.5) : st.z > 1.5;
   if (!mostra) { gl_Position = vec4(2., 2., 2., 1.); return; }
   mat4 M = mat4(0.); vec4 r0 = vec4(0.), r1 = vec4(0.), r2 = vec4(0.);
@@ -33,7 +33,7 @@ void main() {
 }`;
 const FRAG = `
 precision highp float; precision highp int;
-uniform float passata, lato, tipo; uniform vec3 accento; uniform vec4 stileOssa; uniform sampler2D tipiT;
+uniform float passata, lato, tipo; uniform vec3 accento; uniform vec4 stileOssa; uniform sampler2D tipiT; uniform float mappaSi; flat in vec4 vMap;
 uniform sampler2D ombraT; uniform mat4 ombraM; uniform vec4 ombraP; uniform vec3 luceV;
 in vec3 vN; in vec3 vP; in vec3 vW; in float vAo; flat in vec4 vSt; flat in float vId;
 #ifdef MUSCOLI
@@ -62,7 +62,8 @@ void main() {
   rosso = mix(rosso, vec3(.80,.075,.035) * (1. + str * .7), a * .9);
   rosso = mix(rosso, vec3(.17,.27,.56) * (1. + str * .8), all_ * .85);
   rosso = mix(rosso, vec3(.50,.34,.29) * (1. + str * .5), spento * .42);
-  col = mix(rosso, vec3(.80,.74,.62) * (1. + str * .22), ten);
+  rosso = mix(rosso, vMap.rgb * (1. + str * .5), vMap.a * mappaSi);
+  col = mix(rosso, mix(vec3(.80,.74,.62), vec3(.66,.64,.60), mappaSi) * (1. + str * .22), ten);
   spec = mix(.20, .34, ten); luc = 26.;
   #else
   float tp = texelFetch(tipiT, ivec2(int(vId + .5), 0), 0).r;
@@ -78,7 +79,7 @@ void main() {
   vec3 H = normalize(L1 + O); float sp_ = pow(max(dot(N, H), 0.), luc) * spec * om + pow(max(dot(N, normalize(L2 + O)), 0.), luc * .7) * spec * .3;
   vec3 c = col * luce + sp_ * ao;
   #ifdef MUSCOLI
-  c += vec3(.55,.06,.02) * vSt.x * .16; c += accento * step(.5, vSt.w) * smoothstep(.6, 1., bordo) * .4;
+  c += vec3(.55,.06,.02) * vSt.x * .16; c += accento * step(.5, vSt.w) * smoothstep(.75, 1., bordo) * .22;
   #endif
   c = c / (1. + c * .18); esce = vec4(pow(max(c, 0.), vec3(1./2.2)), 1.);
 }`;
@@ -89,6 +90,7 @@ function crea(canvas, A, RIG, dentro) {
   const scena = dentro ? dentro.scena : new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .05, 30), nseg = A.seg.length, N = A.muscoli.length;
   const tex = (d, w, h) => { const t = new T.DataTexture(d, w, h, T.RGBAFormat, T.FloatType); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t; };
   const LATI = ['L', 'R'].map(l => ({ l, ossa: tex(new Float32Array(nseg*12), 3, nseg), tab: tex(new Float32Array(N*RIG.K*RIG.Q*4), RIG.Q, N*RIG.K), stato: tex(new Float32Array(N*4), N, 1), ossaStato: tex(new Float32Array(256*4), 256, 1) }));
+  const vuota = tex(new Float32Array(4), 1, 1), mappaTab = LATI.map(L => L.mappa = tex(new Float32Array(N*4), N, 1));
   LATI.push({ l: 'M', ossa: LATI[0].ossa, ossaStato: tex(new Float32Array(256*4), 256, 1) });
   const fisso = (a, n, norm) => new T.BufferAttribute(a, n, norm);
   function geo(g, mus) { const G = new T.BufferGeometry(), B = byte, i16 = u => new Int16Array(u.buffer), i8 = u => new Int8Array(u.buffer);
@@ -98,10 +100,10 @@ function crea(canvas, A, RIG, dentro) {
     return G; }
   const gM = geo(A.mus, true), gL = geo(A.ossaL), gC = geo(A.ossaM);
   const tipi = g => { const d = new Float32Array(256*4); g.nomi.forEach((n, i) => d[i*4] = n[2]/2.01); return tex(d, 256, 1); }, tL = tipi(A.ossaL), tC = tipi(A.ossaM);
-  const comuni = { accento: { value: new T.Color(.95,.62,.12) }, stile: { value: new T.Vector4(0,0,0,0) }, ombraT: { value: null }, ombraM: { value: new T.Matrix4() }, ombraP: { value: new T.Vector4(0,1/1024,.0045,0) }, luceV: { value: new T.Vector3(-.45,.75,.62).normalize() } }, tutti = [];
+  const comuni = { accento: { value: new T.Color(.95,.62,.12) }, stile: { value: new T.Vector4(0,0,0,0) }, mappaSi: { value: 0 }, ombraT: { value: null }, ombraM: { value: new T.Matrix4() }, ombraP: { value: new T.Vector4(0,1/1024,.0045,0) }, luceV: { value: new T.Vector3(-.45,.75,.62).normalize() } }, tutti = [];
   function pezzo(g, L, mus, tipo, passata, tp) {
     const m = new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: FRAG, defines: mus ? { MUSCOLI: 1 } : {}, side: T.DoubleSide, transparent: passata === 1, depthWrite: passata !== 1,
-      uniforms: { ossaT: { value: L.ossa }, tabT: { value: L.tab || null }, statoT: { value: mus ? L.stato : L.ossaStato }, scala: { value: A.scala }, K: { value: RIG.K }, Q: { value: RIG.Q }, normaleM: { value: new T.Matrix3() }, passata: { value: passata }, lato: { value: L.l === 'R' ? 1 : 0 }, tipo: { value: tipo }, accento: comuni.accento, ombraT: comuni.ombraT, ombraM: comuni.ombraM, ombraP: comuni.ombraP, luceV: comuni.luceV, stileOssa: comuni.stile, tipiT: { value: tp || null } } });
+      uniforms: { ossaT: { value: L.ossa }, tabT: { value: L.tab || null }, statoT: { value: mus ? L.stato : L.ossaStato }, scala: { value: A.scala }, K: { value: RIG.K }, Q: { value: RIG.Q }, normaleM: { value: new T.Matrix3() }, passata: { value: passata }, lato: { value: L.l === 'R' ? 1 : 0 }, tipo: { value: tipo }, accento: comuni.accento, mappaSi: comuni.mappaSi, mappaT: { value: L.mappa || vuota }, ombraT: comuni.ombraT, ombraM: comuni.ombraM, ombraP: comuni.ombraP, luceV: comuni.luceV, stileOssa: comuni.stile, tipiT: { value: tp || null } } });
     const o = new T.Mesh(g, m); o.frustumCulled = false; if (L.l === 'R') o.scale.z = -1; o.renderOrder = passata; o.userData.osso = !mus; o.layers.set(passata === 2 ? 1 : 0);
     o.onBeforeRender = (r, s, c, gg, mat) => { if (dentro?.sole) { const l = dentro.sole, sm = l.shadow; comuni.ombraP.value.x = sm.map ? 1 : 0; comuni.ombraP.value.y = 1.2/sm.mapSize.x; comuni.ombraT.value = sm.map ? sm.map.texture : null; comuni.ombraM.value = sm.matrix; comuni.luceV.value.copy(l.position).sub(l.target.position).transformDirection(c.matrixWorldInverse); } mat.uniforms.normaleM.value.copy(o.normalMatrix); mat.uniformsNeedUpdate = true; }; scena.add(o); tutti.push(o); return o; }
   const mediani = A.muscoli.map(m => m.lato ? 0 : 1);
@@ -126,7 +128,7 @@ function crea(canvas, A, RIG, dentro) {
   const RC = 72, conto = new T.WebGLRenderTarget(RC, RC, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }), pc = new Uint8Array(RC*RC*4);
   function conta(id, lato, senzaOssa) { tutti.forEach(o => { if (o.renderOrder === 2 && o.userData.osso) o.visible = !senzaOssa; }); cam.aspect = 1; camera(); cam.clearViewOffset(); cam.layers.set(1); rend.setRenderTarget(conto); rend.setClearColor(0, 0); rend.clear(); rend.render(scena, cam); rend.readRenderTargetPixels(conto, 0, 0, RC, RC, pc); rend.setRenderTarget(null); cam.layers.set(0);
     tutti.forEach(o => { o.visible = true; }); let n = 0; for (let o = 0; o < pc.length; o += 4) if (pc[o] === 1 && pc[o+1] === id && (pc[o+2] > 127) === (lato === 'R')) n++; return n; }
-  return { conta, LATI, rendi, tocca, vista, cam, comuni, mediani, metteOcchio, occhi, sposta: (x, y) => { sposta = [x, y]; }, rend, scena };
+  return { mappaTab, conta, LATI, rendi, tocca, vista, cam, comuni, mediani, metteOcchio, occhi, sposta: (x, y) => { sposta = [x, y]; }, rend, scena };
 }
 radice.DISEGNO = { crea };
 })(window);
