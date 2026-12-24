@@ -69,7 +69,7 @@ var MUSCOLI = (() => {
   const carica = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.append(s); });
   function prendi(rend, scena, sole) { // scarica il modello anatomico (4,7 MB)
     return promessa ||= (async () => {
-      await Promise.all(['atlante-dati.js', 'rig.js', 'disegno.js'].map(f => carica('atlante/' + f))); A = window.ATLANTE; RIG = window.RIG.crea(A); vesti = prepara(A, RIG);
+      await Promise.all([['atlante-dati.js', 'ATLANTE'], ['rig.js', 'RIG'], ['disegno.js', 'DISEGNO']].map(([f, n]) => window[n] || carica((window.ATLANTE_QUI || 'atlante/') + f))); A = window.ATLANTE; RIG = window.RIG.crea(A); vesti = prepara(A, RIG);
       const su = risolvi({ pel: [0, .969, 0], tor: [0, 1, 0], cur: 0, hip: [0, 0, 1], sho: [0, 0, 1], head: [0, 1, 0], face: [1, 0, 0], hR: { d: [.06, -1, .14], l: .985 }, hL: { d: [.06, -1, -.14], l: .985 }, fR: [0, .08, .1], fL: [0, .08, -.1], eR: [-1, 0, .3], eL: [-1, 0, -.3], kR: [1, 0, .08], kL: [1, 0, -.08], dR: [.1, -1, 0], dL: [.1, -1, 0], tR: [1, 0, .12], tL: [1, 0, -.12] });
       RIG.riferimento(RIG.matrici(vesti(scheletro(su), su, 'L', 0), new Float64Array(A.seg.length * 12)));
       gruppo = new THREE.Group(); scena.add(gruppo); D = window.DISEGNO.crea(null, A, RIG, { rend, scena: gruppo, sole }); D.tav = D.LATI.slice(0, 2).map(L => ({ rapporto: new Float32Array(RIG.N).fill(1), tab: L.tab.image.data })); D.F = [0, 1].map(() => new Float64Array(A.seg.length * 12));

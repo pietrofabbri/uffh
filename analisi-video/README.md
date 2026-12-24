@@ -8,6 +8,7 @@ Guarda un video o la fotocamera, disegna lo scheletro, conta le ripetizioni, mis
 | `esercizi.js` | Catalogo: famiglie, varianti, segnale che conta, soglie, inquadratura, controlli, profili di stile. **Si modifica qui.** |
 | `motore.js` | Da 33 punti del corpo a: ripetizioni, tenute (`POSE`), qualita' del flusso (`flusso`, `FLUSSO`), controlli (`CONTROLLI`), correzioni dal vivo (`istante`, `giudica`, `giudicaFlusso`, `VOCE`), divisione in serie (`tratti`), riconoscimento (`riconosci`). |
 | `app.js`, `index.html` | Pagina: video, fotocamera con voce, risultati, storico (`db`, collezioni `serie` e `helio`, copia in localStorage). |
+| `test.js` | Il test iniziale di uffh dentro l'Allenatore: riprende le 50 prove, le scale e l'omino di `../test-iniziale` (copiati in `omino/`). Tabella `CAM`: quali prove legge la fotocamera e come. Risultati nella collezione `tentativi`, stesso formato di `test-iniziale`; le prove con lo stesso esercizio e unita' vanno anche in `serie`. |
 | `muscoli.js` | 22 gruppi muscolari (con i nomi dell'atlante) e quanto lavora ognuno in ogni esercizio, da 0 a 1. Pesi assegnati a mano. |
 | `condizione.js` | Da serie, sforzo e giorni Helio a: serie equivalenti in 7 giorni, recupero, andamento della forza, sessioni con battito e kcal. Regole in testa al file. |
 | `helio.js` | Legge i CSV dell'export Zepp (HEARTRATE_AUTO, SLEEP, SPORT, ACTIVITY) o i giorni `helio/AAAA-MM-GG.json` di audio-to-text. |
@@ -18,6 +19,7 @@ Guarda un video o la fotocamera, disegna lo scheletro, conta le ripetizioni, mis
 | `modello/` | MediaPipe Pose (Apache 2.0), non nel repository: `strumenti/prepara-modello.sh`. |
 
 ## Strumenti
+- `assembla.sh DESTINAZIONE [privati]` mette insieme la pagina completa. Senza `privati` usa solo dati liberi (sito pubblico); con `privati` serve per la pagina privata. `modello/` va aggiunto con `prepara-modello.sh`. Dal repository la pagina non si apre direttamente: mancano `corpo/`, `omino/` e `modello/`.
 - `leggi.py USCITA FILE...` legge video o foto; poi `guarda.cjs USCITA/nome.json [esercizio]` stampa l'analisi.
 - `studia/scarica.py CARTELLA` riprende i filmati di studio da `studia/elenco.txt`; sigle: N `nr2003ms/exercise-videos`, T `Taha-Saleem-43/Excercise-DB`, C `namnq/workout-free-videos`, S `shreyanshsatvik/personal_trainer-using-mediapipe`, F `yuhonas/free-exercise-db`, Y `Manoj-2702/Yoga_Poses-Dataset`, Z `yoga107` in `Vishnu-patil26/ai-yoga-posture-companion`.
   Il nome dei file letti e' `esercizio~SIGLA~nome.json`; le foto Y e Z sono `yoga-<Asana>~Y~nome.jpg`.

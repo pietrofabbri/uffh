@@ -132,17 +132,20 @@ $('gira').onclick = async () => { if (cambio) return; davanti = !davanti; const 
   try { await apri(); }
   catch (e) { const p = perche(e); davanti = !davanti; salva(); try { await apri(); dimmi(p + ' Sono tornato all\'altra.', true); } catch (_) { dimmi(p, true); stop = true; } }
   if (stop) chiudi(); else { inScena(); ultimo = null; try { await pulisci(); } catch (_) {} } scritta(''); cambio = false; $('gira').disabled = false; };
-$('cam').onclick = async () => {
-  if (corr === 'auto') { dimmi('Per la correzione dal vivo scegli prima un esercizio dal menu qui sopra.', true); $('scelta').focus(); return; }
-  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (_) {} if (voce) parla('Preparo la fotocamera', true);
+/* prova = { es, annuncio, max, attesa }: chiamata dal test iniziale; allora non salva da sola e restituisce la misura */
+$('cam').onclick = () => dalVivo();
+async function dalVivo(prova) {
+  if (prova) mostra(prova.es);
+  if (corr === 'auto') { dimmi('Per la correzione dal vivo scegli prima un esercizio dal menu qui sopra.', true); $('scelta').focus(); return null; }
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (_) {} if (voce) parla(prova ? prova.annuncio + '. Preparo la fotocamera' : 'Preparo la fotocamera', true);
   try { localStorage.allenatore_chiede = Date.now(); } catch (_) {} dimmi('Sto chiedendo la fotocamera: se compare una richiesta, tocca «Consenti».');
   $('cam').disabled = true; try { if (!navigator.mediaDevices) throw { name: 'SenzaAccesso' }; const c = $('cartello').textContent; await apri(); try { delete localStorage.allenatore_chiede; } catch (_) {} if ($('cartello').textContent === c) dimmi(''); }
-  catch (e) { chiudi(); video.hidden = true; $('cam').disabled = false; dimmi(perche(e), true); return; }
+  catch (e) { chiudi(); video.hidden = true; $('cam').disabled = false; dimmi(perche(e), true); return null; }
   let blocco = null; try { blocco = await navigator.wakeLock.request('screen'); } catch (_) {}
   stop = false; modo = 'vivo'; ultimo = null; lettura = null; male = ''; $('esito').hidden = true; $('etich').textContent = ''; occupato(true); $('stato').textContent = 'Preparo il lettore, la prima volta scarica circa 9 MB…';
   try {
     video.hidden = false; inScena(); await lettore(true); await pulisci();
-    const e = E.PER_ID[corr], O = [], C = [], T = []; let fatte = 0, tp = performance.now(), ta = 0, pronto = false, bene = 0, detto = {}, ultimaVoce = 0, dura = {}, chiesto = 0, da0 = performance.now(), buone = 0; $('grande').hidden = false; $('grande').textContent = '0';
+    const e = E.PER_ID[corr], O = [], C = [], T = []; let fatte = 0, tp = performance.now(), ta = 0, pronto = false, bene = 0, detto = {}, ultimaVoce = 0, dura = {}, chiesto = 0, avanti = 0, da0 = performance.now(), buone = 0; $('grande').hidden = false; $('grande').textContent = '0';
     $('stato').textContent = 'Appoggia il telefono fermo, all\'altezza del bacino, e allontanati di circa 3 metri.'; const parti = t => { $('grande').textContent = t; };
     /* dice una correzione: non ripete la stessa prima di `ogni` secondi */
     const correggi = (x, t, ogni) => { scritta(x.dice, true); if (t - (detto[x.k] || -1e9) < ogni * 1000 || t - ultimaVoce < 2500) return; if (parla(x.dice)) { detto[x.k] = ultimaVoce = t; } };
@@ -160,16 +163,20 @@ $('cam').onclick = async () => {
         const inq = M.med(C.slice(-Math.round(fps * 3)).filter(Boolean).map(x => x.fronte)), nome = inq > .75 ? 'fronte' : inq < .45 ? 'lato' : 'tre quarti'; const ora = e.tipo !== 's' || !c || M.POSE[e.posa](c) || (typeof Riferimenti !== 'undefined' && Riferimenti[e.id]) ? M.istante(c, e.id, nome, typeof Riferimenti !== 'undefined' ? Riferimenti : null) : [];
         for (const k in dura) if (!ora.some(x => x.k === k)) delete dura[k]; for (const x of ora) dura[x.k] = dura[x.k] || t; const vecchio = ora.find(x => t - dura[x.k] > 1100); male = ora.filter(x => t - dura[x.k] > 350).map(x => x.ossa).join(''); if (vecchio) correggi(vecchio, t, 9); else if (e.tipo === 's' && !ora.length && $('avvisoVivo').className === 'male') { scritta('Bene, resta così'); if (t - ultimaVoce > 6000 && parla('Bene, resta così')) ultimaVoce = t; }
         if (O.length > 12 && t - ta > 300) { ta = t;
-          if (e.tipo === 'rip') { const r = M.analizza(d, e.id), R = r.rip.filter(x => x.chiusa); if (R.length > fatte) { fatte = R.length; parti(fatte); suona(660); const err = M.giudica(C, R, fatte - 1, e.id, nome); buone = err.length ? 0 : buone + 1; const x = err[0];
+          if (e.tipo === 'rip') { const r = M.analizza(d, e.id), R = r.rip.filter(x => x.chiusa); if (R.length > fatte) { fatte = R.length; avanti = t; parti(fatte); suona(660); const err = M.giudica(C, R, fatte - 1, e.id, nome); buone = err.length ? 0 : buone + 1; const x = err[0];
                 if (x && t - (detto[x.k] || -1e9) > 7000) { parla(fatte + '. ' + x.dice, true); detto[x.k] = ultimaVoce = t; } else parla(buone === 3 ? fatte + '. Ottimo così' : String(fatte), true); if (x) { scritta(x.dice, true); male = x.ossa; } else if (!vecchio) scritta(buone >= 3 ? 'Ottimo così' : ''); } }
-          else { const s = Math.floor(e.tipo === 's' ? (M.analizza(d, e.id).secondi || 0) : (t - T[0]) / 1000); if (s > fatte) { fatte = s; parti(s); if (s % 10 === 0 && parla(s + ' secondi')) ultimaVoce = t; }
+          else { const s = Math.floor(e.tipo === 's' ? (M.analizza(d, e.id).secondi || 0) : (t - T[0]) / 1000); if (s > fatte) { fatte = s; avanti = t; if (prova && prova.max && e.tipo === 's' && s >= prova.max) stop = true; parti(s); if (s % 10 === 0 && parla(s + ' secondi')) ultimaVoce = t; }
             if (e.tipo === 'flusso' && t - ultimaVoce > 9000) { const y = M.giudicaFlusso(C.slice(-Math.round(fps * 9)), fps, e.id)[0]; if (y) { male = ''; correggi(y, t, 20); } else scritta('Bene, continua'); } } }
+        /* nel test nessuno deve correre al telefono: quando smetti, si chiude da sola */
+        if (prova && fatte >= (e.tipo === 's' ? 3 : 1) && t - avanti > prova.attesa * 1000) stop = true;
       }
       await new Promise(r => setTimeout(r, Math.max(0, 1000 / 14 - (performance.now() - t)))); }
     lettura = O.length > 12 ? { w: video.videoWidth, h: video.videoHeight, fps: (T.length - 1) / (T[T.length - 1] - T[0]) * 1000, o: O } : null;
   } catch (err) { console.error(err); $('stato').textContent = 'Il lettore del corpo non si è avviato. Ricarica la pagina e riprova.'; }
-  while (cambio) await aspetta(100); chiudi(); try { blocco && blocco.release(); } catch (_) {} male = ''; scritta(''); torna(); occupato(false); if (lettura) { $('stato').textContent = 'Serie finita.'; parla('Serie finita', true); risultati(true); } mostra(corr, true);
-};
+  while (cambio) await aspetta(100); chiudi(); try { blocco && blocco.release(); } catch (_) {} male = ''; scritta(''); torna(); occupato(false);
+  if (prova) { const L = lettura; lettura = null; if (!/non si/.test($('stato').textContent)) $('stato').textContent = ''; mostra(corr); if (!L) return null; L.C = M.preparati(L); const r = M.analizza(L, corr), p = (r.rip || []).filter(x => x.chiusa !== false); r.durata = Math.round(L.o.length / L.fps); r.attivo = p.length ? p[p.length - 1].t - p[0].t + (r.ritmo || 0) : 0; return r; }
+  if (lettura) { $('stato').textContent = 'Serie finita.'; parla('Serie finita', true); risultati(true); } mostra(corr, true); return null;
+}
 
 /* ---- risultati */
 const ICO = { si: '<svg viewBox="0 0 20 20" class="si" aria-label="bene"><path d="M4 11l4 4 8-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', no: '<svg viewBox="0 0 20 20" class="no" aria-label="da correggere"><path d="M10 3v9M10 16.2v.3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>', boh: '<svg viewBox="0 0 20 20" aria-label="non misurato"><path d="M5 10h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>' };
@@ -249,7 +256,10 @@ $('helioF').onchange = async e => { const F = [...e.target.files]; e.target.valu
   let salvati = 0; if (db) for (const g of G) { try { await db.doc('helio/' + g.giorno).set(m.get(g.giorno)); salvati++; $('helioM').textContent = `Salvo: ${salvati} giorni su ${G.length}`; } catch (_) { break; } }
   $('helioM').textContent = `Letti ${G.length} giorni (${Object.keys(visti).join(', ')}), fino al ${data(G[G.length - 1].giorno + 'T12:00')}.${no ? ` ${no} file ignorati.` : ''}${db && salvati < G.length ? ' Alcuni giorni restano solo su questo dispositivo.' : ''}`; };
 
-(async () => { try { db = window.claude && claude.use ? await claude.use('db') : null; if (!db) return; const q = await db.collection('serie').get(); const m = new Map(storia.map(s => [s.id, s])); q.docs.forEach(d => { const x = d.data(); if (x && x.es) m.set(x.id, { ...x }); }); storia = [...m.values()]; locale(); elenco(); condizione();
+let dbOk; const dbPronto = new Promise(ok => { dbOk = ok; });
+window.Allenatore = { dimmi, dalVivo, parla, suona, db: dbPronto, esempio: () => { if (modo === 'esempio') mostra(corr, true); }, sveglia: () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (_) {} },
+  serie: async x => { storia = storia.filter(s => s.id !== x.id).concat(x); locale(); elenco(); condizione(); if (db) try { await db.doc('serie/' + x.id).set(x); } catch (_) {} } };
+(async () => { try { db = window.claude && claude.use ? await claude.use('db') : null; dbOk(db); if (!db) return; const q = await db.collection('serie').get(); const m = new Map(storia.map(s => [s.id, s])); q.docs.forEach(d => { const x = d.data(); if (x && x.es) m.set(x.id, { ...x }); }); storia = [...m.values()]; locale(); elenco(); condizione();
   const h = await db.collection('helio').get(); const k = new Map(helio.map(x => [x.giorno, x])); h.docs.forEach(d => { const x = d.data(); if (x && x.giorno) k.set(x.giorno, { ...x }); }); helio = [...k.values()].sort((a, b) => a.giorno < b.giorno ? -1 : 1); try { localStorage[CH] = JSON.stringify(helio); } catch (_) {} condizione(); } catch (_) {} })();
 
 let primo = 'squat'; try { if (E.PER_ID[localStorage.allenatore_es] || localStorage.allenatore_es === 'auto') primo = localStorage.allenatore_es; } catch (_) {}

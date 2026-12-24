@@ -289,7 +289,10 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     - [x] Allenatore video: 107 varianti, video e correzione dal vivo (2026-12-24, sezione 32, `analisi-video/`)
     - [x] 208 varianti, condizione dei muscoli, import Helio, fotocamera anteriore (2026-12-24, sezione 33)
     - [ ] Pesi dei muscoli e tempi di recupero da tarare sull'esperienza di Pietro
-    - [ ] Decidere se pubblicare su GitHub Pages (pubblica, solo dati liberi): permetterebbe il battito Helio in diretta
+    - [x] Test iniziale guidato con omino e fotocamera (2026-12-24, sezione 34)
+    - [ ] Fare le 23 prove rimaste
+    - [x] Versione pubblica su GitHub Pages, solo dati liberi (sezione 34)
+    - [ ] Battito Helio in diretta via Bluetooth nella versione pubblica
     - [ ] Provarlo su un telefono vero; tarare con Pietro tai chi, Anukalana e animal flow (servono suoi video)
     - [ ] Inviare i risultati dell'allenatore video alla mappa (`misura` nel catalogo)
     - [ ] Tarare i traguardi in `corpo-umano/misure.js`; decidere se il piano deve leggere la mappa

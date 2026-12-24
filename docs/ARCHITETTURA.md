@@ -1289,3 +1289,11 @@ Richiesta: analizzare video di molti esercizi e varianti «studiando» filmati, 
 - **Helio Strap**: solo tramite file dell'export Zepp. Sonno corto (<6 ore) o battito a riposo +5 rallentano il recupero stimato, solo se i dati hanno al massimo 2 giorni. Le kcal vengono da Helio se c'e' uno sport in quell'orario, altrimenti da MET e peso. HRV e stress non sono nell'export. Il battito in diretta via Bluetooth non e' possibile dentro un artefatto.
 - **Fotocamera anteriore**: corretta la scelta, il cambio dal vivo (il tasto era coperto dalla scena) e «Registra adesso», che apriva sempre quella posteriore.
 - **Dati iniziali** nella pagina privata: 11 serie del test del 22/12 e 19 giorni Helio (20/10-7/11). Il piano e la mappa restano scollegati.
+
+## 34. Il test iniziale dentro l'Allenatore video e sito pubblico (2026-12-24)
+
+- **Perche'**: Pietro vuole fare le 23 prove rimaste con la nuova pagina. `analisi-video/test.js` usa prove, scale e omino di `test-iniziale/` senza duplicarli nel repository; la regola per scegliere la prova successiva e' la stessa.
+- **Con la fotocamera**: 29 prove su 50 (12 delle 23 rimaste), tabella `CAM`. La serie si chiude da sola quando il conteggio non avanza (8-30 secondi secondo la prova), cosi' non si corre al telefono. Le altre vanno a tempo, o seguendo l'omino. Il valore letto si puo' sempre correggere.
+- **Sforzo**: «Quanto ne avevi ancora?» diventa 10, 8, 6 o 4 nella collezione `serie` (10 meno le ripetizioni rimaste, circa). Scelta nostra.
+- **Dati**: collezione `tentativi` della pagina privata, inizializzata con le 13 prove del 22/12. La vecchia pagina «Test iniziale uffh» ha una raccolta separata e non riceve le prove nuove.
+- **Sito pubblico**: approvato da Pietro il 24/12. `deploy-web.yml` su `main` prende `analisi-video/` dal branch `test-iniziale` e lo pubblica in `/uffh/allenatore/`, solo con dati liberi. Li' non c'e' database: i risultati restano nel browser, separati da quelli della pagina privata. Se il passo fallisce, l'app Flutter viene pubblicata lo stesso.
