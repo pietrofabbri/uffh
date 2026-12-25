@@ -1297,3 +1297,17 @@ Richiesta: analizzare video di molti esercizi e varianti «studiando» filmati, 
 - **Sforzo**: «Quanto ne avevi ancora?» diventa 10, 8, 6 o 4 nella collezione `serie` (10 meno le ripetizioni rimaste, circa). Scelta nostra.
 - **Dati**: collezione `tentativi` della pagina privata, inizializzata con le 13 prove del 22/12. La vecchia pagina «Test iniziale uffh» ha una raccolta separata e non riceve le prove nuove.
 - **Sito pubblico**: approvato da Pietro il 24/12. `deploy-web.yml` su `main` prende `analisi-video/` dal branch `test-iniziale` e lo pubblica in `/uffh/allenatore/`, solo con dati liberi. Li' non c'e' database: i risultati restano nel browser, separati da quelli della pagina privata. Se il passo fallisce, l'app Flutter viene pubblicata lo stesso.
+
+## 35. L'omino come maestro, misura rapida e profilo (2026-12-25)
+
+- **Da dove nasce**: i commenti di Pietro alle 20 prove del 24/12. La serie si chiudeva da sola, 11 prove su 23 non avevano la fotocamera, quando non riconosceva non diceva niente, il corvo contava 5 s su 20.
+- **`segui.js`**: nessun video d'esempio. Le pose 3D dell'omino danno il bersaglio; 23 angoli (articolazioni, inclinazioni rispetto alla verticale, sguardo) con tolleranze di 22-45 gradi. Ogni parte (due braccia, due gambe, busto) ha il suo colore. Verso destro/sinistro scelto da solo.
+  - Ripetizioni: proiezione sulla direzione tra i due istanti piu' lontani del ciclo, con soglia misurata sulla corsa di quella persona; per i cicli a piu' passaggi si segue la fase con programmazione dinamica.
+  - Tenute: partono se la posizione somiglia, oppure se la persona e' ferma e piu' vicina alla posizione che all'inizio; poi il riferimento e' la persona stessa. Punti persi: il tempo continua.
+  - Dove non basta: «Spaccata, isometrie» (tensione invisibile: conta i giri dell'omino), prove in cui i piedi si staccano di pochi centimetri, onda vertebrale (vede la testa e il busto, non la singola vertebra), respiro naturale (resta a mano).
+- **Misura rapida**: 12 prove, circa 20 minuti con i riposi, in cinque qualita' (forza, flessibilita', equilibrio, abilita', respiro). Una prova fatta negli ultimi 28 giorni non si ripete. Le percentuali sono la distanza da un traguardo proposto da Claude, non un punteggio validato.
+- **Flessibilita'**: tre prove nuove (`fl-spalle`, `fl-apertura`, `fl-accosciata`) piu' la pinza, con l'angolo misurato dalla fotocamera (campo `angolo` in `tentativi`). Errore atteso 10-15 gradi.
+- **Gradini nuovi**: `loto-pratica` (mezzo loto, 1-3 minuti per lato, anche ogni giorno) e `loto-tre-quarti` (secondo piede sul polpaccio) tra mezzo loto e loto; `corvo-alto` tra corvo e gru. Occhi aperti e chiusi ora sono una scala sola, «Equilibrio su una gamba».
+- **Omino**: animal flow con kick-through continuo; onda vertebrale con il nuovo parametro di posa `ond` (meta' schiena in anticipo sull'altra).
+- **Campi nuovi in `tentativi`**: `daRifare`, `angolo`, `camera`/`senzaCamera`, `consigli`, `corretto`.
+

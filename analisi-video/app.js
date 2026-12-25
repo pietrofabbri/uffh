@@ -33,6 +33,14 @@ function scheletro(P, rett, col, sp, male) {
   const c = P[0], s = Math.hypot((P[11][0] - P[12][0]) * rett[2], (P[11][1] - P[12][1]) * rett[3]), t = Math.hypot((P[11][0] - P[23][0]) * rett[2], (P[11][1] - P[23][1]) * rett[3]), r = Math.max(s * .3, t * .19);
   g.beginPath(); g.arc(X(0), Y(0), r, 0, 7); g.lineWidth = sp; g.strokeStyle = col; g.stroke();
 }
+/* corpo colorato parte per parte: verde a posto, giallo quasi, rosso da correggere, grigio non visto. Il tratto cambia anche spessore, per chi distingue male i colori */
+const COL = { ok: '#3ddc6e', quasi: '#ffd23c', male: '#ff4433', boh: '#c9c9c9' }, OSSA_DI = { bs: [[11, 13], [13, 15]], bd: [[12, 14], [14, 16]], gs: [[23, 25], [25, 27], [27, 31], [27, 29]], gd: [[24, 26], [26, 28], [28, 32], [28, 30]], t: [[11, 12], [11, 23], [12, 24], [23, 24]] };
+let parti3 = null, giusto3 = false;
+function scheletroParti(P, rett, sp) {
+  const X = i => rett[0] + P[i][0] * rett[2], Y = i => rett[1] + P[i][1] * rett[3]; g.lineCap = g.lineJoin = 'round';
+  for (const giro of [0, 1]) for (const p in OSSA_DI) { const st = parti3[p]; g.lineWidth = (st === 'male' ? 2.1 : st === 'boh' ? .8 : 1.5) * sp + (giro ? 0 : 4); g.strokeStyle = giro ? (giusto3 ? COL.ok : COL[st]) : 'rgba(0,0,0,.4)'; g.beginPath(); for (const [a, b] of OSSA_DI[p]) { g.moveTo(X(a), Y(a)); g.lineTo(X(b), Y(b)); } g.stroke(); }
+  const t = Math.hypot((P[11][0] - P[23][0]) * rett[2], (P[11][1] - P[23][1]) * rett[3]); g.beginPath(); g.arc(X(0), Y(0), Math.max(t * .19, sp * 3), 0, 7); g.lineWidth = sp * 1.5; g.strokeStyle = giusto3 ? COL.ok : COL.boh; g.stroke();
+}
 const colore = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function rettVideo() { const W = tela.width, H = tela.height, a = (video.videoWidth || 16) / (video.videoHeight || 9), w = Math.min(W, H * a), h = w / a; return [(W - w) / 2, (H - h) / 2, w, h]; }
 
@@ -49,7 +57,8 @@ function disegna(ora) {
     const W = tela.width, H = tela.height, s = Math.min(W * .8 / es0.a, H * .74), w = s * es0.a; g.fillStyle = colore('--riga'); if (es0.t) g.fillRect(0, H * .1 + s * es0.t / 1000 + (H * .8 - s) / 2 + 8 * k, W, 3 * k);
     scheletro(P, [(W - w) / 2, H * .1 + (H * .8 - s) / 2, w, s], colore('--ink'), 7 * k);
   } else if (modo === 'film' && lettura) { const f = lettura.o[Math.round(video.currentTime * lettura.fps)]; if (f) scheletro(f.l, rettVideo(), '#ffd23c', sp); }
-  else if ((modo === 'legge' || modo === 'vivo') && ultimo) scheletro(ultimo.l, rettVideo(), modo === 'vivo' && !male ? '#7fd6ff' : '#ffd23c', sp, male);
+  else if (modo === 'vivo' && ultimo && parti3) scheletroParti(ultimo.l, rettVideo(), sp);
+  else if ((modo === 'legge' || modo === 'vivo') && ultimo) scheletro(ultimo.l, rettVideo(), modo === 'vivo' && !male ? (verdeOra ? COL.ok : '#7fd6ff') : '#ffd23c', sp, male);
 }
 function torna() { video.pause(); video.hidden = true; $('scena').className = ''; $('grande').hidden = true; modo = 'esempio'; }
 
@@ -66,9 +75,13 @@ async function lettore(leggero) {
 /* un fotogramma nero fa dimenticare dov'era la persona: senza, il lettore puo' restare agganciato al punto sbagliato */
 async function pulisci() { for (let i = 0; i < 10; i++) { uscita = null; await pose.send({ image: nero }); if (!(uscita && uscita.poseLandmarks)) return; } }
 const quadro = document.createElement('canvas');
+/* il lettore e' addestrato su persone in piedi: se non trova nessuno (verticale, corvo, corpo a terra) gli si gira l'immagine, e poi si rigirano i punti */
+let girata = 0;
 async function leggi() {
-  const w = video.videoWidth, h = video.videoHeight, k = Math.min(1, LATO / Math.max(w, h)); quadro.width = Math.round(w * k); quadro.height = Math.round(h * k); quadro.getContext('2d').drawImage(video, 0, 0, quadro.width, quadro.height);
-  uscita = null; await pose.send({ image: quadro }); const r = uscita && uscita.poseLandmarks ? { l: uscita.poseLandmarks.map(a => [a.x, a.y, a.z, a.visibility]), w: uscita.poseWorldLandmarks.map(a => [a.x, a.y, a.z]) } : null; ultimo = r; return r;
+  const w = video.videoWidth, h = video.videoHeight, k = Math.min(1, LATO / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k), st = girata % 2, x = quadro.getContext('2d'); quadro.width = st ? b : a; quadro.height = st ? a : b;
+  if (girata) { x.translate(quadro.width / 2, quadro.height / 2); x.rotate(girata * Math.PI / 2); x.drawImage(video, -a / 2, -b / 2, a, b); x.setTransform(1, 0, 0, 1, 0, 0); } else x.drawImage(video, 0, 0, a, b);
+  uscita = null; await pose.send({ image: quadro }); const G = [(u, v) => [u, v], (u, v) => [v, 1 - u], (u, v) => [1 - u, 1 - v], (u, v) => [1 - v, u]][girata], GW = [(u, v) => [u, v], (u, v) => [v, -u], (u, v) => [-u, -v], (u, v) => [-v, u]][girata];
+  const r = uscita && uscita.poseLandmarks ? { l: uscita.poseLandmarks.map(q => [...G(q.x, q.y), q.z, q.visibility]), w: uscita.poseWorldLandmarks.map(q => [...GW(q.x, q.y), q.z]) } : null; ultimo = r; return r;
 }
 const vai = t => new Promise(ok => { const fine = () => { clearTimeout(z); video.removeEventListener('seeked', fine); ok(); }, z = setTimeout(fine, 3000); video.addEventListener('seeked', fine); video.currentTime = t; });
 const occupato = si => { tasti(); document.body.classList.toggle('vivo', si && modo === 'vivo'); $('carica').disabled = $('cam').disabled = $('registra').disabled = si; $('ferma').hidden = !si; $('fila2').hidden = modo === 'legge' && si; $('avanza').hidden = !si || modo === 'vivo'; };
@@ -134,17 +147,20 @@ $('gira').onclick = async () => { if (cambio) return; davanti = !davanti; const 
   if (stop) chiudi(); else { inScena(); ultimo = null; try { await pulisci(); } catch (_) {} } scritta(''); cambio = false; $('gira').disabled = false; };
 /* prova = { es, annuncio, max, attesa }: chiamata dal test iniziale; allora non salva da sola e restituisce la misura */
 $('cam').onclick = () => dalVivo();
-async function dalVivo(prova) {
-  if (prova) mostra(prova.es);
-  if (corr === 'auto') { dimmi('Per la correzione dal vivo scegli prima un esercizio dal menu qui sopra.', true); $('scelta').focus(); return null; }
-  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (_) {} if (voce) parla(prova ? prova.annuncio + '. Preparo la fotocamera' : 'Preparo la fotocamera', true);
+let verdeOra = false;
+async function accendi(annuncio) {
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (_) {} if (voce) parla(annuncio, true);
   try { localStorage.allenatore_chiede = Date.now(); } catch (_) {} dimmi('Sto chiedendo la fotocamera: se compare una richiesta, tocca «Consenti».');
-  $('cam').disabled = true; try { if (!navigator.mediaDevices) throw { name: 'SenzaAccesso' }; const c = $('cartello').textContent; await apri(); try { delete localStorage.allenatore_chiede; } catch (_) {} if ($('cartello').textContent === c) dimmi(''); }
-  catch (e) { chiudi(); video.hidden = true; $('cam').disabled = false; dimmi(perche(e), true); return null; }
+  $('cam').disabled = true; try { if (!navigator.mediaDevices) throw { name: 'SenzaAccesso' }; const c = $('cartello').textContent; await apri(); try { delete localStorage.allenatore_chiede; } catch (_) {} if ($('cartello').textContent === c) dimmi(''); return true; }
+  catch (e) { chiudi(); video.hidden = true; $('cam').disabled = false; dimmi(perche(e), true); return false; }
+}
+async function dalVivo() {
+  if (corr === 'auto') { dimmi('Per la correzione dal vivo scegli prima un esercizio dal menu qui sopra.', true); $('scelta').focus(); return null; }
+  if (!await accendi('Preparo la fotocamera')) return null;
   let blocco = null; try { blocco = await navigator.wakeLock.request('screen'); } catch (_) {}
   stop = false; modo = 'vivo'; ultimo = null; lettura = null; male = ''; $('esito').hidden = true; $('etich').textContent = ''; occupato(true); $('stato').textContent = 'Preparo il lettore, la prima volta scarica circa 9 MB…';
   try {
-    video.hidden = false; inScena(); await lettore(true); await pulisci();
+    video.hidden = false; inScena(); girata = 0; parti3 = null; verdeOra = false; await lettore(true); await pulisci();
     const e = E.PER_ID[corr], O = [], C = [], T = []; let fatte = 0, tp = performance.now(), ta = 0, pronto = false, bene = 0, detto = {}, ultimaVoce = 0, dura = {}, chiesto = 0, avanti = 0, da0 = performance.now(), buone = 0; $('grande').hidden = false; $('grande').textContent = '0';
     $('stato').textContent = 'Appoggia il telefono fermo, all\'altezza del bacino, e allontanati di circa 3 metri.'; const parti = t => { $('grande').textContent = t; };
     /* dice una correzione: non ripete la stessa prima di `ogni` secondi */
@@ -161,21 +177,63 @@ async function dalVivo(prova) {
         O.push(q); C.push(c); T.push(t); const fps = T.length > 3 ? (T.length - 1) / (T[T.length - 1] - T[0]) * 1000 : 8, d = { w: video.videoWidth, h: video.videoHeight, fps, o: O, C };
         /* errori di postura visibili adesso: si colorano subito, si dicono se durano piu' di un secondo */
         const inq = M.med(C.slice(-Math.round(fps * 3)).filter(Boolean).map(x => x.fronte)), nome = inq > .75 ? 'fronte' : inq < .45 ? 'lato' : 'tre quarti'; const ora = e.tipo !== 's' || !c || M.POSE[e.posa](c) || (typeof Riferimenti !== 'undefined' && Riferimenti[e.id]) ? M.istante(c, e.id, nome, typeof Riferimenti !== 'undefined' ? Riferimenti : null) : [];
-        for (const k in dura) if (!ora.some(x => x.k === k)) delete dura[k]; for (const x of ora) dura[x.k] = dura[x.k] || t; const vecchio = ora.find(x => t - dura[x.k] > 1100); male = ora.filter(x => t - dura[x.k] > 350).map(x => x.ossa).join(''); if (vecchio) correggi(vecchio, t, 9); else if (e.tipo === 's' && !ora.length && $('avvisoVivo').className === 'male') { scritta('Bene, resta così'); if (t - ultimaVoce > 6000 && parla('Bene, resta così')) ultimaVoce = t; }
+        verdeOra = !!c && !ora.length && (e.tipo !== 's' || M.POSE[e.posa](c)); for (const k in dura) if (!ora.some(x => x.k === k)) delete dura[k]; for (const x of ora) dura[x.k] = dura[x.k] || t; const vecchio = ora.find(x => t - dura[x.k] > 1100); male = ora.filter(x => t - dura[x.k] > 350).map(x => x.ossa).join(''); if (vecchio) correggi(vecchio, t, 9); else if (e.tipo === 's' && !ora.length && $('avvisoVivo').className === 'male') { scritta('Bene, resta così'); if (t - ultimaVoce > 6000 && parla('Bene, resta così')) ultimaVoce = t; }
         if (O.length > 12 && t - ta > 300) { ta = t;
           if (e.tipo === 'rip') { const r = M.analizza(d, e.id), R = r.rip.filter(x => x.chiusa); if (R.length > fatte) { fatte = R.length; avanti = t; parti(fatte); suona(660); const err = M.giudica(C, R, fatte - 1, e.id, nome); buone = err.length ? 0 : buone + 1; const x = err[0];
                 if (x && t - (detto[x.k] || -1e9) > 7000) { parla(fatte + '. ' + x.dice, true); detto[x.k] = ultimaVoce = t; } else parla(buone === 3 ? fatte + '. Ottimo così' : String(fatte), true); if (x) { scritta(x.dice, true); male = x.ossa; } else if (!vecchio) scritta(buone >= 3 ? 'Ottimo così' : ''); } }
-          else { const s = Math.floor(e.tipo === 's' ? (M.analizza(d, e.id).secondi || 0) : (t - T[0]) / 1000); if (s > fatte) { fatte = s; avanti = t; if (prova && prova.max && e.tipo === 's' && s >= prova.max) stop = true; parti(s); if (s % 10 === 0 && parla(s + ' secondi')) ultimaVoce = t; }
+          else { const s = Math.floor(e.tipo === 's' ? (M.analizza(d, e.id).secondi || 0) : (t - T[0]) / 1000); if (s > fatte) { fatte = s; avanti = t; parti(s); if (s % 10 === 0 && parla(s + ' secondi')) ultimaVoce = t; }
             if (e.tipo === 'flusso' && t - ultimaVoce > 9000) { const y = M.giudicaFlusso(C.slice(-Math.round(fps * 9)), fps, e.id)[0]; if (y) { male = ''; correggi(y, t, 20); } else scritta('Bene, continua'); } } }
-        /* nel test nessuno deve correre al telefono: quando smetti, si chiude da sola */
-        if (prova && fatte >= (e.tipo === 's' ? 3 : 1) && t - avanti > prova.attesa * 1000) stop = true;
       }
       await new Promise(r => setTimeout(r, Math.max(0, 1000 / 14 - (performance.now() - t)))); }
     lettura = O.length > 12 ? { w: video.videoWidth, h: video.videoHeight, fps: (T.length - 1) / (T[T.length - 1] - T[0]) * 1000, o: O } : null;
   } catch (err) { console.error(err); $('stato').textContent = 'Il lettore del corpo non si è avviato. Ricarica la pagina e riprova.'; }
   while (cambio) await aspetta(100); chiudi(); try { blocco && blocco.release(); } catch (_) {} male = ''; scritta(''); torna(); occupato(false);
-  if (prova) { const L = lettura; lettura = null; if (!/non si/.test($('stato').textContent)) $('stato').textContent = ''; mostra(corr); if (!L) return null; L.C = M.preparati(L); const r = M.analizza(L, corr), p = (r.rip || []).filter(x => x.chiusa !== false); r.durata = Math.round(L.o.length / L.fps); r.attivo = p.length ? p[p.length - 1].t - p[0].t + (r.ritmo || 0) : 0; return r; }
   if (lettura) { $('stato').textContent = 'Serie finita.'; parla('Serie finita', true); risultati(true); } mostra(corr, true); return null;
+}
+
+/* ---- dal vivo seguendo l'omino (test iniziale e percorsi). Non si ferma mai da sola: finisce quando tocchi «Finito».
+   P = { nome, M: modello di segui.js, es, tempo, vista, soglia, u, misura, giriOmino(), stato(st) } */
+async function seguiVivo(P) {
+  if (P.es) mostra(P.es); if (!await accendi(P.nome + '. Preparo la fotocamera')) return null; let blocco = null; try { blocco = await navigator.wakeLock.request('screen'); } catch (_) {}
+  stop = false; modo = 'vivo'; ultimo = null; lettura = null; male = ''; girata = 0; parti3 = null; giusto3 = false; $('esito').hidden = true; $('etich').textContent = ''; document.body.classList.add('guida'); occupato(true); $('ferma').textContent = 'Finito'; $('stato').textContent = ''; const S = Segui.sessione(P.M), out = { conta: 0, secondi: 0, consigli: {}, misura: null, durata: 0, tentativi: 0 };
+  const num = n => { $('grande').hidden = false; $('grande').innerHTML = n + `<small>${P.u}${P.soglia ? ', traguardo ' + P.soglia : ''}</small>`; }; num(0);
+  let agg = 0; const piu = () => { if (P.M.tenuta) { S.forza(); parla('Va bene, conto da adesso', true); } else { agg++; suona(660); } }; $('forza').onclick = piu; $('forza').textContent = P.M.tenuta ? 'Conta comunque' : 'Aggiungi 1'; $('forza').hidden = false;
+  try {
+    video.hidden = false; inScena(); scritta('Preparo il lettore, la prima volta ci mette un po\''); await lettore(false); await pulisci(); let pieno = true, lat = [];
+    const O = [], T = [], Mi = []; let t0 = performance.now(), visto = 0, cieco = 0, ultimaVoce = 0, detto = {}, da = null, k0 = null, conta = 0, sec = 0, arrivato = false, benvenuto = false, primo = 0, ultimoGiro = 0, simile = 0, tEng = 0, r = null, inquadra = 0, benePrima = 0, tp = t0;
+    const di = (x, t, k, ogni) => { if (t - (detto[k] || -1e9) < ogni * 1000 || t - ultimaVoce < 2600) return; if (parla(x)) detto[k] = ultimaVoce = t; };
+    while (!stop) {
+      if (cambio || !video.videoWidth) { await aspetta(100); continue; } const t = performance.now(), q = await leggi(), d = performance.now() - t;
+      if (pieno && lat.push(d) === 14) { lat.sort((a, b) => a - b); if (lat[7] > 150) { pieno = false; await lettore(true); await pulisci(); } }   /* telefono lento: modello leggero */
+      const vis = q ? [11, 12, 23, 24, 25, 26].reduce((s, i) => s + q.l[i][3], 0) / 6 : 0; if (vis > .55) { cieco = 0; visto = t; } else if (!cieco) cieco = t;
+      if (cieco && t - cieco > 1600) { cieco = t; girata = [0, 2, 1, 3][([0, 2, 1, 3].indexOf(girata) + 1) % 4]; await pulisci(); }
+      const st = S.dai(vis > .3 ? q : null, t); parti3 = st.parti; giusto3 = st.giusto; O.push(q); T.push(t); if (st.scarto !== null && st.scarto < 1.3) { simile = O.length; if (!primo) primo = t; }
+      /* quanto: secondi tenuti, secondi in movimento o ripetizioni */
+      if (st.evento === 'giro') ultimoGiro = t; let n;
+      if (P.M.tenuta) { sec = st.secondi; n = Math.floor(st.fase === 'tiene' ? st.ora || 0 : sec); }
+      else { if (P.M.invisibile) conta = P.giriOmino(); else if (P.es && t - tEng > 300 && O.length > 12) { tEng = t; const fps = (T.length - 1) / (T[T.length - 1] - T[0]) * 1000; r = M.analizza({ w: video.videoWidth, h: video.videoHeight, fps, o: O }, P.es); conta = r.rip.filter(x => x.chiusa).length; } else if (!P.es) conta = st.conta;
+        if (conta > (k0 || 0)) ultimoGiro = t; n = conta + agg; if (P.tempo) { sec = primo && ultimoGiro ? (Math.min(t, ultimoGiro + P.M.durata * 1000 / (P.M.simmetrico ? 2 : 1)) - primo) / 1000 : 0; n = Math.floor(sec); } }
+      if (P.misura && q && st.fase === 'tiene') Mi.push(Segui.MISURE[P.misura.k](Segui.misure(q.w), q.w));
+      if (n !== k0) { num(n); if (P.tempo) { if (n && n % 10 === 0 && n > (k0 || 0)) { if (parla(n + ' secondi', true)) ultimaVoce = t; } } else if (n > (k0 || 0)) { suona(660); if (parla(String(n), true)) ultimaVoce = t; } k0 = n; }
+      if (P.soglia && !arrivato && n >= P.soglia) { arrivato = true; suona(990); parla('Traguardo raggiunto. Continua finché la forma tiene, poi tocca finito.', true); ultimaVoce = t; }
+      /* che cosa dire adesso: sempre qualcosa quando non va, mai uno stop */
+      const fuori = M.campo(q && q.l), pr = t - t0; let msg = '', brutto = false;
+      if (!q || vis < .3) { msg = st.fase === 'tiene' ? 'Ti vedo male, ma continuo a contare' : 'Non ti vedo: ' + P.inquadra; if (t - (visto || t0) > 3000) di(msg, t, 'vedo', 14); }
+      else if (st.evento === 'parti') { msg = st.tua ? 'Conto da adesso' : 'Ci sei, conto'; out.tentativi++; parla(msg, true); suona(880); ultimaVoce = t; }
+      else if (st.evento === 'lasciata') { msg = 'Posizione lasciata a ' + Math.floor(st.ultima) + ' secondi'; parla(msg + '. Se vuoi riprova, altrimenti tocca finito.', true); ultimaVoce = t; }
+      else if (st.evento === 'corta' && !P.es) { msg = 'Movimento corto: non l\'ho contato'; di(msg, t, 'corta', 6); }
+      else if (fuori && pr < 25000 && !(st.fase === 'tiene') && !conta) { msg = fuori; brutto = true; di(fuori, t, 'campo', 6); }
+      else if (st.consiglio && (st.scarto < 1.7 || P.M.tenuta)) { if (!da || da.k !== st.consiglio.k) da = { k: st.consiglio.k, t }; if (t - da.t > 900) { msg = st.consiglio.dice; brutto = true; out.consigli[msg] = (out.consigli[msg] || 0) + 1; if (t - da.t > 1300) di(msg, t, da.k, 9); } }
+      else { da = null; if (st.giusto) { msg = 'Così va bene'; if (!benePrima) benePrima = t; if (t - benePrima > 1500) di('Così va bene', t, 'bene', 20); } else if (st.fase === 'cerca' && P.M.tenuta) { msg = 'Mettiti come l\'omino'; if (pr > 6000) di(msg, t, 'come', 15); } }
+      if (!st.giusto) benePrima = 0; if (msg || !da) { if (msg !== $('avvisoVivo').textContent) scritta(msg, brutto); $('avvisoVivo').classList.toggle('bene', st.giusto && !brutto); }
+      P.stato && P.stato(st); await new Promise(z => setTimeout(z, Math.max(0, 1000 / 15 - (performance.now() - t))));
+    }
+    /* la coda in cui vai al telefono non conta */
+    const fps = T.length > 3 ? (T.length - 1) / (T[T.length - 1] - T[0]) * 1000 : 8, o = O.slice(0, Math.max(simile + Math.round(fps), 1)); out.durata = Math.round((performance.now() - t0) / 1000); out.vista = null; out.ctrl = [];
+    if (P.es && o.length > 12) try { const e = E.PER_ID[P.es], y = M.analizza({ w: video.videoWidth, h: video.videoHeight, fps, o }, P.es); out.vista = y.inquadratura || null; out.ctrl = (y.ctrl || []).filter(x => !x.saltato); out.ritmo = y.ritmo || null; if (e.tipo === 'rip' && !P.M.tenuta && !P.M.invisibile) conta = y.conta || 0; } catch (_) {}
+    out.conta = conta + agg; out.secondi = Math.floor(sec); if (Mi.length > 4) { Mi.sort((a, b) => a - b); out.misura = Math.round(Mi[Math.floor(Mi.length * (P.misura.piu ? .8 : .2))]); } out.fps = +fps.toFixed(1); out.leggero = !pieno;
+  } catch (err) { console.error(err); $('stato').textContent = 'Il lettore del corpo non si è avviato. Ricarica la pagina e riprova, oppure falla senza fotocamera.'; out.rotto = true; }
+  while (cambio) await aspetta(100); chiudi(); try { blocco && blocco.release(); } catch (_) {} parti3 = null; girata = 0; $('forza').hidden = true; $('ferma').textContent = 'Finito'; $('avvisoVivo').classList.remove('bene'); document.body.classList.remove('guida'); scritta(''); torna(); occupato(false); return out.rotto ? null : out;
 }
 
 /* ---- risultati */
@@ -257,7 +315,7 @@ $('helioF').onchange = async e => { const F = [...e.target.files]; e.target.valu
   $('helioM').textContent = `Letti ${G.length} giorni (${Object.keys(visti).join(', ')}), fino al ${data(G[G.length - 1].giorno + 'T12:00')}.${no ? ` ${no} file ignorati.` : ''}${db && salvati < G.length ? ' Alcuni giorni restano solo su questo dispositivo.' : ''}`; };
 
 let dbOk; const dbPronto = new Promise(ok => { dbOk = ok; });
-window.Allenatore = { dimmi, dalVivo, parla, suona, db: dbPronto, esempio: () => { if (modo === 'esempio') mostra(corr, true); }, sveglia: () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (_) {} },
+window.Allenatore = { dimmi, seguiVivo, parla, suona, db: dbPronto, esempio: () => { if (modo === 'esempio') mostra(corr, true); }, sveglia: () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (_) {} },
   serie: async x => { storia = storia.filter(s => s.id !== x.id).concat(x); locale(); elenco(); condizione(); if (db) try { await db.doc('serie/' + x.id).set(x); } catch (_) {} } };
 (async () => { try { db = window.claude && claude.use ? await claude.use('db') : null; dbOk(db); if (!db) return; const q = await db.collection('serie').get(); const m = new Map(storia.map(s => [s.id, s])); q.docs.forEach(d => { const x = d.data(); if (x && x.es) m.set(x.id, { ...x }); }); storia = [...m.values()]; locale(); elenco(); condizione();
   const h = await db.collection('helio').get(); const k = new Map(helio.map(x => [x.giorno, x])); h.docs.forEach(d => { const x = d.data(); if (x && x.giorno) k.set(x.giorno, { ...x }); }); helio = [...k.values()].sort((a, b) => a.giorno < b.giorno ? -1 : 1); try { localStorage[CH] = JSON.stringify(helio); } catch (_) {} condizione(); } catch (_) {} })();

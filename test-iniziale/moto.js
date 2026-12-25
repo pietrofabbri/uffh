@@ -12,7 +12,7 @@ var MOTO = (() => {
   const lungo = v => Math.sqrt(v.reduce((s, x) => s + x * x, 0));
   function media(L) { // [[posa, peso]...]
     const c = L[L.length >> 1][0], o = { ...c }; let W = 0; for (const [, w] of L) W += w;
-    for (const k of ['cur', 'mR', 'mL', 'rialzo']) o[k] = L.reduce((s, [p, w]) => s + p[k] * w, 0) / W;
+    for (const k of ['cur', 'ond', 'mR', 'mL', 'rialzo']) o[k] = L.reduce((s, [p, w]) => s + (p[k] || 0) * w, 0) / W;
     for (const k of PUNTI) { const s = [0, 0, 0]; for (const [p, w] of L) for (let i = 0; i < 3; i++) s[i] += p[k][i] * w / W; o[k] = s; }
     for (const k of DIREZIONI) { const s = [0, 0, 0]; for (const [p, w] of L) for (let i = 0; i < 3; i++) s[i] += p[k][i] * w / W; o[k] = V.len(s) > .3 ? V.norm(s) : c[k]; }
     return o;

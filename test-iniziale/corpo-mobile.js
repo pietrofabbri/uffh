@@ -72,7 +72,7 @@ const qv = (q, v) => { const u = [q[0], q[1], q[2]], t = V.mul(V.cross(u, v), 2)
 // ------------------------------------------------------------ tronco
 function colonna(p) {
   const av = V.norm(V.cross(p.tor, V.norm(V.lerp(p.hip, p.sho, .5))));
-  const punto = t => { const c = limita(t, 0, 1); return V.add(V.add(p.pel, V.mul(p.tor, CORPO.schiena * t)), V.mul(av, -p.cur * 4 * c * (1 - c))); };
+  const punto = t => { const c = limita(t, 0, 1); return V.add(V.add(p.pel, V.mul(p.tor, CORPO.schiena * t)), V.mul(av, -p.cur * 4 * c * (1 - c) - (p.ond || 0) * Math.sin(2 * Math.PI * c))); };
   const quadro = t => { const su = V.norm(V.sub(punto(t + .03), punto(t - .03))), d = V.perp(V.gira(p.hip, p.sho, limita(t, 0, 1)), su); return { su, d, av: V.cross(su, d) }; };
   return { punto, quadro };
 }
@@ -205,7 +205,7 @@ function radice(p) { // centro di rotazione di ogni arto
   return { hR: V.add(S, V.mul(tq.d, CORPO.spalla)), hL: V.sub(S, V.mul(tq.d, CORPO.spalla)), fR: V.add(B, V.mul(pq.d, CORPO.anca)), fL: V.sub(B, V.mul(pq.d, CORPO.anca)) };
 }
 function mescola(a, b, t, alza) {
-  const o = { cur: a.cur + (b.cur - a.cur) * t, mR: a.mR + (b.mR - a.mR) * t, mL: a.mL + (b.mL - a.mL) * t, rialzo: a.rialzo + (b.rialzo - a.rialzo) * t };
+  const o = { cur: a.cur + (b.cur - a.cur) * t, ond: (a.ond || 0) + ((b.ond || 0) - (a.ond || 0)) * t, mR: a.mR + (b.mR - a.mR) * t, mL: a.mL + (b.mL - a.mL) * t, rialzo: a.rialzo + (b.rialzo - a.rialzo) * t };
   for (const k of PUNTI) o[k] = V.lerp(a[k], b[k], t);
   for (const k of DIREZIONI) o[k] = V.gira(a[k], b[k], t);
   // Una mano o un piede in aria non va in linea retta: gira intorno alla spalla o all'anca.
@@ -219,7 +219,7 @@ function mescola(a, b, t, alza) {
   return o;
 }
 function specchia(p) {
-  const m = v => [v[0], v[1], -v[2]], o = { cur: p.cur, pel: m(p.pel), mR: p.mL, mL: p.mR, rialzo: p.rialzo };
+  const m = v => [v[0], v[1], -v[2]], o = { cur: p.cur, ond: p.ond || 0, pel: m(p.pel), mR: p.mL, mL: p.mR, rialzo: p.rialzo };
   for (const k of ['tor', 'head', 'face']) o[k] = m(p[k]);
   for (const k of ['hip', 'sho']) o[k] = V.mul(m(p[k]), -1);
   for (const c of ['h', 'f', 'e', 'k', 'd', 't', 'p']) { o[c + 'R'] = m(p[c + 'L']); o[c + 'L'] = m(p[c + 'R']); }

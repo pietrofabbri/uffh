@@ -133,9 +133,16 @@ var POSE = (() => {
   // ---- acrobazie: bear, poi crab
   const orso = (dx, a, b, c, d) => P(Object.assign({}, PRONO, { pel: [-.12 + dx, .56, 0], tor: [.995, .06, 0], hR: [.35 + a, .033, .2], hL: [.35 + b, .033, -.2], fR: [-.5 + c, .14, .12], fL: [-.5 + d, .14, -.12], k: [.5, -1, 0], t: [.6, -.8, 0], e: [-.8, 0, .5] }));
   const gra = (dx, a, b, c, d) => P({ pel: [0 + dx, .38, 0], tor: [-.87, .49, 0], head: [-.5, .87, 0], face: [.9, .5, 0], hR: [-.42 + a, .033, .24], hL: [-.42 + b, .033, -.24], fR: [.46 + c, .08, .14], fL: [.46 + d, .08, -.14], k: [.1, 1, 0], d: [1, 0, 0], e: [-1, 0, .2], t: [1, 0, 0] });
-  A['acrobazie-animal-flow'] = { ciclico: true, cam: { az: .5, el: .25, dist: 3.26, c: [0, .42, 0] }, scena: {}, quadri: [
-    [orso(0, 0, 0, 0, 0), .9, 'Bear', 'in', { taglio: true }], [orso(.08, .16, 0, 0, .16), .8, 'Mano destra, piede sinistro', 'out', { alza: ['hR', 'fL'] }], [orso(.16, .16, .16, .16, .16), .8, 'Mano sinistra, piede destro', 'in', { alza: ['hL', 'fR'] }], [orso(.08, 0, .16, .16, 0), .8, 'Indietro', 'out', { alza: ['hR', 'fL'] }], [orso(0, 0, 0, 0, 0), .8, 'Indietro', 'in', { alza: ['hL', 'fR'] }],
-    [gra(0, 0, 0, 0, 0), .9, 'Crab, pancia in su', 'in', { taglio: true }], [gra(.07, .12, .02, .02, .12), .8, 'Mano destra, piede sinistro', 'out', { alza: ['hR', 'fL'] }], [gra(.14, .14, .14, .14, .14), .8, 'Mano sinistra, piede destro', 'in', { alza: ['hL', 'fR'] }], [gra(.07, .02, .12, .12, .02), .8, 'Indietro', 'out', { alza: ['hR', 'fL'] }], [gra(0, 0, 0, 0, 0), .8, 'Indietro', 'in', { alza: ['hL', 'fR'] }]] };
+// il granchio girato di mezzo giro: dal kick-through ci si arriva rotolando attorno al corpo, con la testa sempre dalla stessa parte
+  const mezzoGiro = p => { const o = Object.assign({}, p); for (const k of [...'hfekdt'].flatMap(c => [c + 'R', c + 'L']).concat(['pR', 'pL', 'pel', 'tor', 'head', 'face', 'hip', 'sho'])) if (Array.isArray(o[k])) o[k] = [-o[k][0], o[k][1], -o[k][2]]; return o; };
+  const granchio = (...q) => { const o = mezzoGiro(gra(...q)); for (const k of ['pel', 'hR', 'hL', 'fR', 'fL']) o[k] = V.add(o[k], [0, 0, -.3]); return Object.assign(o, { dR: V.norm([-.2, 0, -1]), dL: V.norm([-.2, 0, -1]) }); }; // la mano sinistra resta il perno: il corpo le passa di fianco
+  // kick-through: mano sinistra e piede destro a terra, il petto si apre a destra, la gamba sinistra passa sotto e calcia
+  const kick = x => P({ pel: [-.05, .4, x ? .0 : -.02], tor: [.74, .67, -.04], hip: [-.46, .85, .2], sho: [-.48, .87, .05], cur: .02, head: [.8, .6, .1], face: [.1, .05, 1], hL: [.42, .033, -.12], dL: [.4, 0, -1], eL: [-.3, .1, -1], hR: [.12, .76, .2], dR: [.4, .5, .5], eR: [-1, .3, .3], fR: [-.4, .14, 0], tR: [.5, -.82, .3], kR: [.2, .7, .9], fL: x ? { d: [.1, -.28, 1], l: .985 } : [-.14, .2, .14], tL: x ? [.1, .5, 1] : [.3, -.5, .8], kL: [.1, 1, .2] });
+  A['acrobazie-animal-flow'] = { ciclico: true, cam: { az: .5, el: .25, dist: 3.4, c: [0, .42, 0] }, scena: {}, quadri: [
+    [orso(0, 0, 0, 0, 0), .9, 'Bestia', 'in'], [orso(.08, .16, 0, 0, .16), .8, 'Mano destra, piede sinistro', 'out', { alza: ['hR', 'fL'] }], [orso(.16, .16, .16, .16, .16), .8, 'Mano sinistra, piede destro', 'in', { alza: ['hL', 'fR'] }], [orso(.08, 0, .16, .16, 0), .8, 'Indietro', 'out', { alza: ['hR', 'fL'] }], [orso(0, 0, 0, 0, 0), .8, 'Indietro', 'in', { alza: ['hL', 'fR'] }],
+    [kick(0), 1, 'Stacca la mano destra, il ginocchio sinistro passa sotto', 'in'], [kick(1), .8, 'Calcia: kick-through', 'out'], [kick(0), .8, 'Richiama la gamba', 'in'],
+    [granchio(0, 0, 0, 0, 0), 1.3, 'Granchio, pancia in su', 'in', { alza: ['fR', 'fL'] }], [granchio(.07, .12, .02, .02, .12), .8, 'Mano destra, piede sinistro', 'out', { alza: ['hR', 'fL'] }], [granchio(.14, .14, .14, .14, .14), .8, 'Mano sinistra, piede destro', 'in', { alza: ['hL', 'fR'] }], [granchio(.07, .02, .12, .12, .02), .8, 'Indietro', 'out', { alza: ['hR', 'fL'] }], [granchio(0, 0, 0, 0, 0), .8, 'Indietro', 'in', { alza: ['hL', 'fR'] }],
+    [kick(0), 1.3, 'Torna sotto', 'out', { alza: ['fR', 'fL'] }]] };
 
   // ---- tai chi
   const morbido = { h: { d: [.12, -1, .34], l: .93 }, d: [.3, -1, 0] };
@@ -164,8 +171,15 @@ var POSE = (() => {
   // ---- yoga
   const suk = P(siede);
   A['yo-respiro'] = { tieni: 0, cam: { az: 1, el: .22, dist: 2.64, c: [.05, .42, 0] }, scena: {}, quadri: [[suk, 1.5, 'Seduto, respiro naturale', '']] };
-  const quad = (cur, pel, tor, head, face) => P({ pel, tor, cur, head, face, h: [.42, .033, .18], d: [1, 0, 0], e: [-1, 0, .3], f: [-.47, .08, .12], t: [-1, -.1, 0], k: [.5, -1, 0] });
-  A['yo-onda'] = { cam: { az: .2, el: .16, dist: 2.73, c: [0, .42, 0] }, scena: {}, quadri: [[quad(-.055, [-.06, .53, 0], [.992, .125, 0], [.72, .7, 0], [.8, .6, 0]), 3.6, 'Ventre: il petto si apre', 'in'], [quad(.1, [-.05, .53, 0], [.99, .13, 0], [.75, -.65, 0], [-.5, -.85, 0]), 3.6, 'Cresta: la schiena si arrotonda', 'out']] };
+const quad = (cur, ond, pel, tor, head, face) => P({ pel, tor, cur, ond, head, face, h: [.42, .033, .18], d: [1, 0, 0], e: [-1, 0, .3], f: [-.47, .08, .12], t: [-1, -.1, 0], k: [.5, -1, 0] });
+  // l'onda parte dal coccige e arriva alla testa per ultima: cur = quanto si curva, ond = quale meta' della schiena e' gia' partita
+  A['yo-onda'] = { cam: { az: .2, el: .16, dist: 2.73, c: [0, .42, 0] }, scena: {}, quadri: [
+    [quad(.1, 0, [-.05, .53, 0], [.99, .13, 0], [.75, -.65, 0], [-.5, -.85, 0]), 1.3, 'Per ultima la testa si lascia andare', 'out'],
+    [quad(.02, -.038, [-.055, .53, 0], [.992, .125, 0], [.8, -.6, 0], [-.4, -.9, 0]), 1.4, 'Il coccige sale, la testa aspetta', 'in'],
+    [quad(-.05, -.012, [-.06, .53, 0], [.992, .125, 0], [.98, -.1, 0], [.15, -1, 0]), 1.3, 'Scendono ombelico e sterno', 'in'],
+    [quad(-.055, 0, [-.06, .53, 0], [.992, .125, 0], [.72, .7, 0], [.8, .6, 0]), 1.3, 'Per ultima la testa si alza', 'in'],
+    [quad(.02, .038, [-.055, .53, 0], [.99, .13, 0], [.75, .65, 0], [.75, .5, 0]), 1.4, 'Il coccige rientra, la testa aspetta', 'out'],
+    [quad(.095, .012, [-.05, .53, 0], [.99, .13, 0], [.98, .05, 0], [.3, -.95, 0]), 1.3, 'Salgono ombelico e sterno', 'out']] };
   const X = .35, monta = { f: [X, .08, .09], t: [1, 0, 0] };
   const mont = P(Object.assign({}, monta, { pel: [X, .969, 0] })), alto = P(Object.assign({}, monta, { pel: [X, .969, 0], h: { d: [-.04, 1, -.05], l: .999 }, d: [0, 1, 0], e: [0, 0, 1], head: [-.1, 1, 0], face: [1, .4, 0] }));
   const aperte = P(Object.assign({}, monta, { pel: [X, .969, 0], h: { d: [.1, .1, 1], l: .999 }, d: [0, 0, 1], e: [0, -1, .2] }));
@@ -185,6 +199,12 @@ var POSE = (() => {
   A['yo-guerriero'] = { tieni: 1, cam: { az: -.3, el: .1, dist: 4.05, c: [0, .75, 0] }, scena: {}, quadri: [[P(Object.assign({}, g2, { pel: [-.02, .72, 0], kR: [-.6, 0, 1], face: [0, 0, 1] })), 2, 'Gambe larghe, braccia aperte', 'in'], [P(Object.assign({}, g2, { pel: [-.13, .6, 0] })), 2.2, 'Piega il ginocchio e tieni', 'out']] };
   const pas = { pel: [-.4, .12, 0], f: [.456, .085, .07], t: [.15, 1, 0], k: [0, 1, 0] };
   A['yo-pinza'] = { tieni: 1, cam: { az: .35, el: .16, dist: 3.4, c: [0, .54, 0] }, scena: {}, quadri: [[P(Object.assign({}, pas, { h: { d: [.05, 1, 0], l: .999 }, d: [0, 1, 0], e: [0, 0, 1] })), 2.4, 'Allungati', 'in'], [P(Object.assign({}, pas, { pel: [-.376, .12, 0], tor: [.8, .6, 0], cur: .05, head: [.9, .3, 0], face: [.45, -.9, 0], h: [.38, .19, .1], d: [1, -.1, 0], e: [0, .1, 1] })), 3, 'Piegati e resta', 'out']] };
+
+  // ================= misure di flessibilita'
+  A['fl-spalle'] = { tieni: 2, cam: { az: .12, el: .1, dist: 4.9, c: [0, 1.08, 0] }, scena: {}, quadri: [[P({ f: [0, .08, .12] }), 1.6, 'In piedi, costole basse', 'in'], [P({ f: [0, .08, .12], h: { d: [1, .15, .12], l: .99 }, d: [1, .1, 0], e: [0, -.4, 1] }), 1.6, 'Sali davanti a te', 'in'], [P({ f: [0, .08, .12], h: { d: [-.02, 1, .02], l: .999 }, d: [0, 1, 0], e: [0, 0, 1] }), 2, 'Braccia tese in alto, senza inarcare la schiena', 'out']] };
+  const div = { pel: [-.2, .12, 0], f: { d: [.62, -.03, .78], l: .9995 }, t: [.1, 1, .12], k: [0, 1, 0] };
+  A['fl-apertura'] = { tieni: 1, cam: { az: 1.35, el: .24, dist: 3.4, c: [.05, .4, 0] }, scena: {}, quadri: [[P(Object.assign({}, div, { h: [.02, .1, .26], d: [1, -.2, 0], e: [-1, 0, .4] })), 1.8, 'Seduto alto sulle ossa del bacino', 'in'], [P(Object.assign({}, div, { tor: [.2, .98, 0], h: [.2, .06, .2], d: [1, 0, 0], e: [-.4, .1, 1] })), 2.2, 'Apri le gambe fin dove vanno, resta', 'out']] };
+  A['fl-accosciata'] = { tieni: 1, cam: { az: .3, el: .12, dist: 3.9, c: [0, .75, 0] }, scena: {}, quadri: [[P({ f: [0, .08, .19], t: [1, 0, .35], k: [1, 0, .45] }), 1.8, 'Piedi alle spalle', 'in'], [P({ f: [0, .08, .19], t: [1, 0, .35], k: [1, 0, .55], pel: [-.21, .3, 0], tor: [.55, .84, 0], cur: .02, head: [.2, 1, 0], h: { d: [1, .15, -.12], l: .97 }, d: [1, .1, 0], e: [0, -1, .3] }), 2.4, 'Scendi in fondo, talloni a terra, resta', 'out']] };
 
   // ================= gradini del secondo giro
   const X1 = { pel: [-.02, 1.03, 0], tor: [.35, -.937, 0], head: [.35, -.93, 0], face: [-.93, -.35, 0], h: [.27, .033, .21], e: [-.3, .3, .9], d: [1, 0, 0], f: [-.72, .57, .09], t: [.5, -.85, 0], k: [.5, -.8, 0], rialzo: .42 };
@@ -210,6 +230,8 @@ var POSE = (() => {
   const lc = Object.assign({}, siede, { kR: [.8, -.45, .7], kL: [.8, -.45, -.7], fR: [.22, .14, -.15], tR: [-.1, .15, -1], fL: [.28, .175, .15], tL: [-.1, .15, 1] });
   A['loto-assistito'] = { tieni: 1, cam: { az: 1.1, el: .42, dist: 2.55, c: [.05, .38, 0] }, scena: {}, quadri: [[P(Object.assign({}, loto, { hR: [.26, .3, -.05], hL: [.2, .32, -.12], dR: [.2, -.3, -1], dL: [.6, -.3, .3] })), 1.8, 'Il primo piede', 'in'], [P(Object.assign({}, lc, { h: [.27, .33, .1], d: [.6, -.5, -.2] })), 2, 'Il secondo, con le mani', 'out']] };
   A['loto-completo'] = { tieni: 1, cam: { az: 1.1, el: .42, dist: 2.55, c: [.05, .38, 0] }, scena: {}, quadri: [[P(Object.assign({}, lc, { h: [.27, .33, .1], d: [.6, -.5, -.2] })), 1.8, 'Sistema i piedi', 'in'], [P(Object.assign({}, lc, { h: [.34, .21, .3], d: [.8, -.45, .1] })), 1.6, 'Lascia le mani e resta', 'out']] };
+A['loto-pratica'] = { tieni: 1, cam: { az: 1.1, el: .42, dist: 2.55, c: [.05, .38, 0] }, scena: {}, quadri: A['loto-half-attivo'].quadri.map((q, i) => i ? [P(Object.assign({}, loto, { h: [.3, .23, .28] })), 1.8, 'Mani sulle ginocchia, resta', 'out'] : q) };
+  A['loto-tre-quarti'] = { tieni: 1, cam: { az: 1.1, el: .42, dist: 2.55, c: [.05, .38, 0] }, scena: {}, quadri: [[P(Object.assign({}, loto, { hR: [.26, .3, -.05], hL: [.2, .32, -.12], dR: [.2, -.3, -1], dL: [.6, -.3, .3] })), 1.8, 'Il primo piede sulla coscia', 'in'], [P(Object.assign({}, siede, { kR: [.8, -.35, .7], kL: [.8, -.35, -.7], fR: [.22, .16, -.16], tR: [-.1, .12, -1], fL: [.3, .13, .125], tL: [0, .05, 1], h: [.3, .25, .27] })), 2, 'Il secondo solo sul polpaccio, resta', 'out']] };
   const iso = { fR: [.5, .085, .09], tR: [.6, .8, 0], kR: [.6, 1, 0], fL: [-.96, .08, -.1], tL: [-1, -.1, 0], kL: [.2, -1, 0], h: [.12, .28, .27], d: [.9, -.2, 0], e: [-.9, .1, .3] };
   const isoG = P(Object.assign({}, iso, { pel: [-.22, .38, 0], tor: [.62, .78, 0], cur: -.02, head: [.6, .8, 0], face: [.8, -.5, 0] }));
   A['spaccata-isometrie'] = { cam: { az: .3, el: .16, dist: 3.5, c: [-.18, .42, 0] }, scena: { tappeto: -.2, blocchi: [.13, .24] }, quadri: [[isoG, 3, 'Molla e respira', 'in'], [Object.assign({}, isoG, { pel: [-.22, .4, 0] }), 1, 'Trascina i piedi verso il centro', 'out'], [Object.assign({}, isoG, { pel: [-.22, .4, 0] }), 6, 'Tieni la tensione', 'out']] };
@@ -220,6 +242,7 @@ var POSE = (() => {
   const crA = P(Object.assign({}, cr, { pel: [-.2, .4, 0], tor: [.9, .3, 0], cur: .1, f: [-.22, .15, .09], t: [.7, -.7, .2] }));
   A['crow-pose-completo'] = { tieni: 1, cam: { az: .55, el: .14, dist: 2.9, c: [.03, .4, 0] }, scena: {}, quadri: [[crA, 1.8, 'Accovacciato, ginocchia sui tricipiti', 'in'], [P(Object.assign({}, cr, { pel: [.03, .56, 0], tor: [.95, -.2, 0], cur: .12, f: [-.11, .33, .05], t: [-.6, -.7, 0] })), 1.8, 'Peso avanti, piedi su, tieni', 'out']] };
   A['crane-pose'] = { tieni: 2, cam: { az: .55, el: .14, dist: 3.1, c: [.03, .48, 0] }, scena: {}, quadri: [[crA, 1.8, 'Accovacciato, ginocchia alte', 'in'], [P(Object.assign({}, cr, { pel: [-.06, .47, 0], tor: [.93, .05, 0], cur: .12, f: [-.2, .17, .08], t: [.45, -.88, .15] })), 1.4, 'Porta il peso sulle mani', ''], [P(Object.assign({}, cr, { pel: [-.035, .73, 0], tor: [.89, -.45, 0], cur: .16, f: [-.07, .45, .05], t: [-.6, -.7, 0], k: [1, -.4, .35] })), 2, 'Distendi le braccia e tieni', 'out']] };
+A['corvo-alto'] = { tieni: 2, cam: { az: .55, el: .14, dist: 3, c: [.03, .44, 0] }, scena: {}, quadri: [[crA, 1.8, 'Accovacciato, ginocchia alte sui tricipiti', 'in'], [P(Object.assign({}, cr, { pel: [.03, .56, 0], tor: [.95, -.2, 0], cur: .12, f: [-.11, .33, .05], t: [-.6, -.7, 0] })), 1.6, 'Corvo', 'out'], [P(Object.assign({}, cr, { pel: [0, .645, 0], tor: [.93, -.33, 0], cur: .15, f: [-.09, .39, .05], t: [-.6, -.7, 0], k: [1, -.25, .45] })), 2, 'Spingi il pavimento, gomiti quasi tesi, tieni', 'out']] };
   const cw = { fL: [.12, .08, -.08], tL: [1, 0, 0], kL: [1, 0, 0], e: [-.6, .2, .8], d: [1, 0, 0] };
   A['acrobazie-cartwheel-prep'] = { cam: { az: .4, el: .14, dist: 4.4, c: [.05, .75, 0] }, scena: { tappeto: .1 }, quadri: [
     [P(Object.assign({}, cw, { pel: [-.08, .82, 0], tor: [.3, .95, 0], h: { d: [.4, .91, .1], l: .98 }, d: [.3, 1, 0], e: [0, 0, 1], fR: [-.62, .15, .1], tR: [.45, -.9, 0], kR: [.6, -.6, 0] })), 2.2, 'Affondo, braccia alte', 'in'],

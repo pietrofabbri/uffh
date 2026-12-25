@@ -290,7 +290,10 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     - [x] 208 varianti, condizione dei muscoli, import Helio, fotocamera anteriore (2026-12-24, sezione 33)
     - [ ] Pesi dei muscoli e tempi di recupero da tarare sull'esperienza di Pietro
     - [x] Test iniziale guidato con omino e fotocamera (2026-12-24, sezione 34)
-    - [ ] Fare le 23 prove rimaste
+    - [x] Secondo giro del test: 20 prove (2026-12-24)
+    - [x] Omino come maestro, corpo verde/rosso, misura rapida e profilo (2026-12-25, sezione 35)
+    - [ ] Completare la misura rapida: 7 prove (flessibilita', occhi chiusi, rematore, respiro)
+    - [ ] Tarare le tolleranze di `segui.js` sulle prime serie vere di Pietro
     - [x] Versione pubblica su GitHub Pages, solo dati liberi (sezione 34)
     - [ ] Battito Helio in diretta via Bluetooth nella versione pubblica
     - [ ] Provarlo su un telefono vero; tarare con Pietro tai chi, Anukalana e animal flow (servono suoi video)

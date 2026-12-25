@@ -153,7 +153,7 @@ const POSE = {
   danzatore: c => c.piediP > .8 && Math.max(c.ginS, c.ginD) > 145 && Math.min(c.ginS, c.ginD) < 135 && c.busto < 80
 };
 function tenuta(C, fps, posa) {
-  const ok = C.map(c => c ? (POSE[posa](c) ? 1 : 0) : NaN); let best = [0, -1], i0 = -1, buco = 0; const B = Math.round(fps * .7);
+  const ok = C.map(c => c ? (POSE[posa](c) ? 1 : 0) : NaN); let best = [0, -1], i0 = -1, buco = 0; const B = Math.round(fps * 1.6);
   ok.forEach((v, i) => { if (v === 1) { if (i0 < 0) i0 = i; buco = 0; if (i - i0 > best[1] - best[0]) best = [i0, i]; } else if (i0 >= 0 && ++buco > B) i0 = -1; });
   return best[1] < 0 ? null : { da: best[0], a: best[1], s: (best[1] - best[0] + 1) / fps };
 }
