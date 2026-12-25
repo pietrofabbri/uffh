@@ -40,7 +40,7 @@ I dati che usano anche T, N, Z stanno in `*-privati.*` (ignorati da git) e servo
 - Varianti aggiunte il 24/12 (circa 100): regole controllate su un corpo simulato; solo una ventina anche su foto o video. Molte di calistenia e yoga non hanno materiale di prova. Deboli: boxe, crunch-raccolto, crunch-laterale, mob-pinza, trazioni-larghe, scapole-sbarra.
 - Condizione muscolare: stima. Serie frazionarie e soglie settimanali da Pelland e altri (Sports Medicine); pesi dei muscoli e dimezzamento della fatica (30 ore) sono scelte nostre, da tarare. `strumenti/verifica-condizione.cjs`: 253 controlli.
 
-- `node strumenti/verifica-segui.cjs /cartella/pose`: 78 controlli su un corpo simulato (4 giri o 22 s per ogni prova, tenute tremanti e con punti persi) e 19 serie vere: 10 esatte, 18 entro una. Guerriero II: riconosciuto in 20 foto su 20. Mai provato su un telefono vero.
+- `node strumenti/verifica-segui.cjs /cartella/pose`: 87 controlli su un corpo simulato (4 giri o 22 s per ogni prova, tenute tremanti e con punti persi) e 19 serie vere: 10 esatte, 18 entro una. Guerriero II: riconosciuto in 20 foto su 20. Mai provato su un telefono vero.
 
 ## Trappole
 - La prova dal vivo del test (`seguiVivo`) non si ferma MAI da sola: richiesta esplicita di Pietro. Se non riconosce qualcosa lo dice e continua; c'e' sempre «Conta comunque» o «Aggiungi 1».

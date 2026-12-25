@@ -5,7 +5,8 @@
 'use strict';
 const G = 180 / Math.PI, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(a[0], a[1], a[2]) || 1e-9;
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], fra = (a, b) => Math.acos(Math.max(-1, Math.min(1, dot(a, b) / len(a) / len(b)))) * G, med = a => { const b = a.filter(Number.isFinite).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : NaN; };
-/* grandezze: nome, parte del corpo, tolleranza in gradi (misurata su video veri: vedi strumenti/verifica-segui.cjs) */
+/* gom e gin = quanto e' piegato (0 = teso); anc = angolo busto-coscia (180 = aperto); spa, bra, ava, cos, sti = da giu' (0) in su; apr e lar = da di lato (0).
+   grandezze: nome, parte del corpo, tolleranza in gradi (misurata su video veri: vedi strumenti/verifica-segui.cjs) */
 const GR = [
   ['gomS', 'bs', 32], ['spaS', 'bs', 30], ['braS', 'bs', 30], ['avaS', 'bs', 38], ['aprS', 'bs', 42],
   ['gomD', 'bd', 32], ['spaD', 'bd', 30], ['braD', 'bd', 30], ['avaD', 'bd', 38], ['aprD', 'bd', 42],
@@ -18,7 +19,7 @@ function misure(W) { /* W: punti 11-16, 23-28 */
   const sp = mid(W[11], W[12]), an = mid(W[23], W[24]), tr = sub(sp, an), as = sub(W[12], W[11]), ab = sub(W[24], W[23]), o = [];
   for (const [s, g, p, a, k, c, f] of [[11, 13, 15, 23, 25, 27, -1], [12, 14, 16, 24, 26, 28, 1]]) {
     const br = sub(W[g], W[s]), av = sub(W[p], W[g]), co = sub(W[k], W[a]), st = sub(W[c], W[k]);
-    const B = [180 - fra(br, av), fra(sub(W[a], W[s]), br), fra(br, GIU), fra(av, GIU), fra(br, [as[0] * f, as[1] * f, as[2] * f])], L = [180 - fra(co, st), fra(sub(W[s], W[a]), co), fra(co, GIU), fra(st, GIU), fra(co, [ab[0] * f, ab[1] * f, ab[2] * f])];
+    const B = [fra(br, av), fra(sub(W[a], W[s]), br), fra(br, GIU), fra(av, GIU), fra(br, [as[0] * f, as[1] * f, as[2] * f])], L = [fra(co, st), fra(sub(W[s], W[a]), co), fra(co, GIU), fra(st, GIU), fra(co, [ab[0] * f, ab[1] * f, ab[2] * f])];
     o.push(B, L);
   }
   const n = cross(as, tr); return [...o[0], ...o[2], ...o[1], ...o[3], fra(tr, [0, -1, 0]), 90 - Math.asin(Math.max(-1, Math.min(1, -n[1] / len(n)))) * G, W[0] ? fra(sub(W[0], mid(W[7], W[8])), GIU) : 90];
@@ -43,7 +44,7 @@ function modello(anim, MOTO, scheletro) {
   return { tenuta: false, F, A, B, w, W, invisibile: corsa < 1.2, corsa, durata: m.durata, simmetrico: sim < .2 && muove > sim * 1.5, aFasi: giri !== 3, semplice: qd.length === 2 };
 }
 /* scarto di ogni parte: 1 = al limite della tolleranza. vis = visibilita' dei punti (facoltativa) */
-function scarti(f, t, vis) { const P = {}, C = {}; for (let k = 0; k < N; k++) { const p = GR[k][1], x = Math.abs(f[k] - t[k]) / GR[k][2]; (C[p] ||= []).push(x); } for (const p in C) { if (p === 'c') continue; const s = C[p].sort((a, b) => b - a); P[p] = p === 't' ? Math.max(s[0], s[1] * .8) : (s[0] + s[1] + s[2]) / 3; } return P; }
+function scarti(f, t, vis) { const P = {}, C = {}; for (let k = 0; k < N; k++) { const p = GR[k][1], x = Math.abs(f[k] - t[k]) / GR[k][2]; (C[p] ||= []).push(x); } for (const p in C) { if (p === 'c') continue; const s = C[p].sort((a, b) => b - a); P[p] = p === 't' ? Math.max(s[0], s[1] * .8) : Math.max((s[0] + s[1] + s[2]) / 3, s[0] * .8); } return P; }
 const PV = { bs: [11, 13, 15], bd: [12, 14, 16], gs: [23, 25, 27], gd: [24, 26, 28], t: [11, 12, 23, 24] };
 function visibili(l) { const o = {}; for (const p in PV) o[p] = Math.min(...PV[p].map(i => l[i][3])); return o; }
 const totale = (P, v) => { let s = 0, w = 0; for (const p in P) { const q = v ? Math.max(.15, Math.min(1, v[p])) : 1; s += P[p] * q; w += q; } return s / w; };
@@ -74,7 +75,7 @@ function sessione(M, opz) {
     /* verso: dritto o a specchio, deciso a maggioranza nei primi istanti e poi tenuto */
     const a = vicino(f, M, v, 0), b = vicino(f, M, v, 1); if (st.fase !== 'tiene' && !(st.conta > 0)) { voti[0] = voti[0] * .97 + a.e; voti[1] = voti[1] * .97 + b.e; } const spec = !M.simmetrico && voti[1] < voti[0] ? 1 : 0, x = spec ? b : a, g = x.g, vv = spec ? { bs: v.bd, bd: v.bs, gs: v.gd, gd: v.gs, t: v.t } : v; st.spec = spec; st.scarto = x.e; st.fasi = x.x.i; st.u = x.x.u;
     const mostra = {}; for (const p in x.P) { const q = spec ? { bs: 'bd', bd: 'bs', gs: 'gd', gd: 'gs', t: 't' }[p] : p; mostra[q] = vv[p] < .3 ? 'boh' : x.P[p] < 1 ? 'ok' : x.P[p] < 1.35 ? 'quasi' : 'male'; } st.parti = mostra;
-    const visti = Object.values(mostra).filter(p => p !== 'boh'); st.giusto = visti.length >= 2 && visti.every(p => p === 'ok') || (x.e < .62 && !visti.includes('male'));
+    const visti = Object.values(mostra).filter(p => p !== 'boh'); st.giusto = visti.length >= 2 && visti.every(p => p === 'ok') || (x.e < .62 && Object.entries(x.P).every(([p, y]) => y < 1.1 || vv[p] < .3));
     if (M.tenuta) tieni(f, g, x, vv, t); else if (M.aFasi) perFasi(g, x, vv, t); else giri(g, x, vv, t); return st;
   }
   function tieni(f, g, x, v, t) {
@@ -95,7 +96,7 @@ function sessione(M, opz) {
   /* il segnale va da 0 (inizio) a 1 (fondo) sull'omino; ogni persona ha la sua corsa, percio' la soglia si misura su di te */
   const Y = [];
   function giri(g, x, v, t) {
-    if (x.e > 2.1) return; /* sta facendo altro: va al telefono, si sistema */
+    if (x.e > 2.8) return; /* sta facendo altro: va al telefono, si sistema */
     let s = 0; for (let k = 0; k < N; k++) s += M.w[k] * (g[k] - M.A[k]); s /= M.W; fc = fc === null ? s : fc * .35 + s * .65; s = st.segnale = fc; st.fase = 'corso'; Y.push(s); if (Y.length > 2400) Y.shift();
     const o = Y.slice().sort((a, b) => a - b), corsa = o[Math.floor(o.length * .95)] - o[Math.floor(o.length * .05)], so = Math.max(.2, Math.min(.6, corsa * .45)); st.corsa = corsa;
     let n = 0, dir = 0, hi = Y[0], lo = Y[0], base = Y[0]; for (const y of Y) { if (dir >= 0) { hi = Math.max(hi, y); if (hi - y > so) { if (dir > 0 || hi - base > so) n++; dir = -1; lo = y; } } if (dir <= 0) { lo = Math.min(lo, y); if (y - lo > so) { dir = 1; hi = y; } } }

@@ -1310,4 +1310,4 @@ Richiesta: analizzare video di molti esercizi e varianti «studiando» filmati, 
 - **Gradini nuovi**: `loto-pratica` (mezzo loto, 1-3 minuti per lato, anche ogni giorno) e `loto-tre-quarti` (secondo piede sul polpaccio) tra mezzo loto e loto; `corvo-alto` tra corvo e gru. Occhi aperti e chiusi ora sono una scala sola, «Equilibrio su una gamba».
 - **Omino**: animal flow con kick-through continuo; onda vertebrale con il nuovo parametro di posa `ond` (meta' schiena in anticipo sull'altra).
 - **Campi nuovi in `tentativi`**: `daRifare`, `angolo`, `camera`/`senzaCamera`, `consigli`, `corretto`.
-
+- **Il confronto corregge anche l'omino**: gli scarti sistematici con persone vere hanno mostrato che nel guerriero II la tibia davanti era inclinata di oltre 40 gradi; ora e' verticale e le 20 foto vere risultano verdi. Restano scarti sistematici da valutare con Pietro nel pike (angolo tra braccia e busto) e nello squat bulgaro (braccia).
