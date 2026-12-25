@@ -298,6 +298,9 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     - [ ] Battito Helio in diretta via Bluetooth nella versione pubblica
     - [ ] Provarlo su un telefono vero; tarare con Pietro tai chi, Anukalana e animal flow (servono suoi video)
     - [x] Sedute A/B/C con riscaldamento, misura e dosi, obiettivi e percorsi (2026-12-25, sezione 36)
+    - [x] Flessibilità dei muscoli, mobilità articolare, obiettivi impostabili (2026-12-25, sezione 37)
+    - [ ] Esercizi guidati per le direzioni che ne sono prive: rotazioni della spalla, torace, collo, tallone al gluteo, punta del piede, polso verso il palmo
+    - [ ] Provare l'inclinometro su un telefono vero
     - [ ] Tarare tempi e dosi dopo il primo giro A/B/C
     - [ ] Guidare i gradini oltre l'app: stacchi dal muro, salita con slancio, ruota, spaccata completa
     - [ ] Decidere se unire il piano tai chi di 46 giorni
