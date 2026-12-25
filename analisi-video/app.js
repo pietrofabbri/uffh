@@ -215,7 +215,7 @@ async function seguiVivo(P) {
         if (conta > (k0 || 0)) ultimoGiro = t; n = conta + agg; if (P.tempo) { sec = primo && ultimoGiro ? (Math.min(t, ultimoGiro + P.M.durata * 1000 / (P.M.simmetrico ? 2 : 1)) - primo) / 1000 : 0; n = Math.floor(sec); } }
       if (P.misura && q && st.fase === 'tiene') Mi.push(Segui.MISURE[P.misura.k](Segui.misure(q.w), q.w));
       if (n !== k0) { num(n); if (P.tempo) { if (n && n % 10 === 0 && n > (k0 || 0)) { if (parla(n + ' secondi', true)) ultimaVoce = t; } } else if (n > (k0 || 0)) { suona(660); if (parla(String(n), true)) ultimaVoce = t; } k0 = n; }
-      if (P.soglia && !arrivato && n >= P.soglia) { arrivato = true; suona(990); parla('Traguardo raggiunto. Continua finché la forma tiene, poi tocca finito.', true); ultimaVoce = t; }
+      if (P.soglia && !arrivato && n >= P.soglia) { arrivato = true; suona(990); parla(P.fissa ? 'Fatto. Quando vuoi, tocca finito.' : 'Traguardo raggiunto. Continua finché la forma tiene, poi tocca finito.', true); ultimaVoce = t; }
       /* che cosa dire adesso: sempre qualcosa quando non va, mai uno stop */
       const fuori = M.campo(q && q.l), pr = t - t0; let msg = '', brutto = false;
       if (!q || vis < .3) { msg = st.fase === 'tiene' ? 'Ti vedo male, ma continuo a contare' : 'Non ti vedo: ' + P.inquadra; if (t - (visto || t0) > 3000) di(msg, t, 'vedo', 14); }
@@ -315,7 +315,7 @@ $('helioF').onchange = async e => { const F = [...e.target.files]; e.target.valu
   $('helioM').textContent = `Letti ${G.length} giorni (${Object.keys(visti).join(', ')}), fino al ${data(G[G.length - 1].giorno + 'T12:00')}.${no ? ` ${no} file ignorati.` : ''}${db && salvati < G.length ? ' Alcuni giorni restano solo su questo dispositivo.' : ''}`; };
 
 let dbOk; const dbPronto = new Promise(ok => { dbOk = ok; });
-window.Allenatore = { dimmi, seguiVivo, parla, suona, db: dbPronto, esempio: () => { if (modo === 'esempio') mostra(corr, true); }, sveglia: () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (_) {} },
+window.Allenatore = { stato: () => ris, dimmi, seguiVivo, parla, suona, db: dbPronto, esempio: () => { if (modo === 'esempio') mostra(corr, true); }, sveglia: () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (_) {} },
   serie: async x => { storia = storia.filter(s => s.id !== x.id).concat(x); locale(); elenco(); condizione(); if (db) try { await db.doc('serie/' + x.id).set(x); } catch (_) {} } };
 (async () => { try { db = window.claude && claude.use ? await claude.use('db') : null; dbOk(db); if (!db) return; const q = await db.collection('serie').get(); const m = new Map(storia.map(s => [s.id, s])); q.docs.forEach(d => { const x = d.data(); if (x && x.es) m.set(x.id, { ...x }); }); storia = [...m.values()]; locale(); elenco(); condizione();
   const h = await db.collection('helio').get(); const k = new Map(helio.map(x => [x.giorno, x])); h.docs.forEach(d => { const x = d.data(); if (x && x.giorno) k.set(x.giorno, { ...x }); }); helio = [...k.values()].sort((a, b) => a.giorno < b.giorno ? -1 : 1); try { localStorage[CH] = JSON.stringify(helio); } catch (_) {} condizione(); } catch (_) {} })();

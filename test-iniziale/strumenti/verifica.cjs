@@ -34,7 +34,7 @@ if (PROVE && !solo) {
     if (p.sez === 'corpo' && !p.cat && !CAT[p.id]) ko('non esiste nel catalogo uffh: ' + p.id);
     for (const k of ['partenza', 'movimento', 'respiro', 'attenzione', 'fermati', 'dove']) if (!p[k]) ko(`${p.id}: manca ${k}`);
     if (p.tipo === 'tempo' && POSE[p.id] && POSE[p.id].tieni === undefined && !POSE[p.id].ciclico) ko(`${p.id}: a tempo ma senza "tieni"`);
-    if (SCALE.filter(s => s.passi.includes(p.id)).length !== 1) ko(p.id + ': deve stare in una scala sola');
+    if (!p.riscaldo && SCALE.filter(s => s.passi.includes(p.id)).length !== 1) ko(p.id + ': deve stare in una scala sola');
   }
   for (const s of SCALE) for (const x of s.passi) if (!PROVE.some(p => p.id === x)) ko('scala con prova inesistente: ' + x);
   console.log(PROVE.length, 'prove');

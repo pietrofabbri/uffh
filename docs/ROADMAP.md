@@ -196,7 +196,7 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     sessioni: le sessioni A/B/C settimanali (punto 16 sotto) restano da
     costruire.
 
-16. **[ ]** Sessioni A/B/C settimanali (max 30 minuti ciascuna), con
+16. **[x]** (nell'Allenatore video, 2026-12-25, ARCHITETTURA sezione 36) Sessioni A/B/C settimanali (max 30 minuti ciascuna), con
     check iniziale dello stato attuale (3 check per tipo di allenamento
     la prima volta) e check occasionali successivi per ciascuna delle 3
     sessioni — distinti dal checkup di maturazione globale del punto 14.
@@ -297,6 +297,10 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     - [x] Versione pubblica su GitHub Pages, solo dati liberi (sezione 34)
     - [ ] Battito Helio in diretta via Bluetooth nella versione pubblica
     - [ ] Provarlo su un telefono vero; tarare con Pietro tai chi, Anukalana e animal flow (servono suoi video)
+    - [x] Sedute A/B/C con riscaldamento, misura e dosi, obiettivi e percorsi (2026-12-25, sezione 36)
+    - [ ] Tarare tempi e dosi dopo il primo giro A/B/C
+    - [ ] Guidare i gradini oltre l'app: stacchi dal muro, salita con slancio, ruota, spaccata completa
+    - [ ] Decidere se unire il piano tai chi di 46 giorni
     - [ ] Inviare i risultati dell'allenatore video alla mappa (`misura` nel catalogo)
     - [ ] Tarare i traguardi in `corpo-umano/misure.js`; decidere se il piano deve leggere la mappa
     - [ ] Rivedere con occhio da insegnante testi dei muscoli e tabella `LAVORO`

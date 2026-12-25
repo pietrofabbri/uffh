@@ -200,6 +200,20 @@ const quad = (cur, ond, pel, tor, head, face) => P({ pel, tor, cur, ond, head, f
   const pas = { pel: [-.4, .12, 0], f: [.456, .085, .07], t: [.15, 1, 0], k: [0, 1, 0] };
   A['yo-pinza'] = { tieni: 1, cam: { az: .35, el: .16, dist: 3.4, c: [0, .54, 0] }, scena: {}, quadri: [[P(Object.assign({}, pas, { h: { d: [.05, 1, 0], l: .999 }, d: [0, 1, 0], e: [0, 0, 1] })), 2.4, 'Allungati', 'in'], [P(Object.assign({}, pas, { pel: [-.376, .12, 0], tor: [.8, .6, 0], cur: .05, head: [.9, .3, 0], face: [.45, -.9, 0], h: [.38, .19, .1], d: [1, -.1, 0], e: [0, .1, 1] })), 3, 'Piegati e resta', 'out']] };
 
+  // ================= riscaldamento e accessori delle sedute
+  const qp = o => P(Object.assign({ pel: [-.05, .53, 0], tor: [.992, .125, 0], head: [.98, .05, 0], face: [.3, -.95, 0], h: [.42, .033, .18], d: [1, 0, 0], e: [-1, 0, .3], f: [-.47, .08, .12], t: [-1, -.1, 0], k: [.5, -1, 0] }, o));
+  A['ri-polsi'] = { cam: { az: .25, el: .16, dist: 2.8, c: [0, .42, 0] }, scena: {}, quadri: [[qp({}), 1.8, 'Torna al centro', 'in'], [qp({ pel: [.07, .52, 0], f: [-.36, .08, .12] }), 2, 'Porta le spalle oltre le mani, piano', 'out'], [qp({}), 1.8, 'Torna al centro', 'in'], [qp({ pel: [-.15, .5, 0], tor: [.985, .17, 0], f: [-.55, .08, .12] }), 2, 'Siediti indietro, palmi a terra', 'out']] };
+  A['ri-pike-plank'] = { cam: { az: .3, el: .15, dist: 3.2, c: [0, .45, 0] }, scena: {}, quadri: [[teso(-.78, TESE, .51), 2, 'Plank, spingi il pavimento', 'in'], [P(Object.assign({}, caneP, { f: [-.72, .145, .1], t: [.6, -.8, 0], h: [.51, .033, .21], pel: [-.14, .77, 0], tor: [.7, -.71, 0] })), 2.2, 'Bacino in alto, spalle verso le orecchie', 'out']] };
+  A['ri-caviglie'] = { cam: { az: .3, el: .14, dist: 3, c: [-.05, .5, 0] }, scena: { tappeto: -.1 }, quadri: [
+    [P({ fR: [.36, .08, .09], tR: [1, 0, 0], kR: [1, .3, 0], fL: [-.46, .08, -.1], tL: [-1, -.1, 0], kL: [.2, -1, 0], pel: [-.02, .52, 0], tor: [.12, .99, 0], h: [.36, .6, .12], d: [.9, -.3, 0], e: [-.4, -.6, .7] }), 1.6, 'Torna indietro', 'in'],
+    [P({ fR: [.36, .08, .09], tR: [1, 0, 0], kR: [1, .3, 0], fL: [-.46, .08, -.1], tL: [-1, -.1, 0], kL: [.2, -1, 0], pel: [.12, .5, 0], tor: [.22, .97, 0], h: [.47, .52, .12], d: [.9, -.3, 0], e: [-.4, -.6, .7] }), 2, 'Ginocchio oltre la punta, tallone a terra', 'out']] };
+  const cu = { pel: [0, .945, 0], f: [0, .08, .13], e: [-1, -.35, 0], mR: 1, mL: 1 };
+  A['curl-fascia'] = { cam: { az: .45, el: .1, dist: 3.96, c: [.05, .93, 0] }, scena: {}, quadri: [[P(Object.assign({}, cu, { h: { d: [.12, -1, .1], l: .985 }, d: [.15, -1, 0] })), 2.4, 'Scendi piano', 'in'], [P(Object.assign({}, cu, { h: [.27, 1.32, .2], d: [.1, 1, 0] })), 1.3, 'Piega, gomiti fermi ai fianchi', 'out']] };
+  const pu = Object.assign({}, ponte, { fL: undefined, f: undefined }); delete pu.f; delete pu.fL;
+  A['ponte-una-gamba'] = { cam: { az: .3, el: .18, dist: 2.9, c: [-.05, .32, 0] }, scena: { tappeto: -.1 }, quadri: [
+    [P(Object.assign({}, pu, { fR: [.42, .08, .08], fL: { d: [.75, .66, 0], l: .99 }, tL: [.4, .9, 0], kL: [-.4, 1, 0] })), 2, 'Scendi', 'in'],
+    [P(Object.assign({}, pu, { pel: [-.08, .385, 0], tor: [-.8, -.6, 0], head: [-1, .22, 0], face: [.3, 1, 0], fR: [.42, .08, .08], fL: { d: [.82, .57, 0], l: .99 }, tL: [.4, .9, 0], kL: [-.4, 1, 0] })), 1.6, 'Bacino su, resta dritto', 'out']] };
+
   // ================= misure di flessibilita'
   A['fl-spalle'] = { tieni: 2, cam: { az: .12, el: .1, dist: 4.9, c: [0, 1.08, 0] }, scena: {}, quadri: [[P({ f: [0, .08, .12] }), 1.6, 'In piedi, costole basse', 'in'], [P({ f: [0, .08, .12], h: { d: [1, .15, .12], l: .99 }, d: [1, .1, 0], e: [0, -.4, 1] }), 1.6, 'Sali davanti a te', 'in'], [P({ f: [0, .08, .12], h: { d: [-.02, 1, .02], l: .999 }, d: [0, 1, 0], e: [0, 0, 1] }), 2, 'Braccia tese in alto, senza inarcare la schiena', 'out']] };
   const div = { pel: [-.2, .12, 0], f: { d: [.62, -.03, .78], l: .9995 }, t: [.1, 1, .12], k: [0, 1, 0] };

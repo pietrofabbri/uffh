@@ -19,7 +19,7 @@ h1,h2,h3{line-height:1.12;letter-spacing:-.01em;margin:0;text-wrap:balance}p{mar
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-tab="oggi">
 <style>
 #su{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);max-width:1320px;margin:auto;min-height:min(86vh,760px)}
 #scena{position:relative;background:var(--fondo2);min-height:340px;display:grid;place-items:center;overflow:hidden}
@@ -45,7 +45,6 @@ body.guida.vivo #avvisoVivo.bene{background:rgba(20,120,60,.92)}body.guida.vivo 
 .qual{margin:16px 0 6px;display:grid;gap:12px}.qual div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 12px;align-items:center}.qual i{height:12px;border-radius:4px;background:var(--carta);overflow:hidden}.qual i b{display:block;height:100%;background:var(--blu);border-radius:0 4px 4px 0}.qual small{grid-column:2;font-size:14px;color:var(--ink2)}.fine small{display:block;font-weight:400;font-size:14px;color:var(--ink2)}
 #fineT{display:none}#telaO{touch-action:pan-y;cursor:grab}body.vivo #telaO{display:none}body.test #tela{visibility:hidden}body.vivo #tela{visibility:visible!important}
 body.test #libero,body.test #come,body.test .banda{display:none}body.test #fila2{margin-top:10px}body.test #etich{color:#5a5148}
-#invito{border:1px solid var(--rosso);border-radius:10px;padding:14px 16px;margin-bottom:22px;display:grid;gap:4px}#invito .tasto{margin-top:10px}
 .testaT{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--ink2)}.testaT button{min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .passi{height:6px;border-radius:3px;background:var(--carta);overflow:hidden;margin:2px 0 16px}.passi i{display:block;height:100%;background:var(--rosso)}
 #prova h1{margin-bottom:12px}#prova h2{font-size:22px;margin:16px 0 6px}#prova h3{font-size:16px;margin:20px 0 6px}#prova p{margin-top:10px}#prova label{margin-top:18px}
@@ -58,14 +57,24 @@ body.test #libero,body.test #come,body.test .banda{display:none}body.test #fila2
 .fine div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px;padding:9px 0;border-top:1px solid var(--riga)}.fine b{font-weight:600}
 body.facendo #fineT{display:inline-flex}body.facendo #grande{color:#26211d;text-shadow:none;text-align:right}#grande small{display:block;font-size:17px;font-weight:400}body.facendo #avvisoVivo{font-size:22px}
 @media(min-width:821px){body.test #scena{position:sticky;top:0;align-self:start;height:min(100vh,820px)}}
+/* sezioni */
+#nav{display:flex;justify-content:center;gap:4px;background:var(--foglio);border-bottom:1px solid var(--riga);position:sticky;top:0;z-index:8}#nav button{min-height:52px;padding:0 20px;font-size:16px;color:var(--ink2);border-bottom:3px solid transparent;border-top:3px solid transparent}#nav button[aria-current=page]{color:var(--ink);font-weight:650;border-bottom-color:var(--rosso)}body.dentro #nav,body.vivo #nav,body.facendo #nav{display:none}
+body[data-tab=corpo] #su,body[data-tab=corpo] .banda:not(#cond):not(#storia),body[data-tab=esercizi] #cond,body[data-tab=esercizi] #storia,body.test.senza:not(.vivo) #fila2{display:none}
+.metro+.ok,.metro+.stop,.ok+.ok,.ok+.stop,.stop+.ok{margin-top:12px}.prog button small,.riga.corta small{white-space:nowrap;flex:none}.riga span{min-width:0}.ok+h1{margin-top:20px}body.test footer{display:none}body.test main{background:var(--foglio)}.riga{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:44px;border-top:1px solid var(--riga)}.riga small{color:var(--ink2);text-align:right;font-size:14px}.prog{border-top:0;margin-top:8px}.prog h3:first-child{margin-top:10px}.scelte.tre button{flex:1 1 90px;font-weight:650;padding:8px 6px}.scelte.tre small{display:block;font-weight:400;font-size:14px;line-height:1.25}
+.setti{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0;margin:22px 0 4px;text-align:center}.setti li{padding:6px 0;border-radius:8px;background:var(--carta)}.setti span{display:block;font-size:14px;color:var(--ink2)}.setti b{font-size:18px}.setti .si{background:var(--blu)}.setti .si span,.setti .si b{color:var(--foglio)}.setti [aria-current]{outline:2px solid var(--ink);outline-offset:-2px}
+.ob{border-top:1px solid var(--riga)}.ob:first-of-type{margin-top:16px;border-top:2px solid var(--ink)}.ob summary{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:14px;align-items:center;min-height:64px;padding:8px 0;cursor:pointer;list-style:none}.ob summary::-webkit-details-marker{display:none}.ob summary b{font-size:18px}.ob summary small{display:block;font-size:14px;color:var(--ink2)}.ob summary i{height:10px;border-radius:4px;background:var(--carta);overflow:hidden}.ob summary i b{display:block;height:100%;background:var(--blu)}.ob.spento summary i{visibility:hidden}.ob .fila{margin-bottom:18px}.ob h4{font-size:16px;margin:12px 0 0}
+.via{list-style:none;margin:6px 0 0;padding:0}.via li{position:relative;padding-left:28px}.via li::before{content:"";position:absolute;left:4px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid var(--ink2);background:var(--foglio);box-sizing:border-box;z-index:1}.via li::after{content:"";position:absolute;left:10px;top:0;bottom:0;width:2px;background:var(--riga)}.via li:first-child::after{top:50%}.via li:last-child::after{bottom:50%}.via .si::before{background:var(--blu);border-color:var(--blu)}.via .qui::before{border:4px solid var(--rosso)}.via .qui span{font-weight:650}.via button,.via .oltre{text-align:left}.via button{display:block;width:100%;min-height:50px;padding:5px 0}.via .oltre{padding-top:5px;padding-bottom:5px;color:var(--ink2)}.via .oltre::before{border-style:dashed}.via small{display:block;font-size:14px;color:var(--ink2)}.via span{display:block}
+.blocco{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0;margin:12px 0}.blocco li{background:var(--carta);border-radius:8px;padding:8px;text-align:center;font-size:14px}.blocco b{display:block;font-size:20px}.blocco [aria-current]{background:var(--ink);color:var(--foglio)}
+@media(max-width:820px){#nav{position:fixed;left:0;right:0;bottom:0;top:auto;border-bottom:0;border-top:1px solid var(--riga);padding-bottom:env(safe-area-inset-bottom,0px);gap:0}#nav button{flex:1;padding:0 4px;font-size:15px;min-height:56px}#nav button[aria-current=page]{border-bottom-color:transparent;border-top-color:var(--rosso)}body:not(.dentro){padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:820px){body.test #scena{height:min(44vh,380px);position:sticky;top:0;z-index:5}body.test.anteprima #scena{height:min(62vh,560px)}body.test.senza:not(.vivo) #scena{display:none}body.test:not(.vivo):not(.facendo) .barra{position:sticky;bottom:0;background:var(--foglio);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));z-index:4}body.facendo #scena{position:fixed;inset:0;height:100%;z-index:10}body.facendo{overflow:hidden}body.facendo #fineT{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:11}body.facendo #grande{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body.facendo #fila2{display:none}}
 </style>
+<nav id="nav" aria-label="Sezioni"><button data-tab="oggi" aria-current="page">Oggi</button><button data-tab="obiettivi">Obiettivi</button><button data-tab="corpo">Muscoli</button><button data-tab="esercizi">Esercizi</button></nav>
 <main>
 <section id="su">
   <div id="scena"><video id="video" playsinline muted hidden></video><canvas id="tela"></canvas><canvas id="telaO" hidden aria-label="Omino in 3D che mostra la prova"></canvas><div id="did" hidden aria-live="off"></div><div id="etich"></div><div id="avvisoVivo" role="status" hidden></div><div id="grande" hidden></div></div>
   <div id="lato">
-    <div id="invito" hidden></div><div id="prova" hidden></div>
-    <div id="libero"><h1>Allenatore video</h1>
+    <div id="prova" hidden></div>
+    <div id="libero"><h1>Esercizi liberi</h1>
     <p>Conta, misura gli angoli e ti corregge, a voce dal vivo o su un video. Le immagini restano sul tuo dispositivo.</p>
     <label for="scelta">Esercizio</label>
     <select id="scelta"></select>
@@ -122,6 +131,6 @@ footer{max-width:1320px;margin:40px auto 0;padding:20px clamp(16px,3vw,32px) 40p
 <section class="banda"><h2 id="titolo">Il catalogo</h2><p>In ogni gruppo si va dalla più facile alla più difficile. Tocca una variante per vedere il movimento e che cosa controllo.</p><input id="cercaEs" type="search" placeholder="Cerca un esercizio" aria-label="Cerca un esercizio"><div id="fam"></div></section>
 <footer>Riconoscimento del corpo: MediaPipe Pose di Google (Apache 2.0). Corpo in 3D: Z-Anatomy, da BodyParts3D, licenza CC BY-SA 4.0, semplificato; three.js (MIT). I pallini di difficoltà sono una stima. Gli angoli possono sbagliare di 10-20 gradi: per il tai chi e Anukalana i limiti sono proposte da tarare con un insegnante. Contano il confronto tra una serie e l'altra e le differenze grandi.</footer>
 </main>
-<script src="esercizi.js"></script><script src="motore.js"></script><script src="modelli.js"></script><script src="riferimenti.js"></script><script src="muscoli.js"></script><script src="helio.js"></script><script src="condizione.js"></script><script src="corpo.js"></script><script src="segui.js"></script><script src="app.js"></script><script src="omino/catalogo.js"></script><script src="omino/prove.js"></script><script src="test.js"></script>
+<script src="esercizi.js"></script><script src="motore.js"></script><script src="modelli.js"></script><script src="riferimenti.js"></script><script src="muscoli.js"></script><script src="helio.js"></script><script src="condizione.js"></script><script src="corpo.js"></script><script src="segui.js"></script><script src="app.js"></script><script src="omino/catalogo.js"></script><script src="omino/prove.js"></script><script src="programma.js"></script><script src="oggi.js"></script><script src="test.js"></script>
 </body>
 </html>

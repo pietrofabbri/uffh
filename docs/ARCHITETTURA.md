@@ -1311,3 +1311,18 @@ Richiesta: analizzare video di molti esercizi e varianti «studiando» filmati, 
 - **Omino**: animal flow con kick-through continuo; onda vertebrale con il nuovo parametro di posa `ond` (meta' schiena in anticipo sull'altra).
 - **Campi nuovi in `tentativi`**: `daRifare`, `angolo`, `camera`/`senzaCamera`, `consigli`, `corretto`.
 - **Il confronto corregge anche l'omino**: gli scarti sistematici con persone vere hanno mostrato che nel guerriero II la tibia davanti era inclinata di oltre 40 gradi; ora e' verticale e le 20 foto vere risultano verdi. Restano scarti sistematici da valutare con Pietro nel pike (angolo tra braccia e busto) e nello squat bulgaro (braccia).
+
+## 36. La routine e' il test: sedute A/B/C, obiettivi e percorsi (2026-12-25)
+
+- **Richiesta di Pietro**: la routine e' il test diviso in 3 giorni, con riscaldamenti; ricomporre l'app nel suo complesso, con obiettivi e roadmap.
+- **Forma**: la pagina `analisi-video/` ha quattro sezioni: Oggi, Obiettivi, Muscoli, Esercizi. Le regole stanno in `programma.js` (solo calcoli, provabile con node), le pagine in `oggi.js`, l'esecuzione in `test.js`.
+- **Sedute** (da `piano-allenamento.md`, con la fascia al posto delle taniche): A loto e spalle, B verticale e braccia, C spaccate, gambe e acrobazie. Riscaldamento, obiettivo e forza, yoga (2 saluti al sole in ogni seduta). 20-31 minuti stimati, 35 secondi di preparazione per esercizio compresi. Versione breve: 8-15 minuti, senza fascia.
+- **Misura e dose**: la prima serie arriva dove la forma regge, con 1 o 2 ripetizioni di riserva, e va in `tentativi`; le successive sono al 75% (scelta di Claude). Un giro A+B+C passa per tutte le scale della misura rapida, che resta facoltativa. Una prova superata da un gradino piu' alto recente vale come fatta.
+- **Gradini** (`gradino`): si lavora sul gradino sopra l'ultimo riuscito se il risultato e' almeno meta' del traguardo o non e' mai stato provato; altrimenti una serie di prova su quello e il lavoro su quello sotto. Una riuscita vale 42 giorni, cosi' una giornata storta non fa scendere. Le tenute per il loto crescono di 15 secondi per volta.
+- **Obiettivi**: loto, verticale, spaccate, acrobazie, forza. Il primo entra come richiamo nelle sedute che non sono sue; uno spento esce. L'ordine degli altri per ora non cambia le sedute. I gradini oltre l'app (stacchi dal muro, verticale libera, ruota, spaccata completa) sono scritti ma non guidati.
+- **Tempo**: tre sedute a settimana, almeno un giorno in mezzo (avviso, non blocco); blocchi di quattro settimane dalla prima seduta, la quarta con una serie in meno (scelta di Claude). Avviso se i muscoli della seduta sono recuperati meno del 45% o se Helio segnala un recupero lento.
+- **Ogni giorno, facoltativi**: mezzo loto 3 minuti per lato, una prova di tai chi a rotazione. Il piano tai chi di 46 giorni resta separato.
+- **Dati**: collezione `sedute` `{id, tipo, breve, inizio, fine, minuti, fatti:[{n,id,valori,esito,assaggio}], saltati}` (`fine` nullo = interrotta sotto la meta', si ripropone); `profilo/obiettivi` `{lista:[{id,si}]}`; campo `seduta` in `tentativi`. Copia locale; una seduta in pausa si riprende entro 12 ore.
+- **Omino**: nuove `ri-polsi`, `ri-pike-plank`, `ri-caviglie`, `curl-fascia`, `ponte-una-gamba`. `riscaldo: true` = fuori dalle scale.
+- **Corretto**: in `corpo-umano/disegno.js` il primo fotogramma usava la matrice delle normali non ancora calcolata e il corpo poteva restare nero finche' non lo si toccava.
+- **Verifiche**: `strumenti/verifica-programma.cjs [tentativi.json]`, 107 controlli; una seduta A intera nel browser con ricarica a meta', poi pausa, ripresa e interruzione. Mai provata da Claude su un telefono vero ne' da Pietro come routine: tempi e dosi da tarare.

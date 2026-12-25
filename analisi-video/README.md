@@ -1,5 +1,7 @@
 # analisi-video — «Allenatore video»
 
+**Dal 25/12/2026 e' l'app intera**: Oggi (sedute A/B/C), Obiettivi (percorsi), Muscoli, Esercizi. `programma.js` = regole delle sedute, `oggi.js` = pagine, `test.js` = esecuzione, `strumenti/verifica-programma.cjs` = controlli. Vedi `docs/ARCHITETTURA.md` sezione 36.
+
 Guarda un video o la fotocamera, disegna lo scheletro, conta le ripetizioni, misura gli angoli, corregge (anche a voce, dal vivo).
 21 famiglie, 208 varianti: corpo libero, calistenia, mobilita', yoga, Anukalana, tai chi, animal flow. Nessuna compilazione: script semplici.
 
