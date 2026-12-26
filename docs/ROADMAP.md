@@ -301,6 +301,8 @@ Scritto per essere ripreso da chiunque (umano o AI) senza contesto pregresso.
     - [x] Flessibilità dei muscoli, mobilità articolare, obiettivi impostabili (2026-12-25, sezione 37)
     - [ ] Esercizi guidati per le direzioni che ne sono prive: rotazioni della spalla, torace, collo, tallone al gluteo, punta del piede, polso verso il palmo
     - [ ] Provare l'inclinometro su un telefono vero
+    - [x] Prove d'angolo a rotazione nelle sedute, massimo dal vivo, record (2026-12-25, sezione 38)
+    - Il motore di valutazione ha una strada sua: `docs/MOTORE.md`
     - [ ] Tarare tempi e dosi dopo il primo giro A/B/C
     - [ ] Guidare i gradini oltre l'app: stacchi dal muro, salita con slancio, ruota, spaccata completa
     - [ ] Decidere se unire il piano tai chi di 46 giorni

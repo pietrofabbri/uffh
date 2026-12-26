@@ -1,0 +1,9 @@
+/* node accordo.cjs (cartella in BANCO) — lettore medio e pesante sulle stesse immagini, ripresa giusta: quanto vale tenere solo le letture che concordano */
+const v=require('./valuta.cjs'),{R,ANG,vero,due,media,q,Sk,PIANO,ASP}=v;
+const P2=R.filter(x=>x.c===2&&x.k!=='T'),K=x=>x.chi+x.i,U=new Map(R.filter(x=>x.c===1).map(x=>[K(x),x]));
+const f=(x,m)=>x&&x.r?ANG[x.k](m(x))-ANG[x.k](vero(x.V)):null,L=x=>x.r.w,M=x=>Sk.adatta(x.r,ASP,null,PIANO[x.k]).w;
+const z=P2.map(b=>({k:b.k,chi:b.chi,a1:f(U.get(K(b)),L),m1:f(U.get(K(b)),M),a2:f(b,L),m2:f(b,M)}));
+for(const n of ['a1','m1','a2','m2']){const e=z.map(x=>x[n]).filter(x=>x!==null).map(Math.abs);console.log(({a1:'medio, com era',m1:'medio + modello',a2:'pesante, com era',m2:'pesante + modello'})[n].padEnd(20),'lette',e.length+'/'+z.length,'media',media(e).toFixed(1),'mediana',q(e,.5).toFixed(1),'p90',q(e,.9).toFixed(0),'oltre 20:',e.filter(x=>x>20).length)}
+for(const k of Object.keys(ANG))console.log(k.padEnd(11),['m1','a2','m2'].map(n=>n+' ['+z.filter(x=>x.k===k).map(x=>x[n]===null?'--':x[n].toFixed(0)).join(' ')+']').join('  '));
+console.log('accordo tra i due lettori');for(const S of [8,12,15,20]){const s=z.filter(x=>x.m1!==null&&x.m2!==null),t=s.filter(x=>Math.abs(x.m1-x.m2)<=S),e=t.map(x=>Math.abs((x.m1+x.m2)/2));console.log('entro',S,'tenute',t.length+'/'+z.length,'media',media(e).toFixed(1),'mediana',q(e,.5).toFixed(1),'p90',q(e,.9).toFixed(0),'oltre 20:',e.filter(x=>x>20).length,'| scartate con errore grande',s.filter(x=>Math.abs(x.m1-x.m2)>S&&Math.max(Math.abs(x.m1),Math.abs(x.m2))>20).length,'su',s.filter(x=>Math.abs(x.m1-x.m2)>S).length)}
+const nude=z.filter(x=>x.chi!=='Michelle'&&x.chi!=='Soldier');for(const n of ['a1','m1','m2']){const e=nude.map(x=>x[n]).filter(x=>x!==null).map(Math.abs);console.log('vestiti aderenti',n,media(e).toFixed(1),q(e,.5).toFixed(1))}

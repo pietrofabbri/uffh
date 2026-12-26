@@ -1343,3 +1343,14 @@ Richiesta: analizzare video di molti esercizi e varianti «studiando» filmati, 
 - **Dati**: `misure` `{id, misura, modo, lato, valore, quando, da}`; `profilo/obiettivi` `{lista:[{id, si, entro?, mete?:{scala:{prova,valore}}, tipo?, scala?, misura?, modo?, valore?}]}`. I dati vecchi restano validi.
 - **Verifiche**: `strumenti/verifica-mobilita.cjs`, 202 controlli; browser a 390 e 1280 px; sensore simulato (38 gradi letti 38). Mai provato con un sensore vero.
 
+## 38. Prove d'angolo nelle sedute e massimo dal vivo (2026-12-25)
+
+- **Richiesta di Pietro**: prove periodiche che misurano angoli di apertura per forza, equilibrio, flessibilita'; tenere traccia della cosa piu' grande fatta finche' non si interrompe; un modello del corpo piu' preciso; due filoni, app e motore. Il motore e' in `docs/MOTORE.md`.
+- **Prove**: quattro gia' presenti (`fl-spalle`, `fl-apertura`, `fl-accosciata`, `yo-pinza`) piu' sei nuove con omino: `an-gamba-avanti`, `an-gamba-lato`, `an-gamba-dietro`, `an-tallone`, `an-divaricata`, `an-spaccata`.
+- **Rotazione** (`ANGOLI`, `angoliOggi`, `OGNI` in `programma.js`): tre per seduta, una nella breve; non si ripetono prima di 12 giorni. Quelle passive stanno a muscoli caldi.
+- **Dal vivo**: numero grande = massimo, sotto l'angolo di adesso e il record; la voce dice il nuovo massimo.
+- **Alla fine**: ricontrollo con il lettore pesante, poi risultato, misura dubbia (non salvata) o non misurata, con «Rifai».
+- **Dati** in `tentativi`: `angolo` (lato peggiore), `angoli: [destra, sinistra]`, `oscilla` per l'equilibrio su una gamba.
+- **Peso**: il lettore pesante e' 27,7 MB.
+- **Verifiche**: `verifica-misuratore.cjs` 79 controlli; le altre senza problemi; prova nel browser con un video 3D. Mai provato su un telefono vero.
+

@@ -1,6 +1,6 @@
 # analisi-video — «Allenatore video»
 
-**Dal 25/12/2026 e' l'app intera**: Oggi (sedute A/B/C), Obiettivi (percorsi), Corpo (muscoli, flessibilità, giunture), Esercizi. `programma.js` = regole delle sedute, `oggi.js` = pagine, `test.js` = esecuzione, `strumenti/verifica-programma.cjs` = controlli. `mobilita.js` e `mobilita-pagina.js` = flessibilità e mobilità articolare (`strumenti/verifica-mobilita.cjs`). Vedi `docs/ARCHITETTURA.md` sezioni 36-37.
+**Dal 25/12/2026 e' l'app intera**: Oggi (sedute A/B/C), Obiettivi (percorsi), Corpo (muscoli, flessibilità, giunture), Esercizi. `programma.js` = regole delle sedute, `oggi.js` = pagine, `test.js` = esecuzione, `strumenti/verifica-programma.cjs` = controlli. `mobilita.js` e `mobilita-pagina.js` = flessibilità e mobilità articolare (`strumenti/verifica-mobilita.cjs`). `scheletro.js` e `misuratore.js` = motore degli angoli (`docs/MOTORE.md`, banco in `strumenti/banco/`). Vedi `docs/ARCHITETTURA.md` sezioni 36-38.
 
 Guarda un video o la fotocamera, disegna lo scheletro, conta le ripetizioni, misura gli angoli, corregge (anche a voce, dal vivo).
 21 famiglie, 208 varianti: corpo libero, calistenia, mobilita', yoga, Anukalana, tai chi, animal flow. Nessuna compilazione: script semplici.

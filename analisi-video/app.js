@@ -65,12 +65,12 @@ function torna() { video.pause(); video.hidden = true; $('scena').className = ''
 /* ---- lettore del corpo */
 let pose = null, uscita = null, ultimo = null, caricato = null; const nero = document.createElement('canvas'); nero.width = nero.height = 64; nero.getContext('2d').fillRect(0, 0, 64, 64);
 const QUI = new URL('modello/', document.baseURI).href;
-async function lettore(leggero) {
+async function lettore(leggero, pesante) {
   if (!pose) {
     if (!caricato) caricato = new Promise((ok, no) => { const s = document.createElement('script'); s.src = QUI + 'pose.js'; s.onload = ok; s.onerror = () => no(new Error('modello')); document.head.append(s); });
     await caricato; pose = new Pose({ locateFile: f => QUI + (/\.(tflite|data|binarypb)$/.test(f) ? f.replace(/\.\w+$/, '') + '.bin' : f) }); pose.onResults(r => { uscita = r; });
   }
-  pose.setOptions({ modelComplexity: leggero ? 0 : 1, smoothLandmarks: true, minDetectionConfidence: .5, minTrackingConfidence: .5 }); await pose.initialize();
+  pose.setOptions({ modelComplexity: pesante ? 2 : leggero ? 0 : 1, smoothLandmarks: !pesante, minDetectionConfidence: .5, minTrackingConfidence: .5 }); await pose.initialize();
 }
 /* un fotogramma nero fa dimenticare dov'era la persona: senza, il lettore puo' restare agganciato al punto sbagliato */
 async function pulisci() { for (let i = 0; i < 10; i++) { uscita = null; await pose.send({ image: nero }); if (!(uscita && uscita.poseLandmarks)) return; } }
@@ -80,9 +80,15 @@ let girata = 0;
 async function leggi() {
   const w = video.videoWidth, h = video.videoHeight, k = Math.min(1, LATO / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k), st = girata % 2, x = quadro.getContext('2d'); quadro.width = st ? b : a; quadro.height = st ? a : b;
   if (girata) { x.translate(quadro.width / 2, quadro.height / 2); x.rotate(girata * Math.PI / 2); x.drawImage(video, -a / 2, -b / 2, a, b); x.setTransform(1, 0, 0, 1, 0, 0); } else x.drawImage(video, 0, 0, a, b);
-  uscita = null; await pose.send({ image: quadro }); const G = [(u, v) => [u, v], (u, v) => [v, 1 - u], (u, v) => [1 - u, 1 - v], (u, v) => [1 - v, u]][girata], GW = [(u, v) => [u, v], (u, v) => [v, -u], (u, v) => [-u, -v], (u, v) => [-v, u]][girata];
-  const r = uscita && uscita.poseLandmarks ? { l: uscita.poseLandmarks.map(q => [...G(q.x, q.y), q.z, q.visibility]), w: uscita.poseWorldLandmarks.map(q => [...GW(q.x, q.y), q.z]) } : null; ultimo = r; return r;
+  ultimo = await punti(quadro, girata); return ultimo;
 }
+async function punti(img, girata) {
+  uscita = null; await pose.send({ image: img }); const G = [(u, v) => [u, v], (u, v) => [v, 1 - u], (u, v) => [1 - u, 1 - v], (u, v) => [1 - v, u]][girata], GW = [(u, v) => [u, v], (u, v) => [v, -u], (u, v) => [-u, -v], (u, v) => [-v, u]][girata];
+  const r = uscita && uscita.poseLandmarks ? { l: uscita.poseLandmarks.map(q => [...G(q.x, q.y), q.z, q.visibility]), w: uscita.poseWorldLandmarks.map(q => [...GW(q.x, q.y), q.z]) } : null; return r;
+}
+/* il massimo si rilegge con il lettore pesante, sulle immagini tenute in memoria: cosi' non rallenta la ripresa e non bisogna restare in posizione */
+async function ricontrolla(F, m, asp) { const V = []; if (!F.length) return V; try { await lettore(false, true); for (const f of F) { await pulisci(); let r = null; for (let i = 0; i < 3; i++) r = await punti(f.img, f.girata); V.push(Misuratore.ferma(r, m, asp, null)); } } catch (e) { console.warn(e); } try { await lettore(false); } catch (_) {} return V; }
+const DIRLO = { vedo: 'Non ti vedo tutto', fianco: 'Girati di fianco al telefono', fronte: 'Mettiti di fronte al telefono', coperto: 'Una parte del corpo è nascosta', incerto: 'Lettura incerta: più luce o vestiti aderenti', salto: '' };
 const vai = t => new Promise(ok => { const fine = () => { clearTimeout(z); video.removeEventListener('seeked', fine); ok(); }, z = setTimeout(fine, 3000); video.addEventListener('seeked', fine); video.currentTime = t; });
 const occupato = si => { tasti(); document.body.classList.toggle('vivo', si && modo === 'vivo'); $('carica').disabled = $('cam').disabled = $('registra').disabled = si; $('ferma').hidden = !si; $('fila2').hidden = modo === 'legge' && si; $('avanza').hidden = !si || modo === 'vivo'; };
 const durata = s => s < 90 ? Math.max(5, Math.round(s / 5) * 5) + ' secondi' : Math.round(s / 60) + ' minuti';
@@ -196,25 +202,32 @@ async function dalVivo() {
 async function seguiVivo(P) {
   if (P.es) mostra(P.es); if (!await accendi(P.nome + '. Preparo la fotocamera')) return null; let blocco = null; try { blocco = await navigator.wakeLock.request('screen'); } catch (_) {}
   stop = false; modo = 'vivo'; ultimo = null; lettura = null; male = ''; girata = 0; parti3 = null; giusto3 = false; $('esito').hidden = true; $('etich').textContent = ''; document.body.classList.add('guida'); occupato(true); $('ferma').textContent = 'Finito'; $('stato').textContent = ''; const S = Segui.sessione(P.M), out = { conta: 0, secondi: 0, consigli: {}, misura: null, durata: 0, tentativi: 0 };
-  const num = n => { $('grande').hidden = false; $('grande').innerHTML = n + `<small>${P.u}${P.soglia ? ', traguardo ' + P.soglia : ''}</small>`; }; num(0);
-  let agg = 0; const piu = () => { if (P.M.tenuta) { S.forza(); parla('Va bene, conto da adesso', true); } else { agg++; suona(660); } }; $('forza').onclick = piu; $('forza').textContent = P.M.tenuta ? 'Conta comunque' : 'Aggiungi 1'; $('forza').hidden = false;
+  const num = n => { $('grande').hidden = false; $('grande').innerHTML = n + `<small>${P.u}${P.soglia ? ', traguardo ' + P.soglia : ''}${P.record ? ', record ' + P.record : ''}</small>`; }; num(0);
+  /* prove d'angolo: conta il massimo tenuto, finche' non si tocca Finito */
+  const mis = P.misura ? { S: null, F: [], tUlt: 0, asp: 1 } : null, gradi = (o, x) => { $('grande').hidden = false; $('grande').innerHTML = (o === null ? '–' : Math.round(o) + '°') + `<small>il tuo massimo${x === null ? '' : ', adesso ' + Math.round(x) + '°'}${P.record ? ', record ' + P.record + '°' : ''}</small>`; }; if (mis) gradi(null, null); let superato = false;
+  let agg = 0; const piu = () => { if (P.M.tenuta) { S.forza(); parla('Va bene, conto da adesso', true); } else { agg++; suona(660); } }; $('forza').onclick = piu; $('forza').textContent = P.M.tenuta ? 'Conta comunque' : 'Aggiungi 1'; $('forza').hidden = !!P.misura;
   try {
     video.hidden = false; inScena(); scritta('Preparo il lettore, la prima volta ci mette un po\''); await lettore(false); await pulisci(); let pieno = true, lat = [];
-    const O = [], T = [], Mi = []; let t0 = performance.now(), visto = 0, cieco = 0, ultimaVoce = 0, detto = {}, da = null, k0 = null, conta = 0, sec = 0, arrivato = false, benvenuto = false, primo = 0, ultimoGiro = 0, simile = 0, tEng = 0, r = null, inquadra = 0, benePrima = 0, tp = t0;
+    const O = [], T = [], OT = []; let t0 = performance.now(), visto = 0, cieco = 0, ultimaVoce = 0, detto = {}, da = null, k0 = null, conta = 0, sec = 0, arrivato = false, benvenuto = false, primo = 0, ultimoGiro = 0, simile = 0, tEng = 0, r = null, inquadra = 0, benePrima = 0, tp = t0;
     const di = (x, t, k, ogni) => { if (t - (detto[k] || -1e9) < ogni * 1000 || t - ultimaVoce < 2600) return; if (parla(x)) detto[k] = ultimaVoce = t; };
     while (!stop) {
       if (cambio || !video.videoWidth) { await aspetta(100); continue; } const t = performance.now(), q = await leggi(), d = performance.now() - t;
       if (pieno && lat.push(d) === 14) { lat.sort((a, b) => a - b); if (lat[7] > 150) { pieno = false; await lettore(true); await pulisci(); } }   /* telefono lento: modello leggero */
       const vis = q ? [11, 12, 23, 24, 25, 26].reduce((s, i) => s + q.l[i][3], 0) / 6 : 0; if (vis > .55) { cieco = 0; visto = t; } else if (!cieco) cieco = t;
       if (cieco && t - cieco > 1600) { cieco = t; girata = [0, 2, 1, 3][([0, 2, 1, 3].indexOf(girata) + 1) % 4]; await pulisci(); }
-      const st = S.dai(vis > .3 ? q : null, t); parti3 = st.parti; giusto3 = st.giusto; O.push(q); T.push(t); if (st.scarto !== null && st.scarto < 1.3) { simile = O.length; if (!primo) primo = t; }
+      const st = S.dai(vis > .3 ? q : null, t); parti3 = st.parti; giusto3 = st.giusto; O.push(q); T.push(t); if (P.oscilla && st.fase === 'tiene' && vis > .55 && girata === 0) OT.push(q); if (st.scarto !== null && st.scarto < 1.3) { simile = O.length; if (!primo) primo = t; }
       /* quanto: secondi tenuti, secondi in movimento o ripetizioni */
       if (st.evento === 'giro') ultimoGiro = t; let n;
       if (P.M.tenuta) { sec = st.secondi; n = Math.floor(st.fase === 'tiene' ? st.ora || 0 : sec); }
       else { if (P.M.invisibile) conta = P.giriOmino(); else if (P.es && t - tEng > 300 && O.length > 12) { tEng = t; const fps = (T.length - 1) / (T[T.length - 1] - T[0]) * 1000; r = M.analizza({ w: video.videoWidth, h: video.videoHeight, fps, o: O }, P.es); conta = r.rip.filter(x => x.chiusa).length; } else if (!P.es) conta = st.conta;
         if (conta > (k0 || 0)) ultimoGiro = t; n = conta + agg; if (P.tempo) { sec = primo && ultimoGiro ? (Math.min(t, ultimoGiro + P.M.durata * 1000 / (P.M.simmetrico ? 2 : 1)) - primo) / 1000 : 0; n = Math.floor(sec); } }
-      if (P.misura && q && st.fase === 'tiene') Mi.push(Segui.MISURE[P.misura.k](Segui.misure(q.w), q.w));
-      if (n !== k0) { num(n); if (P.tempo) { if (n && n % 10 === 0 && n > (k0 || 0)) { if (parla(n + ' secondi', true)) ultimaVoce = t; } } else if (n > (k0 || 0)) { suona(660); if (parla(String(n), true)) ultimaVoce = t; } k0 = n; }
+      if (mis) { /* tutta la guida qui e' una sola: che cosa impedisce di misurare, e il nuovo massimo */
+        if (!mis.S) { mis.asp = video.videoWidth / video.videoHeight; mis.S = Misuratore.sessione(P.misura, null, mis.asp, null); } const m = mis.S.dai(vis > .3 ? q : null, t); if (m.valida) mis.visto = t; gradi(m.massimo, m.valida ? m.angolo : null); parti3 = null; giusto3 = false; verdeOra = m.valida; sec = Math.floor((t - t0) / 1000);
+        if (m.nuovo) { const c = document.createElement('canvas'); c.width = quadro.width; c.height = quadro.height; c.getContext('2d').drawImage(quadro, 0, 0); mis.F.push({ img: c, girata }); if (mis.F.length > 3) mis.F.shift(); suona(990); if (P.record && (P.misura.piu !== false ? m.massimo > P.record : m.massimo < P.record) && !superato) { superato = true; parla('Nuovo record', true); } }
+        if (m.massimo !== null && t - mis.tUlt > 2500 && Math.abs(m.massimo - (mis.detto === undefined ? -99 : mis.detto)) >= 2) { mis.tUlt = ultimaVoce = t; mis.detto = m.massimo; parla(`${Math.round(m.massimo)} gradi`, true); }
+        const no = !m.valida && (!mis.visto || t - mis.visto > 700) && DIRLO[m.perche], fuori = m.perche === 'vedo' && M.campo(q && q.l), msg = no ? fuori || no : m.valida ? 'Ti misuro. Riprova quanto vuoi' : ''; if (msg) { if (msg !== $('avvisoVivo').textContent) scritta(msg, !!no); $('avvisoVivo').classList.toggle('bene', m.valida); if (no) { if (!da || da.k !== m.perche) da = { k: m.perche, t }; if (t - da.t > 1500) di(msg, t, 'mis' + m.perche, 9); } else da = null; }
+        P.stato && P.stato(st); await new Promise(z => setTimeout(z, Math.max(0, 1000 / 15 - (performance.now() - t)))); continue; }
+      if (n !== k0) { num(n); if (P.tempo) { if (P.record && n > P.record && !superato && P.record >= 5) { superato = true; suona(990); if (parla('Nuovo record', true)) ultimaVoce = t; } if (n && n % 10 === 0 && n > (k0 || 0)) { if (parla(n + ' secondi', true)) ultimaVoce = t; } } else if (n > (k0 || 0)) { suona(660); const rec = P.record && n > P.record && !superato; if (rec) superato = true; if (parla(rec ? n + ', nuovo record' : String(n), true)) ultimaVoce = t; } k0 = n; }
       if (P.soglia && !arrivato && n >= P.soglia) { arrivato = true; suona(990); parla(P.fissa ? 'Fatto. Quando vuoi, tocca finito.' : 'Traguardo raggiunto. Continua finché la forma tiene, poi tocca finito.', true); ultimaVoce = t; }
       /* che cosa dire adesso: sempre qualcosa quando non va, mai uno stop */
       const fuori = M.campo(q && q.l), pr = t - t0; let msg = '', brutto = false;
@@ -230,8 +243,10 @@ async function seguiVivo(P) {
     }
     /* la coda in cui vai al telefono non conta */
     const fps = T.length > 3 ? (T.length - 1) / (T[T.length - 1] - T[0]) * 1000 : 8, o = O.slice(0, Math.max(simile + Math.round(fps), 1)); out.durata = Math.round((performance.now() - t0) / 1000); out.vista = null; out.ctrl = [];
+    if (mis && mis.S) { const f = mis.S.fine(); if (f.massimo !== null) { scritta('Ricontrollo il tuo massimo'); $('ferma').hidden = true; parla('Ricontrollo il tuo massimo', true); } out.angolo = Misuratore.giudica(f.massimo, f.massimo === null ? [] : await ricontrolla(mis.F, P.misura, mis.asp)); out.letture = [f.buone, f.tutte]; $('ferma').hidden = false; }
+    if (P.oscilla && P.M.tenuta) out.oscilla = Misuratore.oscillazione(OT, video.videoWidth / video.videoHeight);
     if (P.es && o.length > 12) try { const e = E.PER_ID[P.es], y = M.analizza({ w: video.videoWidth, h: video.videoHeight, fps, o }, P.es); out.vista = y.inquadratura || null; out.ctrl = (y.ctrl || []).filter(x => !x.saltato); out.ritmo = y.ritmo || null; if (e.tipo === 'rip' && !P.M.tenuta && !P.M.invisibile) conta = y.conta || 0; } catch (_) {}
-    out.conta = conta + agg; out.secondi = Math.floor(sec); if (Mi.length > 4) { Mi.sort((a, b) => a - b); out.misura = Math.round(Mi[Math.floor(Mi.length * (P.misura.piu ? .8 : .2))]); } out.fps = +fps.toFixed(1); out.leggero = !pieno;
+    out.conta = conta + agg; out.secondi = Math.floor(sec);  out.fps = +fps.toFixed(1); out.leggero = !pieno;
   } catch (err) { console.error(err); $('stato').textContent = 'Il lettore del corpo non si è avviato. Ricarica la pagina e riprova, oppure falla senza fotocamera.'; out.rotto = true; }
   while (cambio) await aspetta(100); chiudi(); try { blocco && blocco.release(); } catch (_) {} parti3 = null; girata = 0; $('forza').hidden = true; $('ferma').textContent = 'Finito'; $('avvisoVivo').classList.remove('bene'); document.body.classList.remove('guida'); scritta(''); torna(); occupato(false); return out.rotto ? null : out;
 }
